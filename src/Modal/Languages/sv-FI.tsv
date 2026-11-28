@@ -447,3 +447,10 @@ Couldn't sync the instances	Kunde inte synka instanserna
 Servers are in beta	Servrar är i beta
 Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Att köra en server från Modal är nytt och kommer troligen att ha en del problem. Säkerhetskopiera världar som du bryr dig om.
 Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Världar och paket delas så fort du väljer. Inställningar, servrar och resten kopieras när en instans startar, och det spelet ändrade går tillbaka när den stängs. Det en instans redan hade flyttas till den delade mappen, så inget går förlorat.
+
+# Updates (Services/Updater.cs)
+Modal {0} is ready	Modal {0} är klar
+It installs when you close Modal.	Den installeras när du stänger Modal.
+Restart now	Starta om nu
+Close the other Modal windows first	Stäng de andra Modal-fönstren först
+Then choose Restart now again, or close this one too.	Välj sedan Starta om nu igen, eller stäng det här också.

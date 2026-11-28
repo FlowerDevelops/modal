@@ -53,8 +53,8 @@ public sealed partial class UninstallViewModel : ViewModelBase
                 }
             });
 
-            var installDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-            if (InstallInfo.IsInstalledCopy(installDir))
+            // The whole install folder: since 1.1 Modal runs from its "current" folder, beside Velopack's Update.exe.
+            if (InstallInfo.InstallRootOf(AppContext.BaseDirectory) is { } installDir)
                 InstallInfo.ScheduleDirectoryDeletion(installDir);
 
             IsDone = true;

@@ -78,6 +78,8 @@ jobs:
     name: AppImage
     needs: publish
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,10 +88,21 @@ jobs:
         with:
           name: linux-x64
           path: artifacts
-      - name: Build Modal-x86_64.AppImage
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install vpk (Velopack's packaging tool)
+        # The same version as the Velopack package in src/Modal/Modal.csproj
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          sudo apt-get update && sudo apt-get install -y squashfs-tools
+      - name: Build Modal-x86_64.AppImage with Velopack
+        # Velopack's AppImage updates itself (Services/Updater.cs); the other Linux packages are updated by their
+        # package manager. The AppDir is Modal's own (its AppRun, and modal.desktop, which also opens modal:// links);
+        # Velopack adds its updater and packs it. The last release's package, if it has one, is the base for a delta.
         run: |
           D=Modal.AppDir
-          mkdir -p "$D/usr/bin" "$D/usr/share/applications" "$D/usr/share/icons/hicolor/256x256/apps"
+          mkdir -p "$D/usr/bin" "$D/usr/share/applications" "$D/usr/share/icons/hicolor/256x256/apps" releases
           tar -xzf artifacts/Modal-linux-x64.tar.gz -C "$D/usr/bin" --strip-components=1
           rm -f "$D/usr/bin/modal.desktop" "$D/usr/bin/modal.png"
           install -m755 packaging/linux/AppRun "$D/AppRun"
@@ -99,13 +112,18 @@ jobs:
           cp build/linux/modal.png "$D/.DirIcon"
           cp build/linux/modal.png "$D/usr/share/icons/hicolor/256x256/apps/modal.png"
           chmod 755 "$D/usr/bin/Modal"
-          # The repo's own appimagetool and runtime (build/tools/linux), run without FUSE.
-          cp build/tools/linux/appimagetool-x86_64.AppImage ./appimagetool
-          chmod 755 ./appimagetool
-          ARCH=x86_64 ./appimagetool --appimage-extract-and-run --no-appstream \
-            --runtime-file build/tools/linux/runtime-x86_64 "$D" Modal-x86_64.AppImage
+          vpk download github --repoUrl "https://github.com/$GITHUB_REPOSITORY" --channel linux --token "$GH_TOKEN" -o releases || true
+          # Re-running for a version that is already published fetches that same version, which vpk will not pack over
+          rm -f releases/Modal-"$VERSION"-linux-full.nupkg releases/Modal-"$VERSION"-linux-delta.nupkg
+          vpk pack --packId Modal --packVersion "$VERSION" --packDir "$D" --mainExe Modal \
+            --packTitle Modal --packAuthors Modal --runtime linux-x64 --outputDir releases
+          ls -la releases
+          cp releases/*.AppImage Modal-x86_64.AppImage
       - name: Upload to release
-        run: gh release upload "$TAG" Modal-x86_64.AppImage --clobber --repo "$GITHUB_REPOSITORY"
+        run: |
+          # The packages before the feed that points at them, so a copy checking in between never finds a missing file
+          gh release upload "$TAG" Modal-x86_64.AppImage releases/Modal-"$VERSION"-linux-*.nupkg --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" releases/releases.linux.json --clobber --repo "$GITHUB_REPOSITORY"
 
   deb:
     name: .deb

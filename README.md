@@ -148,12 +148,22 @@ A first-run onboarding flow walks new players through getting set up and signing
 2. Open Modal from the Start menu or the desktop shortcut, then sign in with the Microsoft account that owns Minecraft.
 
 Prefer not to install? Unzip `Modal-portable.zip` anywhere and run `Modal.exe`. To uninstall, use *Installed apps* in
-Windows Settings. The installer also does in-place updates.
+Windows Settings.
 
 **Linux**
 
 1. Download `Modal-x86_64.AppImage`.
 2. Make it executable and run it: `chmod +x Modal-x86_64.AppImage && ./Modal-x86_64.AppImage`
+
+**Updates**
+
+From 1.1, Modal updates itself with [Velopack](https://velopack.io), from the releases here on GitHub. It looks for a
+new version when it starts and every 2 hours while it's open. If you've started Modal more than 5 times in the last 2
+hours, it skips the look at start, and the 2-hourly one still happens. A new version downloads in the background. A
+message says when it's ready: it installs when you close Modal, or straight away with **Restart now**. This works for
+the installed app, the portable zip and the AppImage. The .deb, .rpm, Flatpak and AUR packages are updated by your
+package manager instead. Copies from before 1.1 can't update themselves: run `ModalSetup.exe` 1.1 or newer once, or
+download the new portable zip or AppImage.
 
 Modal's files aren't code-signed yet, so some antivirus apps may flag them. If yours does, restore the file and allow it.
 
@@ -180,11 +190,17 @@ powershell -ExecutionPolicy Bypass -File build/build.ps1
 `build/build.ps1`:
 
 1. Publishes the launcher as a self-contained Windows app (no .NET install needed), precompiled with ReadyToRun.
-2. Zips it (also kept as a portable build).
-3. Publishes `ModalSetup.exe` with that zip embedded.
-4. Builds the Linux AppImage (`build/build-appimage.ps1`).
+2. Packs it with Velopack's `vpk` tool (`dotnet tool install -g vpk --version 1.2.161`). This makes the update files,
+   `Modal-<version>-full.nupkg` and `releases.win.json`. If the last GitHub release has a package, it also makes a
+   `-delta.nupkg`. Velopack's self-updating portable zip becomes `Modal-portable.zip`.
+3. Publishes `ModalSetup.exe` with the full package embedded. Setup lays the app out the way Velopack expects:
+   `current\Modal.exe`, with `Update.exe` beside `current`.
+4. Builds a local Linux AppImage (`build/build-appimage.ps1`). The AppImage on GitHub is built by the release workflow
+   with Velopack, so it can update itself.
 
-Output: `artifacts/ModalSetup.exe`, `artifacts/Modal-portable.zip` and `artifacts/Modal-x86_64.AppImage`.
+Output: `artifacts/ModalSetup.exe`, `artifacts/Modal-portable.zip`, `artifacts/velopack/` and
+`artifacts/Modal-x86_64.AppImage`. Attach `releases.win.json` and the version's `.nupkg` files from `artifacts/velopack/`
+to the GitHub release along with the installer and the zip, or installed copies won't see the update.
 Parameters: `-Configuration` (default `Release`) and `-Runtime` (default `win-x64`).
 
 More developer notes (Microsoft Entra app setup, website export, adding Lucide icons) are in
@@ -258,14 +274,15 @@ New UI strings must be added to all 17 TSV files.
 
 | What | Where |
 | --- | --- |
-| App (installed, Windows) | `%LOCALAPPDATA%\Programs\Modal` |
+| App (installed, Windows) | `%LOCALAPPDATA%\Programs\Modal`: the app in `current`, Velopack's `Update.exe` and downloaded updates in `packages` |
 | Data folder | Windows `%APPDATA%\Modal`, Linux `$XDG_DATA_HOME/modal`, macOS `~/Library/Application Support/Modal`. Set `MODAL_HOME` to use another folder. |
 | Instances | `<data>/instances` |
 | Shared libraries, assets, versions, Java runtimes | `<data>/libraries`, `assets`, `versions`, `runtimes` |
 | Servers you run on this PC | `<data>/servers` |
 | Settings and accounts | `<data>/settings.json`, `accounts.json`. Secrets are encrypted. |
 | Skin library | `<data>/skins` (PNG files plus `skins.json`) |
-| Launcher log | `<data>/logs/modal.log` |
+| Launcher log | `<data>/logs/modal.log` (update checks write here too) |
+| Recent starts (for the update check) | `<data>/starts.txt` |
 
 ## Developer notes
 
@@ -297,7 +314,10 @@ See [Where data is stored](#where-data-is-stored). Set `MODAL_HOME` to move ever
 They are stored encrypted on your PC and used only to sign in to Minecraft.
 
 **Can I use Modal without installing it?**
-Yes: unzip `Modal-portable.zip` and run `Modal.exe`, or use the AppImage on Linux.
+Yes: unzip `Modal-portable.zip` and run `Modal.exe`, or use the AppImage on Linux. Both update themselves.
+
+**How does Modal update?**
+By itself, with Velopack. See *Updates* under [Installation](#installation).
 
 ## Contributing and security
 

@@ -1054,3 +1054,10 @@ Couldn't sync the instances	Impossible de synchroniser les instances
 Servers are in beta	Les serveurs sont en bêta
 Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Héberger un serveur depuis Modal est nouveau et aura sûrement quelques problèmes. Sauvegarde les mondes auxquels tu tiens.
 Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Les mondes et les packs sont partagés dès que tu choisis. Les paramètres, les serveurs et le reste sont copiés au lancement d'une instance, et ce que le jeu a changé revient à sa fermeture. Ce qu'une instance avait déjà va dans le dossier partagé, donc rien n'est perdu.
+
+# Updates (Services/Updater.cs)
+Modal {0} is ready	Modal {0} est prêt
+It installs when you close Modal.	La mise à jour s'installe quand vous fermez Modal.
+Restart now	Redémarrer maintenant
+Close the other Modal windows first	Fermez d'abord les autres fenêtres de Modal
+Then choose Restart now again, or close this one too.	Choisissez ensuite de nouveau Redémarrer maintenant, ou fermez aussi celle-ci.

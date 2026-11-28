@@ -445,3 +445,10 @@ Couldn't sync the instances	Nem sikerült szinkronizálni a példányokat
 Servers are in beta	A szerverek bétában vannak
 Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	A szerver futtatása a Modalból új, és valószínűleg lesznek vele gondok. Készíts biztonsági mentést a fontos világaidról.
 Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	A világok és csomagok azonnal megosztódnak, amint választasz. A beállítások, a szerverek és a többi egy példány indulásakor másolódik, és amit a játék megváltoztatott, bezáráskor visszakerül. Ami egy példánynak már megvolt, a megosztott mappába kerül, így semmi sem vész el.
+
+# Updates (Services/Updater.cs)
+Modal {0} is ready	A Modal {0} készen áll
+It installs when you close Modal.	A Modal bezárásakor települ.
+Restart now	Újraindítás most
+Close the other Modal windows first	Előbb zárd be a többi Modal-ablakot
+Then choose Restart now again, or close this one too.	Utána válaszd újra az Újraindítás most lehetőséget, vagy zárd be ezt is.

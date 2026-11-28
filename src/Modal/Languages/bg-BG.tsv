@@ -445,3 +445,10 @@ Couldn't sync the instances	Инстанциите не можаха да се �
 Servers are in beta	Сървърите са в бета
 Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Хостването на сървър от Modal е ново и вероятно ще има някои проблеми. Направи резервно копие на световете, които са ти важни.
 Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Световете и пакетите се споделят веднага щом избереш. Настройките, сървърите и останалото се копират при стартиране на инстанция, а каквото играта е променила, се връща при затварянето ѝ. Каквото инстанцията вече е имала, отива в споделената папка, така че нищо не се губи.
+
+# Updates (Services/Updater.cs)
+Modal {0} is ready	Modal {0} е готов
+It installs when you close Modal.	Инсталира се при затваряне на Modal.
+Restart now	Рестартирай сега
+Close the other Modal windows first	Първо затвори другите прозорци на Modal
+Then choose Restart now again, or close this one too.	След това избери отново „Рестартирай сега“ или затвори и този.

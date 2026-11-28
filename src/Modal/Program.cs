@@ -12,6 +12,15 @@ internal static class Program
     public static int Main(string[] args)
     {
         Services.StartupTrace.Mark("main");
+        // Velopack (Modal's updater) starts Modal with --veloapp-* to let it react to an install or update; those runs end
+        // here. A downloaded update isn't put in at start: Modal does it when it closes (Services/Updater.cs).
+        Velopack.VelopackApp.Build()
+            .SetArgs(args)
+            .SetAutoApplyOnStartup(false)
+            .OnAfterUpdateFastCallback(version => Services.Updater.AfterUpdate(version.ToString()))
+            .Run();
+        Services.StartupTrace.Mark("velopack");
+
         // `Modal.exe --uninstall` is registered as the uninstall command by the installer.
         if (args.Contains("--uninstall", StringComparer.OrdinalIgnoreCase))
             App.StartMode = AppStartMode.Uninstall;

@@ -445,3 +445,10 @@ Couldn't sync the instances	Inštancie sa nepodarilo synchronizovať
 Servers are in beta	Servery sú v bete
 Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Hostovanie servera z Modalu je novinka a asi bude mať nejaké problémy. Zálohuj si svety, na ktorých ti záleží.
 Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Svety a balíčky sa zdieľajú hneď, ako vyberieš. Nastavenia, servery a zvyšok sa kopírujú pri spustení inštancie a to, čo hra zmenila, sa vráti pri jej zatvorení. Čo inštancia už mala, sa presunie do zdieľaného priečinka, takže sa nič nestratí.
+
+# Updates (Services/Updater.cs)
+Modal {0} is ready	Modal {0} je pripravený
+It installs when you close Modal.	Nainštaluje sa po zatvorení Modalu.
+Restart now	Reštartovať teraz
+Close the other Modal windows first	Najprv zavri ostatné okná Modalu
+Then choose Restart now again, or close this one too.	Potom znova zvoľ Reštartovať teraz, alebo zavri aj toto.

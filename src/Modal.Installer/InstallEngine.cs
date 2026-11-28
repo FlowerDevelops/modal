@@ -36,22 +36,55 @@ public static class InstallEngine
             using var stream = OpenPayload();
             if (stream is null) return 0;
             using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
-            return zip.Entries.Sum(e => e.Length);
+            return zip.Entries.Where(e => AppPath(e) is not null).Sum(e => e.Length);
         }
     }
 
+    // The payload is Velopack's full package of this version (build/build.ps1): a zip with the app in lib/app, Velopack's
+    // Update.exe in it as Squirrel.exe and a small Modal.exe that starts the real one as <name>_ExecutionStub.exe.
     private static Stream? OpenPayload() => Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip");
 
-    /// <summary>Running copies of Modal launched from <paramref name="directory"/> (they lock their files).</summary>
+    private const string LibApp = "lib/app/";
+    private const string UpdaterEntry = LibApp + "Squirrel.exe";
+    private const string StubEntry = LibApp + "Modal_ExecutionStub.exe";
+
+    /// <summary>Where an entry goes inside <c>current</c>, or null for one that isn't part of the app itself.</summary>
+    private static string? AppPath(ZipArchiveEntry entry)
+    {
+        var name = entry.FullName.Replace('\\', '/');
+        if (!name.StartsWith(LibApp, StringComparison.OrdinalIgnoreCase) || name.Length == LibApp.Length) return null;
+        if (name.Equals(UpdaterEntry, StringComparison.OrdinalIgnoreCase) || name.Equals(StubEntry, StringComparison.OrdinalIgnoreCase)) return null;
+        return name[LibApp.Length..];
+    }
+
+    /// <summary>
+    /// Running copies of Modal launched from <paramref name="directory"/> (they lock their files): from its
+    /// <c>current</c> folder, or from the folder itself (installed before 1.1, or the small Modal.exe that starts it).
+    /// </summary>
     public static IReadOnlyList<Process> RunningCopies(string directory)
     {
-        var exe = Path.GetFullPath(Path.Combine(directory, InstallInfo.ExecutableName));
+        var exes = new[] { Path.Combine(directory, InstallInfo.ExecutableName), InstallInfo.Executable(directory) }
+            .Select(Path.GetFullPath).ToArray();
         var result = new List<Process>();
         foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(InstallInfo.ExecutableName)))
         {
             try
             {
-                if (string.Equals(p.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase)) result.Add(p);
+                if (p.MainModule?.FileName is { } file && exes.Contains(file, StringComparer.OrdinalIgnoreCase)) result.Add(p);
+            }
+            catch
+            {
+                // access denied for other users' processes
+            }
+        }
+        // Velopack's Update.exe, waiting for Modal to close so it can put an update in: setup waits for it to finish
+        // rather than replacing the same files at the same time.
+        var updater = Path.GetFullPath(Path.Combine(directory, InstallInfo.UpdaterName));
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(InstallInfo.UpdaterName)))
+        {
+            try
+            {
+                if (string.Equals(p.MainModule?.FileName, updater, StringComparison.OrdinalIgnoreCase)) result.Add(p);
             }
             catch
             {
@@ -101,20 +134,22 @@ public static class InstallEngine
 
             using var payload = OpenPayload() ?? throw new InvalidOperationException("This setup file doesn't contain Modal. Rebuild it with build/build.ps1.");
             using var zip = new ZipArchive(payload, ZipArchiveMode.Read);
+            if (zip.GetEntry(UpdaterEntry) is not { } updater || zip.GetEntry(LibApp + InstallInfo.ExecutableName) is null)
+                throw new InvalidOperationException("This setup file doesn't contain a Velopack package of Modal. Rebuild it with build/build.ps1.");
 
-            var total = Math.Max(1, zip.Entries.Sum(e => e.Length));
+            // Velopack's layout (InstallInfo.AppFolder): the app goes into a fresh folder beside "current" and replaces
+            // it whole once it's all there, as an update does, so nothing of an older version is left inside.
+            var current = InstallInfo.AppDirectory(directory);
+            var staging = Path.Combine(directory, "current-setup");
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+            Directory.CreateDirectory(staging);
+
+            var appEntries = zip.Entries.Select(e => (Entry: e, Path: AppPath(e))).Where(e => e.Path is not null).ToList();
+            var total = Math.Max(1, appEntries.Sum(e => e.Entry.Length) + updater.Length);
             long done = 0;
-            foreach (var entry in zip.Entries)
+            void Extract(ZipArchiveEntry entry, string target)
             {
                 ct.ThrowIfCancellationRequested();
-                var target = Path.GetFullPath(Path.Combine(directory, entry.FullName));
-                if (!Modal.Core.Security.SafePaths.IsInside(target, directory)) continue; // zip-slip guard
-                if (entry.FullName.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-
                 progress.Report(new InstallProgress(0.05 + 0.85 * done / total, "Copying " + entry.Name));
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 ExtractWithProgress(entry, target, read =>
@@ -124,17 +159,103 @@ public static class InstallEngine
                 }, ct);
             }
 
+            foreach (var (entry, path) in appEntries)
+            {
+                var target = Path.GetFullPath(Path.Combine(staging, path!));
+                if (!Modal.Core.Security.SafePaths.IsInside(target, staging)) continue; // zip-slip guard
+                if (entry.FullName.EndsWith('/'))
+                {
+                    Directory.CreateDirectory(target);
+                    continue;
+                }
+                Extract(entry, target);
+            }
+
+            // Installed before 1.1: the app was right in this folder.
+            var wasFlat = File.Exists(Path.Combine(directory, InstallInfo.ExecutableName)) && !File.Exists(Path.Combine(directory, InstallInfo.UpdaterName));
+
+            // The new "current" goes in by renames, as Velopack's own update does: the old one is moved aside (a rename
+            // works even while something holds a file in it), the new one takes its place, and only then is the old one
+            // deleted. If that fails, the old one is put back, so there's always a Modal that starts.
+            var previous = Path.Combine(directory, "current-old");
+            if (Directory.Exists(previous)) TryDeleteDirectory(previous);
+            var hadCurrent = Directory.Exists(current);
+            if (hadCurrent) Retry(() => Directory.Move(current, previous));
+            try
+            {
+                Retry(() => Directory.Move(staging, current));
+            }
+            catch
+            {
+                if (hadCurrent && !Directory.Exists(current)) Directory.Move(previous, current);
+                throw;
+            }
+            if (hadCurrent) TryDeleteDirectory(previous);
+
+            // Velopack's Update.exe, which puts later versions in. One that can't be replaced just now (busy) stays: it
+            // does the same job.
+            ReplaceIfPossible(() => Extract(updater, Path.Combine(directory, InstallInfo.UpdaterName)), Path.Combine(directory, InstallInfo.UpdaterName));
+            // The small Modal.exe that starts current\Modal.exe: it replaces the one from before 1.1, so shortcuts and
+            // links that point at the old Modal.exe keep working.
+            if (zip.GetEntry(StubEntry) is { } stub)
+                ReplaceIfPossible(() => ExtractWithProgress(stub, Path.Combine(directory, InstallInfo.ExecutableName), _ => { }, ct), Path.Combine(directory, InstallInfo.ExecutableName));
+
+            // The rest of a pre-1.1 install goes now that the new one is in place: each file the new version has in
+            // "current" (an unrelated file in a folder the user chose stays).
+            if (wasFlat && InstallInfo.IsInstalledCopy(directory))
+            {
+                foreach (var top in appEntries.Select(e => e.Path!.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    if (string.Equals(top, InstallInfo.ExecutableName, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(top, InstallInfo.AppFolder, StringComparison.OrdinalIgnoreCase)) continue;
+                    var old = Path.Combine(directory, top);
+                    try
+                    {
+                        if (File.Exists(old)) File.Delete(old);
+                        else if (Directory.Exists(old)) Directory.Delete(old, recursive: true);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // a leftover, unused by the new layout
+                    }
+                }
+            }
+
+            // Velopack's packages: an update downloaded before this install would otherwise be put in when Modal next
+            // closes. This version's own package stays there instead, the base later updates are worked out from (so
+            // they're small deltas, not the whole app again).
+            var packages = Path.Combine(directory, "packages");
+            try
+            {
+                if (Directory.Exists(packages))
+                    foreach (var old in Directory.EnumerateFiles(packages, "*.nupkg")) File.Delete(old);
+                Directory.CreateDirectory(packages);
+                payload.Position = 0;
+                var own = Path.Combine(packages, $"Modal-{Version}-full.nupkg");
+                using (var file = File.Create(own + ".new")) payload.CopyTo(file);
+                File.Move(own + ".new", own, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                // the first update downloads the whole app
+            }
+
             File.WriteAllText(Path.Combine(directory, InstallInfo.MarkerFile), Version);
 
             progress.Report(new InstallProgress(0.93, "Creating shortcuts"));
-            var exe = Path.Combine(directory, InstallInfo.ExecutableName);
-            UpdateShortcut(options.StartMenuShortcutPath, options.StartMenuShortcut, exe, directory);
-            UpdateShortcut(options.DesktopShortcutPath, options.DesktopShortcut, exe, directory);
+            var exe = InstallInfo.Executable(directory);
+            UpdateShortcut(options.StartMenuShortcutPath, options.StartMenuShortcut, exe, current);
+            UpdateShortcut(options.DesktopShortcutPath, options.DesktopShortcut, exe, current);
+            if (options.RegisterWithWindows && File.Exists(PinnedTaskbarShortcut))
+            {
+                try { UpdateShortcut(PinnedTaskbarShortcut, true, exe, current); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException) { /* it stays as it was */ }
+            }
 
             if (options.RegisterWithWindows)
             {
                 progress.Report(new InstallProgress(0.97, "Registering with Windows"));
-                InstallInfo.Register(directory, Version, total / 1024);
+                InstallInfo.Register(directory, exe, Version, total / 1024);
                 // Websites' "Install with Modal" links (modal://install/…) open this copy.
                 InstallInfo.RegisterProtocol(exe);
             }
@@ -146,19 +267,71 @@ public static class InstallEngine
     private static void ExtractWithProgress(ZipArchiveEntry entry, string target, Action<long> onRead, CancellationToken ct)
     {
         var temp = target + ".new";
-        using (var source = entry.Open())
-        using (var output = File.Create(temp))
+        try
         {
-            var buffer = new byte[1 << 16];
-            int read;
-            while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
+            using (var source = entry.Open())
+            using (var output = File.Create(temp))
             {
-                ct.ThrowIfCancellationRequested();
-                output.Write(buffer, 0, read);
-                onRead(read);
+                var buffer = new byte[1 << 16];
+                int read;
+                while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    output.Write(buffer, 0, read);
+                    onRead(read);
+                }
+            }
+            File.Move(temp, target, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(temp); } catch { /* left for the next install to overwrite */ }
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Replaces a file that may be running just now (Velopack's Update.exe waiting to put an update in, the small
+    /// Modal.exe): replacing a running exe is refused, and the one already there stays when there is one.
+    /// </summary>
+    private static void ReplaceIfPossible(Action replace, string target)
+    {
+        try
+        {
+            replace();
+        }
+        catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && File.Exists(target))
+        {
+        }
+    }
+
+    /// <summary>A folder rename, tried again for a few seconds: antivirus checking a new file briefly holds it.</summary>
+    private static void Retry(Action action)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && attempt < 10)
+            {
+                Thread.Sleep(500);
             }
         }
-        File.Move(temp, target, overwrite: true);
+    }
+
+    private static void TryDeleteDirectory(string directory)
+    {
+        try
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // left over; removed by the next install
+        }
     }
 
     [SupportedOSPlatform("windows")]
@@ -172,17 +345,76 @@ public static class InstallEngine
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var link = (IShellLinkW)new ShellLink();
-        link.SetPath(target);
-        link.SetWorkingDirectory(workingDirectory);
-        link.SetDescription("Modal — Minecraft launcher");
-        link.SetIconLocation(target, 0);
-        ((IPersistFile)link).Save(path, true);
-        Marshal.FinalReleaseComObject(link);
+        try
+        {
+            link.SetPath(target);
+            link.SetWorkingDirectory(workingDirectory);
+            link.SetDescription("Modal — Minecraft launcher");
+            link.SetIconLocation(target, 0);
+            // Velopack gives the running Modal this taskbar id (InstallInfo.AppUserModelId): a shortcut with the same one
+            // is the same taskbar button as Modal's window, pinned or not. Without it the shortcut still works.
+            var key = new PropertyKey { FormatId = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), PropertyId = 5 }; // PKEY_AppUserModel_ID
+            var value = new PropVariant { Type = 31 /* VT_LPWSTR */, Pointer = Marshal.StringToCoTaskMemUni(InstallInfo.AppUserModelId) };
+            try
+            {
+                var store = (IPropertyStore)link;
+                store.SetValue(ref key, ref value);
+                store.Commit();
+            }
+            catch (Exception ex) when (ex is COMException or InvalidCastException)
+            {
+            }
+            finally
+            {
+                Marshal.FreeCoTaskMem(value.Pointer);
+            }
+            ((IPersistFile)link).Save(path, true);
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(link);
+        }
+    }
+
+    /// <summary>
+    /// The shortcut Windows keeps for Modal pinned to the taskbar, if it's there. Set up again with the rest (it may point
+    /// at Modal.exe in the install folder from before 1.1, and has no taskbar id), never added.
+    /// </summary>
+    public static string PinnedTaskbarShortcut =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "TaskBar", InstallInfo.ShortcutName);
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
+    private interface IPropertyStore
+    {
+        void GetCount(out uint count);
+        void GetAt(uint index, out PropertyKey key);
+        void GetValue(ref PropertyKey key, out PropVariant value);
+        void SetValue(ref PropertyKey key, ref PropVariant value);
+        void Commit();
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    private struct PropertyKey
+    {
+        public Guid FormatId;
+        public uint PropertyId;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct PropVariant
+    {
+        [FieldOffset(0)] public ushort Type;
+        [FieldOffset(8)] public IntPtr Pointer;
+        [FieldOffset(16)] private readonly IntPtr _padding; // PROPVARIANT is 24 bytes on x64
     }
 
     public static void Launch(string directory)
     {
-        var exe = Path.Combine(directory, InstallInfo.ExecutableName);
+        var exe = InstallInfo.Executable(directory);
+        directory = InstallInfo.AppDirectory(directory);
         // Started directly (not through the shell): quicker, and safe from a background thread.
         Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = directory })?.Dispose();
     }

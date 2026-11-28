@@ -1,0 +1,259 @@
+using System.Globalization;
+using System.Reflection;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
+using Modal.Core.Install;
+using Velopack;
+using Velopack.Sources;
+
+namespace Modal.Services;
+
+/// <summary>
+/// Keeps Modal up to date with Velopack, from the releases on Modal's GitHub. It looks for a new version when Modal starts
+/// (unless Modal was started more than <see cref="StartsBeforeSkipping"/> times in the last 2 hours: someone restarting it
+/// again and again doesn't ask GitHub each time) and every 2 hours while it's open. A new version is downloaded in the
+/// background and put in when Modal closes, or straight away with "Restart now".
+/// </summary>
+/// <remarks>
+/// Only a copy Velopack can update looks: installed with ModalSetup.exe, the portable ZIP and the AppImage. A development
+/// build, and the .deb, .rpm, Flatpak and AUR packages (which their package manager updates), don't.
+/// </remarks>
+public sealed class Updater
+{
+    public const string RepositoryUrl = "https://github.com/Modal-Launcher/modal";
+
+    public static readonly TimeSpan Every = TimeSpan.FromHours(2);
+
+    /// <summary>Starts within <see cref="Every"/> that still look at start; the one after that doesn't.</summary>
+    public const int StartsBeforeSkipping = 5;
+
+    private const string StartsFile = "starts.txt";
+
+    private readonly AppServices _services;
+    private readonly UpdateManager _manager;
+    private readonly SemaphoreSlim _checking = new(1, 1);
+    private VelopackAsset? _ready;
+    private DateTime _lastCheck;
+    private bool _restart;
+
+    private Updater(AppServices services, UpdateManager manager)
+    {
+        _services = services;
+        _manager = manager;
+    }
+
+    /// <summary>The updater of this copy of Modal, or null when it isn't one Velopack updates.</summary>
+    public static Updater? Current { get; private set; }
+
+    public static void Start(AppServices services)
+    {
+        if (Current is not null) return;
+        UpdateManager manager;
+        try
+        {
+            manager = new UpdateManager(new GithubSource(RepositoryUrl, null, false));
+            if (!manager.IsInstalled) return;
+        }
+        catch (Exception ex)
+        {
+            Log(services, "Updates are off: " + ex.Message);
+            return;
+        }
+
+        var updater = Current = new Updater(services, manager);
+        var lookNow = RecordStart(Path.Combine(services.Paths.Root, StartsFile), DateTime.UtcNow);
+        updater._lastCheck = DateTime.UtcNow;
+        _ = updater.RunAsync(lookNow);
+    }
+
+    private async Task RunAsync(bool lookNow)
+    {
+        if (lookNow)
+        {
+            // A moment after start, so it doesn't compete with Modal opening.
+            await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+            await CheckAsync().ConfigureAwait(false);
+        }
+
+        // Measured on the clock rather than one long timer, so a PC that slept still looks soon after it wakes.
+        while (true)
+        {
+            await Task.Delay(TimeSpan.FromMinutes(5)).ConfigureAwait(false);
+            var since = DateTime.UtcNow - _lastCheck;
+            if (since >= Every || since < TimeSpan.Zero) await CheckAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Looks for a newer version on GitHub and downloads it. Quiet when there's none or GitHub can't be reached.</summary>
+    public async Task CheckAsync()
+    {
+        if (!await _checking.WaitAsync(0).ConfigureAwait(false)) return;
+        try
+        {
+            _lastCheck = DateTime.UtcNow;
+            var update = await _manager.CheckForUpdatesAsync().ConfigureAwait(false);
+            if (update is null) return;
+            var target = update.TargetFullRelease;
+            if (_ready is not null && _ready.Version == target.Version) return;
+
+            await _manager.DownloadUpdatesAsync(update).ConfigureAwait(false);
+            _ready = target;
+            Log(_services, $"Modal {target.Version} is downloaded and goes in when Modal closes.");
+            _services.Toasts.Show(ToastKind.Info, $"Modal {target.Version} is ready", "It installs when you close Modal.",
+                "Restart now", RestartNow);
+        }
+        catch (Exception ex)
+        {
+            Log(_services, "Couldn't look for updates: " + ex.Message);
+        }
+        finally
+        {
+            _checking.Release();
+        }
+    }
+
+    /// <summary>Closes Modal the usual way (its servers save and stop), puts the update in and opens Modal again.</summary>
+    private void RestartNow()
+    {
+        // Velopack's Update.exe ends every Modal running from the install folder before it swaps the new version in: one
+        // left open wouldn't get to stop its servers.
+        if (OtherCopiesRunning() > 0)
+        {
+            _services.Toasts.Info("Close the other Modal windows first", "Then choose Restart now again, or close this one too.");
+            return;
+        }
+        _restart = true;
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            Dispatcher.UIThread.Post(() => desktop.Shutdown());
+    }
+
+    /// <summary>
+    /// Run as Modal closes: hands a downloaded update to Velopack's Update.exe, which waits for Modal to exit, swaps the
+    /// new version in and (after "Restart now") opens it. Not while another Modal from the same folder is still open
+    /// (Update.exe would end it; the last one to close puts the update in), nor in the middle of downloading one.
+    /// </summary>
+    public void ApplyOnExit()
+    {
+        var idle = false;
+        try
+        {
+            idle = _checking.Wait(TimeSpan.FromSeconds(2));
+            if (!idle) return;
+            if (OtherCopiesRunning() > 0) return;
+            var pending = _ready ?? _manager.UpdatePendingRestart;
+            if (pending is null) return;
+            _manager.WaitExitThenApplyUpdates(pending, silent: true, restart: _restart, restartArgs: null);
+        }
+        catch (Exception ex)
+        {
+            Log(_services, "Couldn't put the update in: " + ex.Message);
+        }
+        finally
+        {
+            if (idle) _checking.Release();
+        }
+    }
+
+    /// <summary>
+    /// Other Modal processes running from this copy's folder (Windows: Velopack's Update.exe ends them all; the AppImage
+    /// is replaced as a file and leaves running ones be).
+    /// </summary>
+    private static int OtherCopiesRunning()
+    {
+        if (!OperatingSystem.IsWindows() || Environment.ProcessPath is not { } exe) return 0;
+        var appDir = Path.GetDirectoryName(exe)!;
+        // The install (or portable) folder: the one holding "current", where Update.exe looks.
+        var root = string.Equals(Path.GetFileName(appDir), InstallInfo.AppFolder, StringComparison.OrdinalIgnoreCase)
+            ? Path.GetDirectoryName(appDir)! : appDir;
+        root = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var count = 0;
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)))
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.Id != Environment.ProcessId && p.MainModule?.FileName is { } file
+                        && Path.GetFullPath(file).StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                        count++;
+                }
+                catch
+                {
+                    // another user's process, or one that just ended
+                }
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Notes this start and says whether to look for updates now: not when Modal has been started more than
+    /// <see cref="StartsBeforeSkipping"/> times in the last 2 hours, counting this one.
+    /// </summary>
+    public static bool RecordStart(string file, DateTime now)
+    {
+        var starts = new List<DateTime>();
+        try
+        {
+            if (File.Exists(file))
+                foreach (var line in File.ReadLines(file))
+                    if (DateTime.TryParse(line, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at))
+                        starts.Add(at.ToUniversalTime());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // counted as no starts before this one
+        }
+
+        // A start "in the future" is from a clock that was set back since: it doesn't count.
+        starts.RemoveAll(at => now - at >= Every || at > now);
+        starts.Add(now);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllLines(file, starts.TakeLast(StartsBeforeSkipping * 4).Select(at => at.ToString("O", CultureInfo.InvariantCulture)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // looked at next start as if this one hadn't happened
+        }
+        return starts.Count <= StartsBeforeSkipping;
+    }
+
+    /// <summary>
+    /// Run by Velopack (as <c>Modal.exe --veloapp-updated</c>) once it has put a new version in, before that opens: the
+    /// entry in Installed apps goes back to Modal's own (Velopack's update rewrites it) with the new version number.
+    /// </summary>
+    public static void AfterUpdate(string version) => KeepOwnUninstallEntry(version);
+
+    /// <summary>For a copy ModalSetup.exe installed: Installed apps shows this version and uninstalls with Modal's uninstaller.</summary>
+    public static void KeepOwnUninstallEntry(string? version = null)
+    {
+        if (!OperatingSystem.IsWindows() || Environment.ProcessPath is not { } exe) return;
+        try
+        {
+            if (InstallInfo.InstallRootOf(AppContext.BaseDirectory) is not { } root) return;
+            if (string.IsNullOrEmpty(version))
+                version = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
+            if (string.IsNullOrEmpty(version)) return;
+            InstallInfo.EnsureRegistered(root, exe, version);
+        }
+        catch
+        {
+            // Installed apps keeps what it shows
+        }
+    }
+
+    private static void Log(AppServices services, string text)
+    {
+        try
+        {
+            File.AppendAllText(Path.Combine(services.Paths.Logs, "modal.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Updates: {text}{Environment.NewLine}");
+        }
+        catch
+        {
+            // logging must never throw
+        }
+    }
+}

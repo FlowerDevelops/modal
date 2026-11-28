@@ -108,7 +108,12 @@ public partial class App : Application
                     {
                         try { Modal.Core.Install.InstallInfo.RegisterProtocol(exe); }
                         catch { /* links just won't open Modal */ }
+                        Updater.KeepOwnUninstallEntry();
                     });
+
+                // Updates (Velopack, from Modal's GitHub releases): looked for at start and every 2 hours, downloaded in
+                // the background and put in when Modal closes.
+                Updater.Start(services);
 
                 desktop.Exit += (_, _) =>
                 {
@@ -116,6 +121,8 @@ public partial class App : Application
                     UsageLog.Flush();
                     services.Taste.Flush();
                     services.Servers.StopAll();
+                    // Last: Velopack's Update.exe waits for Modal to have exited, then swaps in the new version.
+                    Updater.Current?.ApplyOnExit();
                 };
             }
         }

@@ -36,10 +36,44 @@ public static class InstallInfo
         return key?.GetValue("InstallLocation") as string;
     }
 
-    [SupportedOSPlatform("windows")]
-    public static void Register(string installDirectory, string version, long sizeKb)
+    /// <summary>
+    /// Since 1.1 Modal is laid out the way Velopack (its updater) expects: the app in <c>current</c> under the install
+    /// folder, with Velopack's <c>Update.exe</c> and the marker beside it. An update swaps <c>current</c> as a whole.
+    /// Copies installed before 1.1 have the app right in the install folder.
+    /// </summary>
+    public const string AppFolder = "current";
+
+    public const string UpdaterName = "Update.exe";
+
+    /// <summary>
+    /// The taskbar id Velopack gives an installed Modal as it starts ("velopack." and the package id, build/build.ps1).
+    /// Setup gives Modal's shortcuts the same one, or a pinned Modal and its window would be two taskbar buttons.
+    /// </summary>
+    public const string AppUserModelId = "velopack.Modal";
+
+    public static string AppDirectory(string installDirectory) => Path.Combine(installDirectory, AppFolder);
+
+    public static string Executable(string installDirectory) => Path.Combine(installDirectory, AppFolder, ExecutableName);
+
+    /// <summary>
+    /// The install folder of the copy of Modal in <paramref name="appDirectory"/>: that folder itself (installed before
+    /// 1.1), or the one holding its <c>current</c> folder. Null for a copy that setup didn't install.
+    /// </summary>
+    public static string? InstallRootOf(string appDirectory)
     {
-        var exe = Path.Combine(installDirectory, ExecutableName);
+        var dir = Path.GetFullPath(appDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (File.Exists(Path.Combine(dir, MarkerFile))) return dir;
+        if (string.Equals(Path.GetFileName(dir), AppFolder, StringComparison.OrdinalIgnoreCase)
+            && Path.GetDirectoryName(dir) is { } parent && File.Exists(Path.Combine(parent, MarkerFile)))
+            return parent;
+        return null;
+    }
+
+    private static string SamePath(string path) => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    [SupportedOSPlatform("windows")]
+    public static void Register(string installDirectory, string exe, string version, long sizeKb)
+    {
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
         key.SetValue("DisplayName", ProductName);
         key.SetValue("DisplayVersion", version);
@@ -52,6 +86,34 @@ public static class InstallInfo
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         key.SetValue("EstimatedSize", (int)Math.Min(sizeKb, int.MaxValue), RegistryValueKind.DWord);
         key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+    }
+
+    /// <summary>
+    /// Puts Modal's own entry in Installed apps back after Velopack wrote its own over it (an update rewrites the key
+    /// named after the app, pointing at its Update.exe), so uninstalling goes through Modal's uninstaller, which also
+    /// offers to remove Modal's data. Only for the copy the entry is about, and only when something differs.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    public static void EnsureRegistered(string installDirectory, string exe, string version)
+    {
+        using (var key = Registry.CurrentUser.OpenSubKey(UninstallKey))
+        {
+            if (key?.GetValue("InstallLocation") is not string location || location.Length == 0
+                || !string.Equals(SamePath(location), SamePath(installDirectory), StringComparison.OrdinalIgnoreCase))
+                return;
+            if (string.Equals(key.GetValue("UninstallString") as string, $"\"{exe}\" --uninstall", StringComparison.OrdinalIgnoreCase) && key.GetValue("DisplayVersion") as string == version)
+                return;
+        }
+        long size = 0;
+        try
+        {
+            size = new DirectoryInfo(Path.GetDirectoryName(exe)!).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // the size is left out
+        }
+        Register(installDirectory, exe, version, size / 1024);
     }
 
     [SupportedOSPlatform("windows")]
@@ -92,25 +154,31 @@ public static class InstallInfo
         return command?.GetValue("") as string;
     }
 
-    public static bool IsInstalledCopy(string directory) => File.Exists(Path.Combine(directory, MarkerFile));
+    public static bool IsInstalledCopy(string appDirectory) => InstallRootOf(appDirectory) is not null;
 
     /// <summary>
-    /// Deletes <paramref name="directory"/> a moment after this process exits (a running exe can't
-    /// delete its own folder on Windows).
+    /// Deletes <paramref name="directory"/> once this process has exited (a running exe can't delete its own folder on
+    /// Windows, and the uninstall window stays open until it's closed).
     /// </summary>
     public static void ScheduleDirectoryDeletion(string directory)
     {
-        var psi = new ProcessStartInfo("cmd.exe")
+        var psi = new ProcessStartInfo("powershell.exe")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
             WorkingDirectory = Path.GetTempPath(),
         };
-        // The folder goes in through a variable, not into the command: cmd would act on a '%' or '&' in its name. Written
-        // out whole: ArgumentList would escape the inner quotes as \", which cmd doesn't understand. cmd drops the outer
-        // pair, leaving: ping … & rmdir /s /q "%MODAL_REMOVE_DIR%"
+        // The folder and the process id go in through variables, not into the command, so nothing in the folder's name
+        // can act as part of it.
         psi.Environment["MODAL_REMOVE_DIR"] = directory;
-        psi.Arguments = "/c \"ping 127.0.0.1 -n 3 > nul & rmdir /s /q \"%MODAL_REMOVE_DIR%\"\"";
-        Process.Start(psi);
+        psi.Environment["MODAL_REMOVE_AFTER"] = Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var arg in new[]
+                 {
+                     "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+                     "Wait-Process -Id ([int]$env:MODAL_REMOVE_AFTER) -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
+                     "Remove-Item -LiteralPath $env:MODAL_REMOVE_DIR -Recurse -Force -ErrorAction SilentlyContinue",
+                 })
+            psi.ArgumentList.Add(arg);
+        Process.Start(psi)?.Dispose();
     }
 }
