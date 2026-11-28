@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ModalLauncher.Modal</id>
+  <name>Modal</name>
+  <summary>Minecraft: Java Edition launcher</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="io.github.ModalLauncher">
+    <name>Modal</name>
+  </developer>
+  <description>
+    <p>Modal is a launcher for Minecraft: Java Edition. Play with mods, modpacks and your own skins.</p>
+  </description>
+  <launchable type="desktop-id">io.github.ModalLauncher.Modal.desktop</launchable>
+  <url type="homepage">https://github.com/Modal-Launcher/modal</url>
+  <url type="bugtracker">https://github.com/Modal-Launcher/modal/issues</url>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+</component>

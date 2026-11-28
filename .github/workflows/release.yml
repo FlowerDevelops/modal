@@ -1,0 +1,254 @@
+# Builds Modal's Linux packages and attaches them to a GitHub release.
+# Mirrors build/build-appimage.ps1: self-contained linux-x64, single file, ReadyToRun.
+# The publish job makes Modal-linux-x64.tar.gz; every package job starts from that same tarball,
+# so one package failing doesn't stop the others from being uploaded.
+name: Release (Linux)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and upload to (e.g. v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  publish:
+    name: Publish linux-x64
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Version from tag
+        id: ver
+        run: |
+          [ -n "$TAG" ] || { echo "No tag given"; exit 1; }
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Modal
+        run: |
+          dotnet publish src/Modal/Modal.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=false \
+            -p:IncludeNativeLibrariesForSelfExtract=false \
+            -p:PublishReadyToRun=true \
+            -p:DebugType=none \
+            -p:Version="${{ steps.ver.outputs.version }}" \
+            -o out/Modal
+
+      - name: Pack Modal-linux-x64.tar.gz
+        run: |
+          chmod 755 out/Modal/Modal
+          cp packaging/linux/modal.desktop out/Modal/modal.desktop
+          cp build/linux/modal.png out/Modal/modal.png
+          cp LICENSE out/Modal/LICENSE
+          mkdir -p artifacts
+          tar -C out -czf artifacts/Modal-linux-x64.tar.gz --owner=0 --group=0 Modal
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/Modal-linux-x64.tar.gz
+          retention-days: 7
+
+      - name: Upload to release
+        run: gh release upload "$TAG" artifacts/Modal-linux-x64.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+
+  appimage:
+    name: AppImage
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts
+      - name: Build Modal-x86_64.AppImage
+        run: |
+          D=Modal.AppDir
+          mkdir -p "$D/usr/bin" "$D/usr/share/applications" "$D/usr/share/icons/hicolor/256x256/apps"
+          tar -xzf artifacts/Modal-linux-x64.tar.gz -C "$D/usr/bin" --strip-components=1
+          rm -f "$D/usr/bin/modal.desktop" "$D/usr/bin/modal.png"
+          install -m755 packaging/linux/AppRun "$D/AppRun"
+          cp packaging/linux/modal.desktop "$D/modal.desktop"
+          cp packaging/linux/modal.desktop "$D/usr/share/applications/modal.desktop"
+          cp build/linux/modal.png "$D/modal.png"
+          cp build/linux/modal.png "$D/.DirIcon"
+          cp build/linux/modal.png "$D/usr/share/icons/hicolor/256x256/apps/modal.png"
+          chmod 755 "$D/usr/bin/Modal"
+          # The repo's own appimagetool and runtime (build/tools/linux), run without FUSE.
+          cp build/tools/linux/appimagetool-x86_64.AppImage ./appimagetool
+          chmod 755 ./appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run --no-appstream \
+            --runtime-file build/tools/linux/runtime-x86_64 "$D" Modal-x86_64.AppImage
+      - name: Upload to release
+        run: gh release upload "$TAG" Modal-x86_64.AppImage --clobber --repo "$GITHUB_REPOSITORY"
+
+  deb:
+    name: .deb
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts
+      - name: Build modal_<ver>_amd64.deb
+        run: |
+          P=pkg
+          mkdir -p "$P/opt/modal" "$P/usr/bin" "$P/usr/share/applications" \
+                   "$P/usr/share/icons/hicolor/256x256/apps" "$P/usr/share/doc/modal" "$P/DEBIAN"
+          tar -xzf artifacts/Modal-linux-x64.tar.gz -C "$P/opt/modal" --strip-components=1
+          ln -s /opt/modal/Modal "$P/usr/bin/modal"
+          install -m644 packaging/linux/modal.desktop "$P/usr/share/applications/modal.desktop"
+          install -m644 build/linux/modal.png "$P/usr/share/icons/hicolor/256x256/apps/modal.png"
+          install -m644 LICENSE "$P/usr/share/doc/modal/copyright"
+          SIZE=$(du -sk --exclude=DEBIAN "$P" | cut -f1)
+          cat > "$P/DEBIAN/control" <<EOF
+          Package: modal
+          Version: $VERSION
+          Architecture: amd64
+          Maintainer: Modal <https://github.com/Modal-Launcher/modal>
+          Installed-Size: $SIZE
+          Section: games
+          Priority: optional
+          Homepage: https://github.com/Modal-Launcher/modal
+          Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libssl3 | libssl3t64 | libssl1.1, libicu76 | libicu74 | libicu72 | libicu71 | libicu70 | libicu67 | libicu66, libx11-6, libice6, libsm6, libfontconfig1, libxi6, libxcursor1, libxrandr2, libxext6
+          Recommends: libgl1
+          Description: Minecraft: Java Edition launcher
+           Modal is a launcher for Minecraft: Java Edition. Play with mods,
+           modpacks and your own skins.
+          EOF
+          dpkg-deb --root-owner-group --build "$P" "modal_${VERSION}_amd64.deb"
+          dpkg-deb --info "modal_${VERSION}_amd64.deb"
+      - name: Upload to release
+        run: gh release upload "$TAG" "modal_${VERSION}_amd64.deb" --clobber --repo "$GITHUB_REPOSITORY"
+
+  rpm:
+    name: .rpm
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts
+      - name: Install rpmbuild
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Build modal-<ver>-1.x86_64.rpm
+        run: |
+          # RPM versions can't contain "-": 1.0.0-beta becomes 1.0.0~beta (sorts before 1.0.0)
+          RPMVER="${VERSION//-/\~}"
+          S="$PWD/stage"
+          mkdir -p "$S/opt/modal" "$S/usr/bin" "$S/usr/share/applications" "$S/usr/share/icons/hicolor/256x256/apps"
+          tar -xzf artifacts/Modal-linux-x64.tar.gz -C "$S/opt/modal" --strip-components=1
+          ln -s /opt/modal/Modal "$S/usr/bin/modal"
+          install -m644 packaging/linux/modal.desktop "$S/usr/share/applications/modal.desktop"
+          install -m644 build/linux/modal.png "$S/usr/share/icons/hicolor/256x256/apps/modal.png"
+          rpmbuild -bb packaging/rpm/modal.spec \
+            --define "_topdir $PWD/rpmbuild" \
+            --define "pkgver $RPMVER" \
+            --define "stage $S"
+          cp "rpmbuild/RPMS/x86_64/modal-${RPMVER}-1.x86_64.rpm" .
+          echo "RPMFILE=modal-${RPMVER}-1.x86_64.rpm" >> "$GITHUB_ENV"
+      - name: Upload to release
+        run: gh release upload "$TAG" "$RPMFILE" --clobber --repo "$GITHUB_REPOSITORY"
+
+  flatpak:
+    name: Flatpak
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts
+      - name: Install flatpak, flatpak-builder and the runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Build Modal.flatpak
+        run: |
+          flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=flatpak-repo flatpak-build \
+            packaging/flatpak/io.github.ModalLauncher.Modal.yml
+          flatpak build-bundle flatpak-repo Modal.flatpak io.github.ModalLauncher.Modal \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Upload to release
+        run: gh release upload "$TAG" Modal.flatpak --clobber --repo "$GITHUB_REPOSITORY"
+
+  aur:
+    name: AUR PKGBUILD
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts
+      - name: Fill in PKGBUILD
+        run: |
+          # Arch versions can't contain "-"
+          PKGVER="${VERSION//-/_}"
+          SUM=$(sha256sum artifacts/Modal-linux-x64.tar.gz | cut -d' ' -f1)
+          mkdir -p aur
+          sed -e "s/^pkgver=.*/pkgver=${PKGVER}/" \
+              -e "s/^_tag=.*/_tag=${TAG}/" \
+              -e "s/^pkgrel=.*/pkgrel=1/" \
+              -e "s/^sha256sums=.*/sha256sums=('${SUM}')/" \
+              packaging/aur/PKGBUILD > aur/PKGBUILD
+          cat aur/PKGBUILD
+      - name: Upload PKGBUILD to release
+        run: gh release upload "$TAG" aur/PKGBUILD --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Generate .SRCINFO (makepkg in an Arch container)
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD/aur:/pkg" archlinux:latest bash -c '
+            useradd -m builder && chown -R builder /pkg &&
+            su builder -c "cd /pkg && makepkg --printsrcinfo > .SRCINFO"'
+          cat aur/.SRCINFO
+          # Release assets can't start with a dot: uploaded as SRCINFO (save it as .SRCINFO in the AUR repo)
+          cp aur/.SRCINFO SRCINFO
+          gh release upload "$TAG" SRCINFO --clobber --repo "$GITHUB_REPOSITORY"

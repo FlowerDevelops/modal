@@ -1,0 +1,30 @@
+# Maintainer: Modal <https://github.com/Modal-Launcher/modal>
+# pkgver, _tag and sha256sums are filled in by .github/workflows/release.yml for each release.
+pkgname=modal-bin
+pkgver=1.0.0
+_tag=v1.0.0
+pkgrel=1
+pkgdesc="Minecraft: Java Edition launcher with mods, modpacks and skins"
+arch=('x86_64')
+url="https://github.com/Modal-Launcher/modal"
+license=('AGPL-3.0-only')
+depends=('glibc' 'gcc-libs' 'zlib' 'openssl' 'icu' 'fontconfig' 'libx11' 'libice' 'libsm'
+         'libxi' 'libxcursor' 'libxrandr' 'libxext')
+optdepends=('libglvnd: hardware-accelerated rendering')
+provides=('modal')
+conflicts=('modal')
+# Modal is a .NET single-file bundle: stripping it would cut off the bundled app.
+options=('!strip' '!debug')
+source=("Modal-linux-x64-${pkgver}.tar.gz::${url}/releases/download/${_tag}/Modal-linux-x64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    install -d "$pkgdir/opt/modal"
+    cp -a Modal/. "$pkgdir/opt/modal/"
+    chmod 755 "$pkgdir/opt/modal/Modal"
+    install -d "$pkgdir/usr/bin"
+    ln -s /opt/modal/Modal "$pkgdir/usr/bin/modal"
+    install -Dm644 Modal/modal.desktop "$pkgdir/usr/share/applications/modal.desktop"
+    install -Dm644 Modal/modal.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/modal.png"
+    install -Dm644 Modal/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Modal's AppImage starts here. The app is in usr/bin; it keeps its data where Linux apps do ($XDG_DATA_HOME/Modal).
+HERE="$(dirname "$(readlink -f "$0")")"
+# .NET formats dates and numbers with ICU, which nearly every desktop has; without it, plain formatting instead of not starting.
+if ! (ldconfig -p 2>/dev/null | grep -q libicuuc); then
+    export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+fi
+exec "$HERE/usr/bin/Modal" "$@"

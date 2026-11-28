@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Modal
+GenericName=Minecraft launcher
+Comment=Play Minecraft with mods, modpacks and your own skins
+Exec=modal %u
+Icon=io.github.ModalLauncher.Modal
+Terminal=false
+Categories=Game;
+Keywords=minecraft;launcher;mods;modpacks;
+MimeType=x-scheme-handler/modal;
+StartupWMClass=Modal
