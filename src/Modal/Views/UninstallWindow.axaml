@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Modal.ViewModels"
+        xmlns:ui="using:Modal.UI.Controls"
+        x:Class="Modal.Views.UninstallWindow"
+        x:DataType="vm:UninstallViewModel"
+        Title="Uninstall Modal"
+        Icon="/Assets/modal.ico"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ModalRaisedBrush}">
+
+  <Panel>
+    <ui:SquircleBorder Height="36" VerticalAlignment="Top" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+
+    <!-- Ask -->
+    <StackPanel Margin="32,40,32,32" Spacing="16" IsVisible="{Binding IsAsking}">
+      <ui:ModalLogo Width="52" Height="52" HorizontalAlignment="Left" />
+      <StackPanel Spacing="8">
+        <TextBlock Text="Uninstall Modal?" Classes="h2" />
+        <TextBlock Classes="secondary wrap" FontSize="13"
+                   Text="The app, its shortcuts and its entry in Installed apps will be removed." />
+      </StackPanel>
+      <ui:SquircleBorder Classes="notice warning">
+        <StackPanel Spacing="8">
+          <CheckBox IsChecked="{Binding DeleteData}" Content="Also delete my instances, worlds and downloads" FontWeight="Medium" />
+          <TextBlock Text="{Binding DataFolder}" Classes="muted caption" Margin="32,0,0,0" />
+        </StackPanel>
+      </ui:SquircleBorder>
+      <TextBlock Text="{Binding Error}" Classes="danger caption wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Classes="ghost" Content="Cancel" Command="{Binding CloseCommand}" />
+        <Button Classes="danger" Content="Uninstall" Command="{Binding UninstallCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Working -->
+    <StackPanel Margin="32,64,32,64" Spacing="16" IsVisible="{Binding IsWorking}">
+      <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="32" HorizontalAlignment="Center" />
+      <TextBlock Text="Removing Modal…" Classes="h3" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <!-- Done -->
+    <StackPanel Margin="32,48,32,32" Spacing="16" IsVisible="{Binding IsDone}">
+      <ui:SquircleBorder Classes="tile" Width="56" Height="56" CornerRadius="16" Background="{DynamicResource ModalSuccessSoftBrush}" HorizontalAlignment="Center">
+        <ui:LucideIcon Kind="Check" Size="26" Foreground="{DynamicResource ModalSuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <TextBlock Text="Modal has been uninstalled" Classes="h2" HorizontalAlignment="Center" />
+      <TextBlock Text="Thanks for playing." Classes="secondary" HorizontalAlignment="Center" />
+      <Button Classes="accent" HorizontalAlignment="Center" Content="Close" Command="{Binding CloseCommand}" Margin="0,8,0,0" />
+    </StackPanel>
+  </Panel>
+</Window>

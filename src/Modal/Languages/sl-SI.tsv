@@ -1,0 +1,447 @@
+# Modal's texts in Slovenian (Slovenia): English <TAB> Slovenian (Services/Translation.cs). So far the sidebar, Home and the
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+Home	Domov
+Instances	Instance
+Discover	Odkrivaj
+Skins	Preobleke
+Screenshots	Posnetki zaslona
+My servers	Moji strežniki
+Settings	Nastavitve
+Sign in	Prijava
+Not signed in	Niste prijavljeni
+Welcome to Modal	Dobrodošli v Modalu
+Good morning	Dobro jutro
+Good afternoon	Dober dan
+Good evening	Dober večer
+Good morning, {0}	Dobro jutro, {0}
+Good afternoon, {0}	Dober dan, {0}
+Good evening, {0}	Dober večer, {0}
+Pick up where you left off, or start something new.	Nadaljuj, kjer si ostal, ali začni nekaj novega.
+Happy Halloween	Vesela noč čarovnic
+Happy Halloween, {0}	Vesela noč čarovnic, {0}
+Sync	Sinhronizacija
+Worlds and settings shared between instances	Svetovi in nastavitve, deljeni med instancami
+Sync with	Sinhroniziraj z
+The instance that holds what's shared. The others use its worlds, settings and packs.	Instanca, ki hrani deljeno. Druge uporabljajo njene svetove, nastavitve in pakete.
+Don't sync	Ne sinhroniziraj
+Each instance keeps its own	Vsaka instanca obdrži svoje
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Nič se ne deli: vsaka instanca obdrži svoje svetove, nastavitve in pakete.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Vse druge instance uporabljajo kopijo iz {0} za vse, kar je spodaj vklopljeno. Spremembe med igranjem katere koli od njih se vrnejo vanjo.
+Make an instance first: there's nothing to sync with yet.	Najprej ustvari instanco: še ni ničesar za sinhronizacijo.
+What's shared	Kaj se deli
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Vse instance igrajo iste svetove. Svet, odprt v novejšem Minecraftu, se nadgradi in ga starejše različice potem ne morejo več odpreti.
+Game settings	Nastavitve igre
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Slika, zvok, kontrole in kateri paketi virov so vklopljeni (Minecraftov options.txt).
+Servers	Strežniki
+Your list of multiplayer servers.	Tvoj seznam strežnikov za več igralcev.
+Command history	Zgodovina ukazov
+Commands you've typed in chat, to bring back with the up arrow.	Ukazi, ki si jih vpisal v klepet, da jih prikličeš s puščico gor.
+Creative hotbars	Ustvarjalne vrstice
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Vrstice, shranjene v ustvarjalnem načinu (C in številka), znova naložene z X in številko.
+Resource packs	Paketi virov
+Every resource pack you've added, in every instance.	Vsak paket virov, ki si ga dodal, v vsaki instanci.
+Shader packs	Paketi senčilnikov
+Every shader pack you've added, for instances with a shader mod.	Vsak paket senčilnikov, ki si ga dodal, za instance z modom za senčilnike.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	Sinhronizacija se zgodi ob zagonu instance, kar je igra spremenila, pa se vrne ob zaprtju. Svetovi in paketi, ki jih je instanca že imela, se premaknejo med deljene, zato se nič ne izgubi.
+Sync now uses {0}, which keeps the shared worlds and settings.	Sinhronizacija zdaj uporablja {0}, ki obdrži deljene svetove in nastavitve.
+Syncing	Sinhroniziranje
+Modules	Moduli
+Add-ons that run safely inside Modal	Dodatki, ki varno tečejo znotraj Modala
+It will be able to	Lahko bo
+It asks for nothing: it can only use its own options and log.	Ne zahteva ničesar: uporablja lahko le svoje možnosti in dnevnik.
+Nothing else: no files, no internet, nothing outside Modal.	Nič drugega: nobenih datotek, nobenega interneta, nič zunaj Modala.
+Add a module	Dodaj modul
+Drop a .modalmodule file anywhere here, or choose one.	Spusti datoteko .modalmodule kamor koli sem ali izberi eno.
+Choose file…	Izberi datoteko…
+Added	Dodani
+Developer	Razvijalec
+Details	Podrobnosti
+Start again	Zaženi znova
+Allowed to	Sme
+Nothing beyond its own options and log.	Nič razen svojih možnosti in dnevnika.
+Options	Možnosti
+It has none.	Nima jih.
+Recent activity	Nedavna dejavnost
+A game stopping after 42 minutes, for this module only	Igra, ki se konča po 42 minutah, samo za ta modul
+Test event	Preizkusni dogodek
+Reload	Znova naloži
+Remove	Odstrani
+Remove it and its data?	Odstranim modul skupaj z njegovimi podatki?
+Keep	Obdrži
+Developer mode	Razvijalski način
+Load a module straight from its folder while you write it. It starts again each time you save.	Naloži modul neposredno iz njegove mape, medtem ko ga pišeš. Ob vsakem shranjevanju se znova zažene.
+Load a folder…	Naloži mapo…
+A small working module, with a README on how modules work	Majhen delujoč modul z datoteko README o tem, kako moduli delujejo
+Make an example…	Ustvari primer…
+From your modules	Iz tvojih modulov
+{0} of {1} on	{0} od {1} vklopljenih
+Replaces {0}	Zamenja {0}
+Allow and add	Dovoli in dodaj
+Add, turned off	Dodaj izklopljen
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Narejen za novejši Modal (API modulov {0}). Lahko ga dodaš, vendar ostane izklopljen, dokler ga Modal ne zmore zagnati.
+It asks for something modules can't do yet, so it would stay off.	Zahteva nekaj, česar moduli še ne zmorejo, zato bi ostal izklopljen.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Narejen za novejši Modal (API modulov {0}). Ostane izklopljen, dokler ga Modal ne zmore zagnati.
+It asks for something modules can't do yet, so it stays off.	Zahteva nekaj, česar moduli še ne zmorejo, zato ostane izklopljen.
+Needs a newer Modal	Potrebuje novejši Modal
+Stopped after an error	Ustavljen po napaki
+{0} · by {1}	{0} · avtor {1}
+Unknown author	Neznan avtor
+Know when a game starts and stops	Vedeti, kdaj se igra začne in konča
+Which instance, its Minecraft version, how long you played and whether it crashed.	Katera instanca, njena različica Minecrafta, koliko časa si igral in ali se je sesula.
+Show notifications	Prikazovati obvestila
+Small notes in the corner, with its name on them.	Kratka sporočila v kotu, z njegovim imenom.
+Keep a little data of its own	Hraniti nekaj lastnih podatkov
+Up to 64 KB, only its own. Deleted with the module.	Do 64 KB, samo svoje. Izbrišejo se z modulom.
+Add a card to Home	Dodati kartico na Domov
+One card with its own text. No buttons or links.	Ena kartica z lastnim besedilom. Brez gumbov in povezav.
+Use the internet	Uporabljati internet
+Read and write files	Brati in pisati datoteke
+Not something modules can do yet.	Tega moduli še ne zmorejo.
+Couldn't add that module	Modula ni bilo mogoče dodati
+{0} updated to {1}	{0} posodobljen na {1}
+{0} added	{0} dodan
+It's on. Turn it off here any time.	Vklopljen je. Tu ga lahko kadar koli izklopiš.
+It stays off until Modal can run it.	Ostane izklopljen, dokler ga Modal ne zmore zagnati.
+{0} removed	{0} odstranjen
+{0} unloaded	{0} ni več naložen
+Its folder is still there.	Njegova mapa je še vedno tam.
+The data it kept went with it.	Podatki, ki jih je hranil, so šli z njim.
+Couldn't load that folder	Mape ni bilo mogoče naložiti
+Example module made	Primer modula ustvarjen
+It's in {0}, with a README on how modules work.	Je v {0}, z datoteko README o tem, kako moduli delujejo.
+Couldn't make the example	Primera ni bilo mogoče ustvariti
+Modal couldn't read the file: {0}	Modal ni mogel prebrati datoteke: {0}
+That's a {0} file. Modal only adds .modalmodule files.	To je datoteka {0}. Modal dodaja samo datoteke .modalmodule.
+{0} is damaged, or isn't really a module.	{0} je poškodovan ali pa sploh ni modul.
+That file is far bigger than a module could be.	Ta datoteka je veliko večja, kot bi lahko bil modul.
+There's no module.json inside, so it isn't a module.	V njej ni datoteke module.json, zato ni modul.
+That file isn't there any more.	Te datoteke ni več.
+It ran for longer than {0} seconds at once, so it was stopped.	Tekel je dlje kot {0} sekunde naenkrat, zato je bil ustavljen.
+It kept running without a pause, so it was stopped.	Tekel je naprej brez premora, zato je bil ustavljen.
+It used more than {0} MB of memory, so it was stopped.	Porabil je več kot {0} MB pomnilnika, zato je bil ustavljen.
+It called itself too many times over, so it was stopped.	Sam sebe je poklical preveč krat, zato je bil ustavljen.
+Modules only do what you allow	Moduli naredijo le, kar dovoliš
+Search modules	Išči module
+1 module	1 modul
+{0} modules	Moduli: {0}
+by {0} · {1}	avtor {0} · {1}
+Asks for nothing	Ne zahteva ničesar
+1 permission	1 dovoljenje
+{0} permissions	Dovoljenja: {0}
+Add	Dodaj
+Update	Posodobi
+See what it may do, then allow it	Poglej, kaj sme, in ga nato dovoli
+Settings › Modules: turn it on or off, and its options	Nastavitve › Moduli: vklop, izklop in njegove možnosti
+Make your own	Ustvari svojega
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	Modul je module.json in malo JavaScripta. Razvijalski način ustvari delujoč primer za začetek in ga ob vsakem shranjevanju znova naloži.
+Shared as a .modalmodule file	Deli se kot datoteka .modalmodule
+Start	Začni
+Achievements	Dosežki
+Playtime	Čas igranja
+Show pop-ups	Prikazovati pojavna okna
+Add a page to the sidebar	Dodati stran v stransko vrstico
+"{0}", with its own text and buttons.	»{0}«, z lastnim besedilom in gumbi.
+A page with its own text and buttons.	Stran z lastnim besedilom in gumbi.
+Add a tab to Discover	Dodati zavihek v Odkrivanje
+"{0}", with results it finds itself.	»{0}«, z rezultati, ki jih najde sam.
+A tab with results it finds itself.	Zavihek z rezultati, ki jih najde sam.
+Connect to the internet	Povezati se z internetom
+Only {0}. Those sites see your IP address and what it sends them.	Samo {0}. Te strani vidijo tvoj naslov IP in kar jim pošilja.
+The sites it reaches see your IP address and what it sends them.	Strani, ki jih doseže, vidijo tvoj naslov IP in kar jim pošilja.
+See your instances	Videti tvoje instance
+Their names, versions, loaders, mods and memory.	Njihova imena, različice, nalagalnike, mode in pomnilnik.
+Read and edit instance files	Brati in urejati datoteke instanc
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Besedilne datoteke, kot so konfiguracije in možnosti. Nikoli modi ali programi, a slaba sprememba lahko pokvari instanco.
+Start games and change memory	Zaganjati igre in spreminjati pomnilnik
+It can start an instance and set how much memory it gets. Never Java arguments.	Lahko zažene instanco in določi, koliko pomnilnika dobi. Nikoli argumenti Jave.
+Not something modules can do.	Tega moduli ne zmorejo.
+by {0} · v{1}	avtor {0} · v{1}
+Updates {0}	Posodobi {0}
+This module is asking for the following permissions.	Ta modul prosi za naslednja dovoljenja.
+Deny	Zavrni
+Allow all	Dovoli vse
+Allow selected	Dovoli izbrano
+Add without them	Dodaj brez njih
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	Rumena segajo dlje: do tvojih instanc ali interneta. Izklopi jih, če avtorju ne zaupaš.
+Nothing else: no programs, nothing on your PC outside Modal.	Nič drugega: nobenih programov, nič na tvojem računalniku zunaj Modala.
+From {0}	Od {0}
+A page from {0}, not part of Modal	Stran od {0}, ni del Modala
+Before it goes online	Preden gre na splet
+I understand, continue	Razumem, nadaljuj
+Not now	Ne zdaj
+Waiting for the module	Čakanje na modul
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	{0} prihaja od {1}, ne od Modala. Z {2} se poveže neposredno s tega računalnika, zato vidijo tvoj naslov IP in kaj tam iščeš. Modal ne preverja, kaj pošljejo nazaj.
+Results come from {0}, not Modal	Rezultati prihajajo od {0}, ne od Modala
+Before you use this tab	Preden uporabiš ta zavihek
+Manage modules	Upravljaj module
+Nothing found	Nič ni bilo najdeno
+It couldn't search	Iskanje ni uspelo
+1 result	1 rezultat
+{0} results	Rezultati: {0}
+It's on. Turn it off in Settings › Modules any time.	Vklopljen je. Izklopi ga kadar koli v Nastavitve › Moduli.
+{0} is starting {1}	{0} zaganja {1}
+{0} gave {1} {2} GB of memory	{0} je instanci {1} dal {2} GB pomnilnika
+Play here	Predvajaj tukaj
+Watch again	Poglej znova
+Pause	Premor
+Mute	Utišaj
+Unmute	Vklopi zvok
+Captions	Podnapisi
+Playback speed	Hitrost predvajanja
+Watch on YouTube	Poglej v YouTubu
+Full screen	Celozaslonski način
+Exit full screen	Zapri celozaslonski način
+Normal	Običajna
+This video can't play in Modal	Tega videa ni mogoče predvajati v Modalu
+It didn't load. YouTube may be unreachable.	Ni se naložil. YouTube morda ni dosegljiv.
+This video is unavailable	Ta video ni na voljo
+Export instance	Izvozi instanco
+Copy image	Kopiraj sliko
+Save as…	Shrani kot …
+Set as the instance's banner	Nastavi kot pasico instance
+Set as a world's banner	Nastavi kot pasico sveta
+Copied the screenshot	Posnetek je kopiran
+Saved the screenshot	Posnetek je shranjen
+Couldn't copy the screenshot	Posnetka ni bilo mogoče kopirati
+The file couldn't be read.	Datoteke ni bilo mogoče prebrati.
+Save screenshot	Shrani posnetek
+Couldn't save the screenshot	Posnetka ni bilo mogoče shraniti
+Modal couldn't write the file there.	Modal datoteke ni mogel shraniti tja.
+Exported {0}	{0} je izvožen
+Couldn't export {0}	{0} ni bilo mogoče izvoziti
+Export {0}	Izvozi {0}
+{0:n} files link to Modrinth; the rest is in the pack.	Datotek s povezavo na Modrinth: {0}; ostalo je v paketu.
+1 file links to Modrinth; the rest is in the pack.	1 datoteka se povezuje na Modrinth; ostalo je v paketu.
+No versions yet	Še ni različic
+This project hasn't published any versions.	Ta projekt še ni objavil nobene različice.
+The instance Play joins with, and Add to instance adds to.	Primerek, s katerim se Igraj pridruži in v katerega „Dodaj v primerek“ doda.
+Play asks which instance	Igraj vpraša, kateri primerek
+Join with an instance	Pridruži se s primerkom
+Verified plays in the last two weeks, counted by Modrinth	Preverjena igranja v zadnjih dveh tednih, šteje Modrinth
+{0} plays	{0} igranj
+{0} servers on Modrinth	{0} strežnikov na Modrinthu
+1 server on Modrinth	1 strežnik na Modrinthu
+Open on Modrinth	Odpri na Modrinthu
+{0} needs a modpack	{0} potrebuje modpack
+It's played with {0}. Modal installs that as a new instance, then joins.	Igra se z {0}. Modal ga namesti kot nov primerek in se nato pridruži.
+Install and play	Namesti in igraj
+Couldn't install {0}	{0} ni bilo mogoče namestiti
+Modrinth no longer has that modpack.	Modrinth tega modpacka nima več.
+Modrinth's last check got no answer.	Zadnje preverjanje Modrintha ni dobilo odgovora.
+Needs	Potrebuje
+Nothing extra	Nič dodatnega
+A modpack	Modpack
+Players online now	Igralci zdaj na spletu
+Most played	Največ igrano
+Most players	Največ igralcev
+Newest	Najnovejše
+Recently updated	Nedavno posodobljeno
+Features	Funkcije
+Community	Skupnost
+Rules	Pravila
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	Datoteke paketa so v uporabi, najverjetneje jih uporablja Minecraft. Zapri igro in poskusi znova. Nič ni bilo spremenjeno.
+This file is in use, most likely by Minecraft. Close the game and try again.	Ta datoteka je v uporabi, najverjetneje jo uporablja Minecraft. Zapri igro in poskusi znova.
+Update to {0}	Posodobi na {0}
+No update available	Ni razpoložljive posodobitve
+Checking for updates	Iskanje posodobitev
+Updated {0} to {1}	{0} posodobljeno na {1}
+Couldn't update {0}	{0} ni bilo mogoče posodobiti
+Updating the pack's files	Posodabljanje datotek paketa
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	Na sredini Modala. Največ 3 na minuto, brez omejitve, ko klikneš enega od njegovih gumbov. Vedno jih lahko zapreš.
+Default instance icons	Privzete ikone primerkov
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	Za primerke brez lastne slike ali ikone. Vsak primerek obdrži isto, tudi če ga preimenuješ.
+Block	Blok
+One block, in each loader's own material	En blok, iz lastnega materiala vsakega nalagalnika
+Items	Predmeti
+Pixel-art tools and treasures, placed by hand	Orodja in zakladi v slikovni umetnosti, postavljeni ročno
+Landscapes	Pokrajine
+Little scenes in flat colour, like travel posters	Majhni prizori v ploskih barvah, kot potovalni plakati
+Patterns	Vzorci
+Bold shapes, like an old paperback cover	Krepke oblike, kot stara žepna platnica
+Use default icon	Uporabi privzeto ikono
+This module is verified by Modal.	Ta modul je preveril Modal.
+This module comes with Modal.	Ta modul je del Modala.
+A page from {0}, a module made by Modal	Stran modula {0}, ki ga je izdelal Modal
+Everything here comes from this module, not from Modal.	Vse tukaj prihaja iz tega modula, ne iz Modala.
+Manage instances	Upravljanje primerkov
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Dodajanje modov iz Modrintha in CurseForge, posodabljanje modov in modpackov, preimenovanje primerkov, spreminjanje ikon in velikosti okna igre.
+Add instances	Dodajanje primerkov
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Dodajanje modpackov iz Modrintha in CurseForge na stran Primerki. Modal te vsakič vpraša in pokaže velikost.
+Delete instances	Brisanje primerkov
+Modal asks you each time. A deleted instance can't be brought back.	Modal te vsakič vpraša. Izbrisanega primerka ni mogoče obnoviti.
+Access logs	Dostop do dnevnikov
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	Dnevniki in poročila o sesutjih tvojih primerkov, tudi starejši. Lahko vsebujejo tvoje uporabniško ime in imena map.
+Access console	Dostop do konzole
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Kaj pravijo konzole tvojih strežnikov, vključno z imeni in naslovi igralcev. Vanje ne more pisati.
+Add and manage instances from files	Dodajanje in upravljanje primerkov iz datotek
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	Dodajanje datotek JAR in primerkov od koder koli ter spreminjanje argumentov Jave in Jave. To lahko zažene programe na tvojem računalniku. Modal te vsakič vpraša.
+Edit the sidebar	Urejanje stranske vrstice
+Change what the sidebar says: names of its pages, and a line of its own.	Spreminjanje besedila stranske vrstice: imena strani in lastna vrstica.
+Add a tab to Settings	Dodajanje zavihka v Nastavitve
+"{0}", with its own settings.	»{0}« z lastnimi nastavitvami.
+A tab with its own settings.	Zavihek z lastnimi nastavitvami.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	Rdeče dovoljenje lahko zažene programe na tvojem računalniku, zunaj zaščite Modala. Modal te vpraša ob vsaki uporabi, a ga pusti vklopljenega le, če avtorju popolnoma zaupaš.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	To lahko zažene programe na tvojem računalniku, zunaj zaščite Modala. Dovoli le, če avtorju tega modula popolnoma zaupaš.
+Asked by {0}	Zahteva {0}
+Add {0}?	Dodam {0}?
+It would be added to your Instances page as a new instance, from Modrinth.	Dodan bi bil na stran Primerki kot nov primerek, iz Modrintha.
+It would be added to your Instances page as a new instance, from CurseForge.	Dodan bi bil na stran Primerki kot nov primerek, iz CurseForge.
+Runs on	Teče na
+Mods and files	Modi in datoteke
+Download size	Velikost prenosa
+Free on this PC	Prosto na tem računalniku
+Add it	Dodaj
+Instance	Primerek
+Add this file to {0}?	Dodam to datoteko v {0}?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	Datoteka od zunaj, ne iz Modrintha ali CurseForge. Modal je ni preveril.
+Into	V
+File	Datoteka
+From	Iz
+Size	Velikost
+Replaces	Zamenja
+The file already there.	Datoteko, ki je že tam.
+Add file	Dodaj datoteko
+Remove this file from {0}?	Odstranim to datoteko iz {0}?
+It's deleted from the instance. This can't be undone.	Izbrisana bo iz primerka. Tega ni mogoče razveljaviti.
+Remove file	Odstrani datoteko
+Add the instance {0}?	Dodam primerek {0}?
+A new instance on your Instances page.	Nov primerek na strani Primerki.
+Name	Ime
+Add instance	Dodaj primerek
+Add this modpack?	Dodam ta modpack?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	Modpack od zunaj, ne iz Modrintha ali CurseForge. Modal ni preveril ne njega ne tega, kar bi prenesel.
+Add modpack	Dodaj modpack
+Change {0}'s Java arguments?	Spremenim argumente Jave za {0}?
+These are passed to Java every time this instance starts.	Javi se podajo ob vsakem zagonu tega primerka.
+Now	Zdaj
+The default	Privzeto
+Change to	Spremeni v
+Change them	Spremeni
+Change {0}'s Java?	Spremenim Javo za {0}?
+This program runs the game every time this instance starts.	Ta program zažene igro ob vsakem zagonu tega primerka.
+Chosen by Modal	Izbere Modal
+Change it	Spremeni
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Ta modul lahko dostopa do {0}. Ta spletna mesta vidijo tvoj naslov IP, Modal pa ne preverja, kaj pošiljajo.
+I understand	Razumem
+{0} added {1} to {2}	{0} je dodal {1} v {2}
+{0} updated {1}	{0} je posodobil {1}
+{0} renamed {1}	{0} je preimenoval {1}
+It's now {0}.	Zdaj je {0}.
+{0} deleted {1}	{0} je izbrisal {1}
+{0} added a file to {1}	{0} je dodal datoteko v {1}
+{0} added an instance	{0} je dodal primerek
+{0} asked to add {1}	{0} je želel dodati {1}
+Turned down: {0}	Zavrnjeno: {0}
+News	Novice
+Minecraft versions	Različice Minecrafta
+Limits	Omejitve
+Crashes	Sesutja
+Stability	Stabilnost
+Backups	Varnostne kopije
+Seasonal events	Sezonski dogodki
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	Modal se ob določenih časih v letu preobleče, na primer za noč čarovnic. Odpri seznam in izberi katere.
+Choose which events	Izberi dogodke
+Halloween	Noč čarovnic
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	31. oktober: bučne barve, luna in netopirji ter druga igra, ko nisi povezan.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Vodi duha čez pokopališče, dokler se povezava ne vrne. Bonboni zapored prinesejo več točk, zlate buče pa so vredne pet.
+Click or press Space to float	Klikni ali pritisni preslednico, da poletiš
+Boo! Click or press Space to haunt again	Bu! Klikni ali pritisni preslednico, da spet strašiš
+There's no place like home.	Povsod je lepo, doma je najlepše.
+Boo! There's no place like home.	Bu! Povsod je lepo, doma je najlepše.
+Something spooky tonight?	Nekaj strašljivega za nocoj?
+Pick up where you left off, if you dare.	Nadaljuj, kjer si ostal, če si upaš.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	Prava noč za nekaj strašljivega: grozljivi modi, strašljivi svetovi in temni senčilniki.
+Find spooky mods	Poišči strašljive mode
+Recent instances	Nedavne instance
+Recommended for you	Priporočeno zate
+New picks	Novi predlogi
+Show different picks	Pokaži druge predloge
+Not interested	Ne zanima me
+That's everything for now. New picks shows a different set.	To je zaenkrat vse. Novi predlogi pokažejo drug izbor.
+View all	Pokaži vse
+Worlds	Svetovi
+Sign in to play	Prijavi se za igranje
+Manage	Upravljaj
+Play	Igraj
+Open	Odpri
+Install	Namesti
+Installed	Nameščeno
+Installing…	Nameščanje…
+Mod	Mod
+Modpack	Paket modov
+Resource pack	Paket virov
+Shader	Senčilnik
+Data pack	Podatkovni paket
+World	Svet
+just now	pravkar
+today	danes
+yesterday	včeraj
+Today	Danes
+Yesterday	Včeraj
+1 minute ago	pred 1 minuto
+{0:n} minutes ago	pred {0} min
+1 hour ago	pred 1 uro
+{0:n} hours ago	pred {0} h
+{0:n} days ago	pred {0} dnevi
+a week ago	pred tednom
+{0:n} weeks ago	pred {0} tedni
+a month ago	pred mesecem
+{0:n} months ago	pred {0} meseci
+a year ago	pred letom
+{0:n} years ago	pred {0} leti
+on {0}	{0}
+Played {0:t}	Igrano {0}
+Never played	Še ni bilo igrano
+No playtime yet	Še brez časa igranja
+{0:n} min played	{0} min igranja
+{0:n} h played	{0} h igranja
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Išči instance
+Import	Uvozi
+New instance	Nova instanca
+No instances yet	Še ni instanc
+No instances match your search	Iskanju ne ustreza nobena instanca
+Create your first instance	Ustvari svojo prvo instanco
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	Instanca je ločena namestitev Minecrafta z lastno različico, nalagalnikom modov, modi in svetovi.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Ustvari jo in izberi različico Minecrafta in nalagalnik modov. Za Javo in prenose poskrbi Modal.
+Import a modpack	Uvozi paket modov
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Namesti paket modov iz Modrintha (.mrpack) s tega računalnika. Lahko ga tudi spustiš na to stran.
+Or drop a .mrpack file here.	Ali pa sem spusti datoteko .mrpack.
+Drop to import	Spusti za uvoz
+Each modpack becomes a new instance.	Vsak paket modov postane nova instanca.
+Only Modrinth modpacks (.mrpack) can be imported here	Sem lahko uvoziš samo pakete modov iz Modrintha (.mrpack)
+Instance duplicated	Instanca podvojena
+Delete instance	Izbriši instanco
+Delete {0}?	Izbrišem {0}?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	S tem se instanca trajno izbriše, skupaj s svetovi, modi in nastavitvami. Tega ni mogoče razveljaviti.
+Duplicate	Podvoji
+Open folder	Odpri mapo
+Running	Teče
+Starting	Zaganjanje
+Stop	Ustavi
+Cancel	Prekliči
+Delete	Izbriši
+Add content	Dodaj vsebino
+Credits	Zasluge
+Show license texts	Pokaži besedila licenc
+Hide license texts	Skrij besedila licenc
+From a file	Iz datoteke
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	Modalova pisava, ena od dvanajstih, prilagojenih Modalu, ali datoteka s pisavo z vašega računalnika.
+Offset	Zamik
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	Modal prilagodi velikost pisave. Če črke ob ikonah še vedno stojijo previsoko ali prenizko, jih premaknite tukaj.
+Higher	Višje
+Lower	Nižje
+Skip tour	Preskoči ogled
+Straight to signing in (Esc)	Naravnost na prijavo (Esc)
+What would you like to do first?	S čim želite začeti?
+Create an instance	Ustvari primerek
+Browse modpacks	Prebrskaj modpacke
+Go to Modal	V Modal
+Lines or cards	Črte ali kartice
+All instances (combined)	Vse instance (združene)
+Every instance adds to the same ones	Vsaka instanca dodaja v iste
+Couldn't sync the instances	Instanc ni bilo mogoče sinhronizirati
+Servers are in beta	Strežniki so v beta različici
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Gostovanje strežnika iz Modala je novo in bo verjetno imelo nekaj težav. Varnostno kopiraj svetove, ki so ti pomembni.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Svetovi in paketi so deljeni takoj, ko izbereš. Nastavitve, strežniki in ostalo se kopirajo ob zagonu instance, kar je igra spremenila, pa se vrne ob zaprtju. Kar je instanca že imela, se premakne v skupno mapo, zato se nič ne izgubi.

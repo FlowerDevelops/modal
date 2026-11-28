@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:comp="using:Modal.Views.Components"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Pages.ModulePageView"
+             x:DataType="pages:ModulePageViewModel">
+
+  <!-- A module's page: its title with the module's name under it, then what the module draws (or, first, its sites asked about) -->
+  <DockPanel Classes="page">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,24">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Title}" Classes="h1" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:SquircleBorder Width="20" Height="20" CornerRadius="6" Background="{Binding Module.Tint}">
+            <ui:LucideIcon Kind="{Binding Module.Icon}" Size="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <TextBlock Text="{Binding From}" Classes="muted caption" VerticalAlignment="Center" />
+          <comp:VerifiedBadge IsVisible="{Binding Module.IsVerified}" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+      <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top" Command="{Binding ManageCommand}" ToolTip.Tip="Settings › Modules">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Blocks" Size="16" />
+          <TextBlock Text="Manage" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Panel>
+      <!-- First, its sites -->
+      <ui:SquircleBorder Classes="card" Padding="24" MaxWidth="560" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding ShowGate}">
+        <StackPanel Spacing="16">
+          <ui:SquircleBorder Width="44" Height="44" CornerRadius="13" Background="{DynamicResource ModalWarningSoftBrush}" HorizontalAlignment="Left">
+            <ui:LucideIcon Kind="Globe" Foreground="{DynamicResource ModalWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <TextBlock Text="Before it goes online" Classes="h3" />
+          <TextBlock Text="{Binding GateText}" Classes="secondary wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Content="I understand, continue" Command="{Binding AgreeCommand}" />
+            <Button Classes="ghost" Content="Not now" Command="{Binding ManageCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </ui:SquircleBorder>
+
+      <ScrollViewer Classes="lines" IsVisible="{Binding ShowContent}" HorizontalScrollBarVisibility="Disabled">
+        <!-- As wide as the page, up to a comfortable width for reading -->
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="920" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <controls:ModuleUiView Node="{Binding Node}" Module="{Binding Module}" Surface="page" Margin="0,0,24,24" />
+        </Grid>
+      </ScrollViewer>
+
+      <StackPanel IsVisible="{Binding ShowWaiting}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <ui:LucideIcon Kind="LoaderCircle" Classes="spin muted" Size="26" HorizontalAlignment="Center" />
+        <TextBlock Text="Waiting for the module" Classes="secondary caption" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

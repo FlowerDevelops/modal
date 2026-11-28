@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="using:Modal.ViewModels.Dialogs"
+             xmlns:loaders="using:Modal.Core.Loaders"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:conv="using:Modal.Converters"
+             x:Class="Modal.Views.Dialogs.NewInstanceView"
+             x:DataType="dialogs:NewInstanceViewModel"
+             Width="640">
+
+  <UserControl.Styles>
+    <!--
+      The loader picker: one framed group of tiles (a segmented choice), each tile flat until hovered or picked. The
+      picked one gets the accent's tint and the theme's 2px ring (SquircleBorder.RingBrush), so nothing moves.
+    -->
+    <Style Selector="ListBox.loaders > ListBoxItem">
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,16" />
+    </Style>
+    <Style Selector="ListBox.loaders > ListBoxItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.loaders > ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    </Style>
+    <Style Selector="ListBox.loaders > ListBoxItem TextBlock.loader-name">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.loaders > ListBoxItem:pointerover TextBlock.loader-name, ListBox.loaders > ListBoxItem:selected TextBlock.loader-name">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+
+    <!-- "Show snapshots" sits on its field's label line, so it must not be taller than the label -->
+    <Style Selector="CheckBox.inline">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="32,24,32,24" Spacing="24">
+    <!-- Header -->
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel Spacing="8">
+        <TextBlock Text="New instance" Classes="h2" />
+        <TextBlock Text="Pick a version and a mod loader. You can add mods afterwards." Classes="secondary wrap" FontSize="13" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="ghost icon" VerticalAlignment="Top" Margin="0,-8,-8,0" Command="{Binding CancelCommand}" ToolTip.Tip="Close">
+        <ui:LucideIcon Kind="X" />
+      </Button>
+    </Grid>
+
+    <!-- Loader: the tiles and, under them in the same frame, what the picked one is -->
+    <StackPanel Spacing="8">
+      <TextBlock Text="Mod loader" Classes="overline" />
+      <ui:SquircleBorder Background="{DynamicResource ModalSubtleFillBrush}" BorderBrush="{DynamicResource ModalBorderBrush}"
+                         BorderThickness="1" CornerRadius="14">
+        <StackPanel>
+          <ListBox Classes="loaders" ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}" Margin="4"
+                   ItemContainerTheme="{StaticResource ModalChoiceCard}" Background="Transparent" BorderThickness="0" Padding="0">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="5" ColumnSpacing="4" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="dialogs:LoaderChoice">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                  <ui:SquircleBorder Classes="tile" Width="32" Height="32" CornerRadius="9" HorizontalAlignment="Center"
+                                     Background="{Binding Type, Converter={x:Static conv:LoaderBrushConverter.Instance}, ConverterParameter=soft}">
+                    <ui:LucideIcon Kind="{Binding Icon}" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{Binding Type, Converter={x:Static conv:LoaderBrushConverter.Instance}}" />
+                  </ui:SquircleBorder>
+                  <TextBlock Classes="loader-name" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Border Classes="divider" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,8">
+            <ui:LucideIcon Kind="{Binding SelectedLoader.Icon}" Size="14" VerticalAlignment="Center"
+                           Foreground="{Binding SelectedLoader.Type, Converter={x:Static conv:LoaderBrushConverter.Instance}}" />
+            <TextBlock Classes="secondary caption" VerticalAlignment="Center">
+              <Run Text="{Binding SelectedLoader.Name}" FontWeight="SemiBold" Foreground="{DynamicResource ModalTextBrush}" /><Run Text=" · " /><Run Text="{Binding SelectedLoader.Description}" />
+            </TextBlock>
+          </StackPanel>
+        </StackPanel>
+      </ui:SquircleBorder>
+    </StackPanel>
+
+    <!-- Versions: both label lines are the same height, so the two fields line up -->
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Height="24">
+          <TextBlock Text="Minecraft version" Classes="overline" VerticalAlignment="Center" />
+          <CheckBox Grid.Column="1" Classes="inline" Content="Show snapshots" IsChecked="{Binding ShowSnapshots}" />
+        </Grid>
+        <Panel>
+          <ComboBox ItemsSource="{Binding GameVersions}" SelectedItem="{Binding SelectedGameVersion}"
+                    HorizontalAlignment="Stretch" MaxDropDownHeight="320" IsEnabled="{Binding !IsLoadingVersions}" />
+          <ui:Skeleton Classes="text" Width="150" HorizontalAlignment="Left" Margin="16,0,0,0" IsHitTestVisible="False"
+                       IsVisible="{Binding IsLoadingVersions}" />
+        </Panel>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="8" IsVisible="{Binding IsModded}">
+        <Grid Height="24">
+          <TextBlock Classes="overline" VerticalAlignment="Center">
+            <Run Text="{Binding SelectedLoader.Name}" /><Run Text=" version" />
+          </TextBlock>
+        </Grid>
+        <Panel>
+          <ComboBox ItemsSource="{Binding LoaderVersions}" SelectedItem="{Binding SelectedLoaderVersion}"
+                    HorizontalAlignment="Stretch" MaxDropDownHeight="320" IsEnabled="{Binding !IsLoadingLoaderVersions}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="loaders:LoaderVersion">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
+                  <ui:SquircleBorder Classes="badge accent" IsVisible="{Binding Recommended}" Padding="8,0">
+                    <TextBlock Text="Recommended" FontSize="11" />
+                  </ui:SquircleBorder>
+                  <ui:SquircleBorder Classes="badge" IsVisible="{Binding !Stable}" Padding="8,0">
+                    <TextBlock Text="Beta" FontSize="11" />
+                  </ui:SquircleBorder>
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ui:Skeleton Classes="text" Width="190" HorizontalAlignment="Left" Margin="16,0,0,0" IsHitTestVisible="False"
+                       IsVisible="{Binding IsLoadingLoaderVersions}" />
+        </Panel>
+        <TextBlock Text="{Binding LoaderMessage}" Classes="caption wrap" Foreground="{DynamicResource ModalWarningBrush}"
+                   IsVisible="{Binding LoaderMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Name -->
+    <StackPanel Spacing="8">
+      <TextBlock Text="Name" Classes="overline" />
+      <TextBox Text="{Binding Name}" PlaceholderText="{Binding NamePlaceholder}" />
+    </StackPanel>
+
+    <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock Text="{Binding Error}" Classes="wrap" />
+    </ui:SquircleBorder>
+
+    <!-- Footer: a little more room above it than between the fields, so it reads as the end of the form -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" MinWidth="150" Command="{Binding CreateCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Plus" />
+          <TextBlock Text="Create instance" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

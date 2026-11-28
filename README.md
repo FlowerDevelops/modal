@@ -1,0 +1,313 @@
+<div align="center">
+
+# Modal
+
+**A free, open-source launcher for Minecraft: Java Edition.**
+<br>
+Java, the mod loader and the game files are set up for you when you press Play.
+
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
+![Avalonia 12](https://img.shields.io/badge/Avalonia-12-8B44AC)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-lightgrey)
+
+[modallauncher.com](https://modallauncher.com)
+
+</div>
+
+---
+
+## Table of contents
+
+- [Overview](#overview)
+- [Features](#features)
+  - [Instances](#instances)
+  - [Mod loaders and Java](#mod-loaders-and-java)
+  - [Discover: Modrinth and CurseForge](#discover-modrinth-and-curseforge)
+  - [Mods and modpacks](#mods-and-modpacks)
+  - [Worlds](#worlds)
+  - [Skins and capes](#skins-and-capes)
+  - [Servers (beta)](#servers-beta)
+  - [Microsoft sign-in](#microsoft-sign-in)
+  - [Settings](#settings)
+  - [Discord presence](#discord-presence)
+  - [Languages and translations](#languages-and-translations)
+  - [Onboarding](#onboarding)
+- [Installation](#installation)
+- [Building from source](#building-from-source)
+- [Project structure](#project-structure)
+- [Smoke tests](#smoke-tests)
+- [Snapshot tool](#snapshot-tool)
+- [Translation file format](#translation-file-format)
+- [Where data is stored](#where-data-is-stored)
+- [Developer notes](#developer-notes)
+- [FAQ](#faq)
+- [Contributing and security](#contributing-and-security)
+- [License](#license)
+
+## Overview
+
+Modal is a launcher for Minecraft: Java Edition on Windows and Linux, built with [Avalonia](https://avaloniaui.net) 12
+and .NET 8. It sets everything up for you: the right Java, the mod loader and the game files are fetched when you press
+Play. Mods, modpacks, resource packs, shaders and worlds install from Modrinth and CurseForge into instances that each
+keep their own setup.
+
+Modal is out on 15 November 2026 at [modallauncher.com](https://modallauncher.com).
+
+## Features
+
+### Instances
+
+- Each instance has its own folder with an `instance.json` and a `minecraft/` game directory (mods, saves, config and so on).
+- An instance's **Content** tab lists its mods, resource packs, shaders, data packs and worlds.
+- **Drop files in**: mods, resource packs, shaders and worlds dropped on an instance go where they belong.
+- Removed packs and worlds go to the Recycle Bin.
+- Instance settings save as you change them.
+
+### Mod loaders and Java
+
+- **Every loader**: Vanilla, Fabric, Forge, NeoForge and Quilt, from legacy 1.12.2 up to the latest year-based
+  versions (26.x).
+- **Java handled for you**: each Minecraft version gets the Java runtime Mojang ships for it (8, 17, 21 or 25),
+  downloaded on first launch.
+
+### Discover: Modrinth and CurseForge
+
+- Search mods, resource packs, data packs and shaders from Modrinth and CurseForge, plus worlds from CurseForge.
+- **Install** picks the version that fits your instance and brings its required mods with it.
+- Quilt instances also accept Fabric mods.
+- Browse without picking an instance first; Modal asks where to install when you press Install (and which world, for
+  data packs).
+- **Recommendations** are worked out on your own PC, from what you play and install.
+- Modrinth works out of the box. CurseForge currently needs a personal API key (see the [FAQ](#faq)).
+
+### Mods and modpacks
+
+- Required mod dependencies are installed automatically.
+- Modpacks become instances of their own.
+
+### Worlds
+
+- Install worlds from CurseForge or drop a world archive onto an instance; they appear in the instance's Content tab.
+- World archives are extracted with path checks (zip-slip protected).
+
+### Skins and capes
+
+- Keep a library of skins (from a PNG file, or copied from any player's name) and wear one with a click.
+- Switch between the capes your account owns.
+- Paint your own in the pixel editor: pencil, eraser, fill and picker tools, undo/redo, Classic/Slim arms, and live
+  front and back previews on a 3D figure.
+
+### Servers (beta)
+
+- A short list of featured servers with live player counts, MOTD and icon.
+- **Play** adds the server to the instance's multiplayer list and joins it as soon as the game has loaded (Quick Play
+  on 1.20+, `--server` on older versions).
+
+### Microsoft sign-in
+
+- Sign in in a small Modal sign-in window, in your own browser, or with a code on another device.
+- Passkeys, 2FA and password managers all work.
+- Tokens stay encrypted on your PC (Windows DPAPI on Windows).
+
+### Settings
+
+- **Themes**: Dark by default, with Light and System themes and a light-blue accent.
+- **Layout**: Lines or Cards.
+- **Fonts**: choose the interface font.
+- **Sync**: choose, per option, what an instance shares and which instance it comes from, including
+  **All instances (combined)**.
+- **Mod platforms**: add your CurseForge API key.
+- **GPU acceleration**: Modal uses software rendering by default (about 50 MB private memory while idle). Turn this on
+  for very large or high-refresh screens; it costs about 80 MB more.
+- **Reduce motion** turns off the few restrained animations (page transitions, dialog pop-in, toasts, card hover,
+  skeleton loaders).
+- **Language**: pick any of the 19 languages.
+
+The interface uses [Lucide](https://lucide.dev) icons at one consistent size and slim themed scroll bars.
+
+### Discord presence
+
+Modal can show what you are playing as Discord Rich Presence, over Discord's local IPC (`src/Modal.Core/Discord`).
+
+### Languages and translations
+
+Modal ships in 19 languages: English (United States), English (United Kingdom) and 17 translations: bg-BG, cs-CZ,
+de-AT, de-CH, de-DE, es-ES, es-US, fr-CA, fr-FR, hu-HU, nl-NL, pt-BR, pt-PT, sk-SK, sl-SI, sv-FI and sv-SE.
+See [Translation file format](#translation-file-format).
+
+### Onboarding
+
+A first-run onboarding flow walks new players through getting set up and signing in.
+
+## Installation
+
+**Windows**
+
+1. Download `ModalSetup.exe` and run it. It installs for your user only, so no admin rights are needed.
+2. Open Modal from the Start menu or the desktop shortcut, then sign in with the Microsoft account that owns Minecraft.
+
+Prefer not to install? Unzip `Modal-portable.zip` anywhere and run `Modal.exe`. To uninstall, use *Installed apps* in
+Windows Settings. The installer also does in-place updates.
+
+**Linux**
+
+1. Download `Modal-x86_64.AppImage`.
+2. Make it executable and run it: `chmod +x Modal-x86_64.AppImage && ./Modal-x86_64.AppImage`
+
+Modal's files aren't code-signed yet, so some antivirus apps may flag them. If yours does, restore the file and allow it.
+
+## Building from source
+
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download) or newer.
+
+```bash
+dotnet build Modal.sln
+```
+
+Run the launcher from source:
+
+```bash
+dotnet run --project src/Modal
+```
+
+Build the installer, a portable zip and the Linux AppImage into `artifacts/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build/build.ps1
+```
+
+`build/build.ps1`:
+
+1. Publishes the launcher as a self-contained Windows app (no .NET install needed), precompiled with ReadyToRun.
+2. Zips it (also kept as a portable build).
+3. Publishes `ModalSetup.exe` with that zip embedded.
+4. Builds the Linux AppImage (`build/build-appimage.ps1`).
+
+Output: `artifacts/ModalSetup.exe`, `artifacts/Modal-portable.zip` and `artifacts/Modal-x86_64.AppImage`.
+Parameters: `-Configuration` (default `Release`) and `-Runtime` (default `win-x64`).
+
+More developer notes (Microsoft Entra app setup, website export, adding Lucide icons) are in
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## Project structure
+
+```
+src/Modal              The launcher app (MVVM with CommunityToolkit.Mvvm): views, view models, services,
+                       Languages/*.tsv, THIRD-PARTY-NOTICES.txt
+src/Modal.Core         Launcher engine (no UI): downloads, version resolution, Java runtimes,
+                       Fabric/Quilt/Forge/NeoForge installers, launching, Microsoft auth,
+                       Modrinth/CurseForge clients, settings, skins, servers, worlds, Discord
+src/Modal.UI           Shared theme (colours, control themes), LucideIcon and ModalLogo controls, fonts
+src/Modal.Installer    ModalSetup.exe
+tests/Modal.Smoke      End-to-end checks against the real services
+tools/Modal.Snapshots  Renders every page and dialog headlessly to PNGs for visual review
+tools/Modal.IconGen    Renders the logo into src/Modal/Assets/modal.ico
+tools/Modal.SiteExport Exports what the website shows to JSON and pictures, from local files only
+tools/lucide           Generates icon geometry from lucide-static
+build/                 build.ps1 (installer + portable zip + AppImage), build-appimage.ps1, Linux packaging
+```
+
+## Smoke tests
+
+`tests/Modal.Smoke` runs end-to-end checks against the real services:
+
+```bash
+dotnet run --project tests/Modal.Smoke -- versions <mc>                 # list loader versions for every loader
+dotnet run --project tests/Modal.Smoke -- install <mc> <loader> [ver]   # create and fully prepare an instance
+dotnet run --project tests/Modal.Smoke -- boot <mc> <loader> [ver]      # prepare and start with a dummy offline account
+dotnet run --project tests/Modal.Smoke -- mods <mc> <loader> <query>    # search Modrinth and install the top hit
+dotnet run --project tests/Modal.Smoke -- content <mc> <type> <query>   # same for ResourcePack / DataPack / Shader
+dotnet run --project tests/Modal.Smoke -- ping <address|all|parallel>   # Server List Ping
+dotnet run --project tests/Modal.Smoke -- worldzip x                    # world archive extraction (incl. zip-slip)
+dotnet run --project tests/Modal.Smoke -- serversdat x                  # write and read back servers.dat
+dotnet run --project tests/Modal.Smoke -- security x                    # path, version, backup and download checks
+dotnet run --project tests/Modal.Smoke -- switch x                      # switching versions with files held open
+```
+
+See the header of `tests/Modal.Smoke/Program.cs` for the full list.
+
+## Snapshot tool
+
+`tools/Modal.Snapshots` renders every page and dialog headlessly to PNGs, using a sandboxed data folder and a fake
+network:
+
+```bash
+dotnet run --project tools/Modal.Snapshots -- <output folder>
+```
+
+The output folder defaults to `snapshots`. Useful flags include `--empty` (no seeded instances), `--accounts` and
+`--offline`. See `tools/Modal.Snapshots/Program.cs` for every option.
+
+## Translation file format
+
+Translations live in `src/Modal/Languages/<locale>.tsv`, one string per line:
+
+```
+English<TAB>Translation
+```
+
+- Lines starting with `#` are comments.
+- The English column is Modal's US English, exactly as the app shows it.
+- `{0}` is a part that changes (looked up on its own too), `{0:n}` a number, `{0:t}` a text that is in the file itself.
+- Brand and product names (Modal, Modrinth, CurseForge, Discord, Java, Minecraft, Fabric and so on) stay as they are.
+
+New UI strings must be added to all 17 TSV files.
+
+## Where data is stored
+
+| What | Where |
+| --- | --- |
+| App (installed, Windows) | `%LOCALAPPDATA%\Programs\Modal` |
+| Data folder | Windows `%APPDATA%\Modal`, Linux `$XDG_DATA_HOME/modal`, macOS `~/Library/Application Support/Modal`. Set `MODAL_HOME` to use another folder. |
+| Instances | `<data>/instances` |
+| Shared libraries, assets, versions, Java runtimes | `<data>/libraries`, `assets`, `versions`, `runtimes` |
+| Servers you run on this PC | `<data>/servers` |
+| Settings and accounts | `<data>/settings.json`, `accounts.json`. Secrets are encrypted. |
+| Skin library | `<data>/skins` (PNG files plus `skins.json`) |
+| Launcher log | `<data>/logs/modal.log` |
+
+## Developer notes
+
+- Avalonia 12's Roslyn source generators need a newer compiler than the .NET 8 SDK ships. Views therefore call
+  `AvaloniaXamlLoader.Load(this)` themselves, and the generator is disabled in `Directory.Build.props`. Compiled
+  bindings still work, because the XAML compiler is unaffected.
+- UI spacing follows an 8px grid: every Margin, Padding and Spacing value is 0, 4 or a multiple of 8.
+- Icons are Lucide, all at one size (18px) from the theme: `<ui:LucideIcon Kind="YourIcon" />`.
+
+## FAQ
+
+**Do I need to install Java?**
+No. Modal downloads the Java runtime Mojang ships for each Minecraft version.
+
+**Why does CurseForge ask for an API key?**
+CurseForge requires a personal API key for now. Create one in the
+[CurseForge for Studios console](https://console.curseforge.com/) and paste it when you open the CurseForge tab in
+Discover, or under **Settings > Mod platforms**. Some CurseForge authors disable downloads through other apps; Modal
+then links you to the file page instead.
+
+**My antivirus flagged Modal.**
+Modal's binaries aren't code-signed yet, and some machine-learning heuristics flag fresh unsigned .NET builds. Restore
+the file and add an exclusion for the install folder.
+
+**Where are my instances and logs?**
+See [Where data is stored](#where-data-is-stored). Set `MODAL_HOME` to move everything.
+
+**Are my Microsoft tokens safe?**
+They are stored encrypted on your PC and used only to sign in to Minecraft.
+
+**Can I use Modal without installing it?**
+Yes: unzip `Modal-portable.zip` and run `Modal.exe`, or use the AppImage on Linux.
+
+## Contributing and security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to build, test and send changes.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability privately.
+- Third-party licences: [src/Modal/THIRD-PARTY-NOTICES.txt](src/Modal/THIRD-PARTY-NOTICES.txt).
+
+## License
+
+Modal is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`). See [LICENSE](LICENSE).
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of
+Mojang Synergies AB.

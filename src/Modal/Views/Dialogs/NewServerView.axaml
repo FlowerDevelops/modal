@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="using:Modal.ViewModels.Dialogs"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Dialogs.NewServerView"
+             x:DataType="dialogs:NewServerViewModel"
+             Width="680">
+
+  <StackPanel Margin="32,24,32,24" Spacing="24">
+    <!-- Header -->
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <ui:SquircleBorder Classes="tile" Width="44" Height="44" Background="{DynamicResource ModalAccentSoftBrush}">
+        <ui:LucideIcon Kind="Server" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="4">
+        <TextBlock Text="New server" Classes="h2" />
+        <TextBlock Text="Pick what runs it and a Minecraft version. Modal downloads the server and the right Java." Classes="secondary caption" />
+      </StackPanel>
+      <Button Grid.Column="2" Classes="ghost icon" VerticalAlignment="Top" Command="{Binding CancelCommand}">
+        <ui:LucideIcon Kind="X" />
+      </Button>
+    </Grid>
+
+    <!-- Beta: server hosting is new, so say so up front -->
+    <ui:SquircleBorder Classes="notice warning">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <ui:LucideIcon Kind="TriangleAlert" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Top" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="Servers are in beta" FontWeight="SemiBold" FontSize="13" />
+          <TextBlock Classes="secondary wrap" FontSize="12.5"
+                     Text="Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about." />
+        </StackPanel>
+      </Grid>
+    </ui:SquircleBorder>
+
+    <!-- Software -->
+    <StackPanel Spacing="8">
+      <TextBlock Text="Server software" Classes="secondary caption" FontWeight="Medium" />
+      <ListBox ItemsSource="{Binding Softwares}" SelectedItem="{Binding SelectedSoftware}"
+               ItemContainerTheme="{StaticResource ModalChoiceCard}" Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3" ColumnSpacing="8" RowSpacing="8" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="dialogs:ServerSoftwareChoice">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4">
+              <ui:SquircleBorder Classes="tile" Width="34" Height="34" CornerRadius="10" Background="{Binding Soft}" VerticalAlignment="Center">
+                <ui:LucideIcon Kind="{Binding Icon}" Size="17" Foreground="{Binding Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Text="{Binding Extras}" Classes="muted" FontSize="11.5" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="{Binding SelectedSoftware.Description}" Classes="muted caption" />
+    </StackPanel>
+
+    <!-- Version and memory -->
+    <Grid ColumnDefinitions="*,16,*">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Minecraft version" Classes="secondary caption" FontWeight="Medium" />
+        <Panel>
+          <ComboBox ItemsSource="{Binding GameVersions}" SelectedItem="{Binding SelectedGameVersion}"
+                    HorizontalAlignment="Stretch" MaxDropDownHeight="320" IsEnabled="{Binding !IsLoadingVersions}" />
+          <ui:Skeleton Classes="text" Width="150" HorizontalAlignment="Left" Margin="16,0,0,0" IsHitTestVisible="False"
+                       IsVisible="{Binding IsLoadingVersions}" />
+        </Panel>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Memory" Classes="secondary caption" FontWeight="Medium" />
+          <TextBlock Grid.Column="1" Text="{Binding MemoryText}" FontWeight="SemiBold" FontSize="12.5" />
+        </Grid>
+        <Slider Minimum="1024" Maximum="{Binding MaxMemoryMb}" Value="{Binding MemoryMb}" Margin="0,-4,0,0"
+                SmallChange="512" LargeChange="1024" TickFrequency="512" IsSnapToTickEnabled="True" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Name -->
+    <StackPanel Spacing="8">
+      <TextBlock Text="Name" Classes="secondary caption" FontWeight="Medium" />
+      <TextBox Text="{Binding Name}" PlaceholderText="{Binding NamePlaceholder}" />
+    </StackPanel>
+
+    <!-- EULA -->
+    <ui:SquircleBorder Classes="notice" Padding="16,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <CheckBox IsChecked="{Binding AcceptEula}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="wrap" FontSize="13" VerticalAlignment="Center"
+                   Text="I accept the Minecraft End User License Agreement (servers can't start without it; you can also accept it later)." />
+        <Button Grid.Column="2" Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenEulaCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="Read it" VerticalAlignment="Center" FontSize="13" />
+            <ui:LucideIcon Kind="ExternalLink" Size="13" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </ui:SquircleBorder>
+
+    <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock Text="{Binding Error}" Classes="wrap" />
+    </ui:SquircleBorder>
+
+    <!-- Footer -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+      <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" MinWidth="150" Command="{Binding CreateCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Plus" />
+          <TextBlock Text="Create server" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

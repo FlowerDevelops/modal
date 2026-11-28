@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    SkiaSharp and HarfBuzzSharp ship ~100 MB of native debug symbols (.pdb) that publish would
+    otherwise copy next to the app (and into the installer). Players never need them.
+  -->
+  <Target Name="ExcludeNativeSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,861 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:core="using:Modal.Core.Mods"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:svc="using:Modal.Services"
+             x:Class="Modal.Views.Pages.ProjectDetailView"
+             x:DataType="pages:ProjectDetailViewModel">
+
+  <!--
+    A project page laid out like Modrinth's and CurseForge's: a header with the install button, Description /
+    Gallery / Versions tabs, and a side column with compatibility (whose chips filter the versions), links,
+    creators and details. The side column moves under the content on narrow windows (see the code-behind).
+    Spacing: 24 between sections and inside cards, 16 between items, 8 for small gaps.
+  -->
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.side">
+      <Setter Property="Padding" Value="24" />
+    </Style>
+    <!-- Lines layout: flush with the column, like every section (this page's own padding would win otherwise) -->
+    <Style Selector="Window.lines ui|SquircleBorder.side">
+      <Setter Property="Padding" Value="0,4,0,4" />
+    </Style>
+    <!-- The header: a card in Cards; open on the page in Lines -->
+    <Style Selector="ui|SquircleBorder.project-head">
+      <Setter Property="Padding" Value="24" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Window.lines ui|SquircleBorder.project-head">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0,4" />
+    </Style>
+    <!-- A version: a card in Cards; in Lines a row of the list (which pads it), and the same while it loads -->
+    <Style Selector="ui|SquircleBorder.version-card, ui|SquircleBorder.version-skeleton">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Window.lines ui|SquircleBorder.version-card">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Window.lines ui|SquircleBorder.version-skeleton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,16" />
+    </Style>
+    <!-- Like: a quiet outline until liked, then rose -->
+    <Style Selector="Button.like">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15" />
+          <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.like.liked, Button.like.liked:pointerover">
+      <Setter Property="Background" Value="#26F43F5E" />
+      <Setter Property="BorderBrush" Value="#59F43F5E" />
+      <Setter Property="Foreground" Value="#F43F5E" />
+    </Style>
+
+    <!-- Creator rows: a soft squircle on hover, the name in the accent and an arrow saying it opens their profile -->
+    <Style Selector="Button.member ui|LucideIcon.chevron">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="translateX(-4px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.member:pointerover ui|LucideIcon.chevron">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Button.member TextBlock.name">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="Button.member:pointerover TextBlock.name">
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- Release channel, like Modrinth's R / B / A -->
+    <DataTemplate x:Key="ChannelTile" x:DataType="pages:VersionRowViewModel">
+      <Panel Width="40" Height="40" ToolTip.Tip="{Binding Channel}">
+        <ui:SquircleBorder CornerRadius="12" Background="{DynamicResource ModalSuccessSoftBrush}" IsVisible="{Binding IsRelease}">
+          <TextBlock Text="R" FontWeight="Bold" Foreground="{DynamicResource ModalSuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </ui:SquircleBorder>
+        <ui:SquircleBorder CornerRadius="12" Background="{DynamicResource ModalWarningSoftBrush}" IsVisible="{Binding IsBeta}">
+          <TextBlock Text="B" FontWeight="Bold" Foreground="{DynamicResource ModalWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </ui:SquircleBorder>
+        <ui:SquircleBorder CornerRadius="12" Background="{DynamicResource ModalDangerSoftBrush}" IsVisible="{Binding IsAlpha}">
+          <TextBlock Text="A" FontWeight="Bold" Foreground="{DynamicResource ModalDangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </ui:SquircleBorder>
+      </Panel>
+    </DataTemplate>
+
+
+    <DataTemplate x:Key="MemberAvatar" x:DataType="core:ProjectMember">
+      <ui:SquircleBorder Classes="tile" Width="40" Height="40" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource ModalAccentSoftBrush}">
+        <Panel>
+          <ui:LucideIcon Kind="User" Size="18" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding AvatarUrl, Converter={x:Static ObjectConverters.IsNull}}" />
+          <Image controls:RemoteImage.Url="{Binding AvatarUrl}" controls:RemoteImage.DecodeWidth="96" Stretch="UniformToFill" />
+        </Panel>
+      </ui:SquircleBorder>
+    </DataTemplate>
+
+    <DataTemplate x:Key="VersionSkeleton">
+      <ui:SquircleBorder Classes="card version-skeleton">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <ui:Skeleton Width="40" Height="40" CornerRadius="12" />
+          <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+            <ui:Skeleton Classes="title" Width="220" HorizontalAlignment="Left" />
+            <ui:Skeleton Classes="text" Width="300" HorizontalAlignment="Left" />
+          </StackPanel>
+          <ui:Skeleton Grid.Column="2" Width="112" Height="36" CornerRadius="10" VerticalAlignment="Center" />
+        </Grid>
+      </ui:SquircleBorder>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FilterChipTemplate" x:DataType="pages:FilterChip">
+      <Button Classes="chip" Classes.selected="{Binding IsSelected}" Classes.static="{Binding !IsClickable}"
+              Command="{Binding ToggleCommand}" Content="{Binding Label}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="BadgeText" x:DataType="x:String">
+      <ui:SquircleBorder Classes="badge" Padding="8,4">
+        <TextBlock Text="{Binding}" FontSize="12.5" />
+      </ui:SquircleBorder>
+    </DataTemplate>
+
+    <DataTemplate x:Key="InfoLine" x:DataType="pages:InfoRow">
+      <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="16">
+        <ui:LucideIcon Kind="{Binding Icon}" Size="16" Classes="muted" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+        <!-- Hover tips sit just above the value (the default offset would put them on top of it) -->
+        <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="13" FontWeight="Medium" TextAlignment="Right" IsVisible="{Binding IsText}"
+                   VerticalAlignment="Center" ToolTip.Tip="{Binding TipText}" ToolTip.Placement="Top" ToolTip.VerticalOffset="-6"
+                   Background="Transparent" />
+        <Button Grid.Column="2" Theme="{StaticResource ModalLinkButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                IsVisible="{Binding IsLink}" ToolTip.Tip="{Binding Url}" ToolTip.Placement="Top" ToolTip.VerticalOffset="-6"
+                Command="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Url}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="{Binding Value}" FontSize="13" FontWeight="Medium" TextDecorations="Underline" />
+            <ui:LucideIcon Kind="ArrowUpRight" Size="13" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer x:Name="PageScroller" Classes="lines">
+    <StackPanel x:Name="PageContent" Classes="page" Spacing="24">
+
+      <!-- ============================================================ Top bar -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,-8">
+        <Button Classes="ghost" Command="{Binding BackCommand}" Margin="-16,0,0,0" ToolTip.Tip="Back">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:LucideIcon Kind="ArrowLeft" />
+            <TextBlock Text="Back" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <TextBlock Grid.Column="1" Classes="muted caption" VerticalAlignment="Center" Margin="8,0,0,0">
+          <Run Text="{Binding SourceName}" /><Run Text="  ›  " /><Run Text="{Binding TypeName}" />
+        </TextBlock>
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenWebsiteCommand}" Margin="0,0,-16,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding OpenOnText}" VerticalAlignment="Center" />
+            <ui:LucideIcon Kind="ExternalLink" Size="16" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- ============================================================ Header -->
+      <!-- One compact row: icon, what it is, and what you can do (like, install). The people behind it are in Creators below. -->
+      <ui:SquircleBorder Classes="card panel project-head">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="24">
+          <ui:SquircleBorder Classes="tile" Width="84" Height="84" CornerRadius="20" VerticalAlignment="Center"
+                             Background="{DynamicResource ModalSubtleFillHoverBrush}">
+            <Panel>
+              <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" controls:RemoteImage.DecodeWidth="192" />
+              <ui:LucideIcon Kind="{Binding PlaceholderIcon}" Size="34" StrokeThickness="1.5" Classes="muted" IsVisible="{Binding HasNoIcon}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <ui:SquircleBorder Classes="icon-edge" CornerRadius="{Binding $parent[ui:SquircleBorder].CornerRadius}" />
+            </Panel>
+          </ui:SquircleBorder>
+
+          <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" LetterSpacing="-0.3" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding Title}" />
+            <SelectableTextBlock Text="{Binding Summary}" Foreground="{DynamicResource ModalTextSecondaryBrush}" TextWrapping="Wrap"
+                                 MaxLines="2" TextTrimming="CharacterEllipsis" SelectionBrush="{DynamicResource ModalSelectionBrush}"
+                                 FontSize="14" MaxWidth="760" HorizontalAlignment="Left" />
+            <!-- Stats and tags share one line, wrapping only when the window is narrow -->
+            <WrapPanel ItemSpacing="16" LineSpacing="8" Margin="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="Downloads">
+                <ui:LucideIcon Kind="Download" Size="15" Classes="muted" />
+                <TextBlock Text="{Binding DownloadsText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasFollowers}" Background="Transparent">
+                <ToolTip.Tip>
+                  <TextBlock><Run Text="{Binding FollowersText}" /><Run Text=" " /><Run Text="{Binding FollowersLabel}" /></TextBlock>
+                </ToolTip.Tip>
+                <ui:LucideIcon Kind="Heart" Size="15" Classes="muted" />
+                <TextBlock Text="{Binding FollowersText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" Background="Transparent" ToolTip.Tip="{Binding UpdatedTip}" ToolTip.Placement="Top" ToolTip.VerticalOffset="-6">
+                <ui:LucideIcon Kind="History" Size="15" Classes="muted" />
+                <TextBlock FontSize="13" Foreground="{DynamicResource ModalTextSecondaryBrush}" VerticalAlignment="Center">
+                  <Run Text="Updated " /><Run Text="{Binding UpdatedText}" />
+                </TextBlock>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ItemsControl ItemsSource="{Binding Categories}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <ui:SquircleBorder Classes="badge" Padding="8,4">
+                        <TextBlock Text="{Binding}" FontSize="12" />
+                      </ui:SquircleBorder>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+
+          <!-- Like, and Install (sharing its state with the result card) -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="like" Classes.liked="{Binding IsLiked}" Width="44" Height="44" MinHeight="0" Padding="0" CornerRadius="12"
+                    Command="{Binding ToggleLikeCommand}" ToolTip.Tip="{Binding LikeTip}">
+              <ui:LucideIcon Kind="Heart" Size="19" />
+            </Button>
+            <Panel Width="150" DataContext="{Binding Result}" x:DataType="pages:ModResultViewModel"
+                   ToolTip.Tip="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).InstallHint}">
+              <Button Classes="accent" Height="44" MinHeight="0" CornerRadius="12" HorizontalAlignment="Stretch" FontSize="14"
+                      Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Download" />
+                  <TextBlock Text="Install" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="soft" Height="44" MinHeight="0" CornerRadius="12" HorizontalAlignment="Stretch" FontSize="14"
+                      IsVisible="{Binding IsInstalling}" IsHitTestVisible="False" ToolTip.Tip="{Binding InstallStatus}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="LoaderCircle" Classes="spin" />
+                  <TextBlock Text="Installing" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="soft" Height="44" MinHeight="0" CornerRadius="12" HorizontalAlignment="Stretch" FontSize="14"
+                      IsVisible="{Binding IsInstalled}" IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Check" />
+                  <TextBlock Text="Installed" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Panel>
+          </StackPanel>
+        </Grid>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Tabs -->
+      <ListBox x:Name="TabBar" Theme="{StaticResource ModalTabs}" Classes="project-tabs" HorizontalAlignment="Stretch"
+               ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" />
+
+      <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <ui:LucideIcon Kind="WifiOff" Foreground="{DynamicResource ModalDangerBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="16,0" Text="{Binding ErrorText}" Classes="wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Content="Retry" Command="{Binding RetryCommand}" />
+        </Grid>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Body -->
+      <Grid x:Name="Body" ColumnDefinitions="*,320" RowDefinitions="Auto" ColumnSpacing="{DynamicResource Layout.ProjectColumnGap}" RowSpacing="24">
+
+        <!-- Top-aligned, so a short description ends with its text instead of stretching to the side column's height -->
+        <Panel Grid.Column="0" VerticalAlignment="Top">
+
+          <!-- ======================================== Description -->
+          <ui:SquircleBorder Classes="section roomy">
+            <ui:SquircleBorder.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsOverview" />
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="IsLoading" />
+                  <Binding Path="IsSectionWarmingUp" />
+                </MultiBinding>
+              </MultiBinding>
+            </ui:SquircleBorder.IsVisible>
+            <StackPanel Spacing="16">
+              <ui:Skeleton Height="22" CornerRadius="7" Width="260" HorizontalAlignment="Left" />
+              <StackPanel Spacing="8">
+                <ui:Skeleton Classes="text" Height="14" />
+                <ui:Skeleton Classes="text" Height="14" Margin="0,0,80,0" />
+                <ui:Skeleton Classes="text" Height="14" Margin="0,0,184,0" />
+              </StackPanel>
+              <ui:Skeleton Height="220" CornerRadius="16" />
+              <StackPanel Spacing="8">
+                <ui:Skeleton Classes="text" Height="14" />
+                <ui:Skeleton Classes="text" Height="14" Margin="0,0,120,0" />
+              </StackPanel>
+            </StackPanel>
+          </ui:SquircleBorder>
+
+          <ui:SquircleBorder Classes="section roomy">
+            <ui:SquircleBorder.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsOverview" />
+                <Binding Path="ShowBody" />
+                <Binding Path="!IsSectionWarmingUp" />
+              </MultiBinding>
+            </ui:SquircleBorder.IsVisible>
+            <controls:HtmlView Markdown="{Binding BodyMarkdown}" Html="{Binding BodyHtml}" />
+          </ui:SquircleBorder>
+
+          <!-- ======================================== Gallery -->
+          <ui:AdaptiveGrid MinItemWidth="280" ColumnSpacing="16" RowSpacing="16">
+            <ui:AdaptiveGrid.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsGalleryTab" />
+                <Binding Path="IsSectionWarmingUp" />
+              </MultiBinding>
+            </ui:AdaptiveGrid.IsVisible>
+            <ui:Skeleton Height="232" CornerRadius="16" />
+            <ui:Skeleton Height="232" CornerRadius="16" />
+            <ui:Skeleton Height="232" CornerRadius="16" />
+            <ui:Skeleton Height="232" CornerRadius="16" />
+          </ui:AdaptiveGrid>
+
+          <ItemsControl ItemsSource="{Binding Gallery}">
+            <ItemsControl.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsGalleryTab" />
+                <Binding Path="!IsSectionWarmingUp" />
+              </MultiBinding>
+            </ItemsControl.IsVisible>
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <ui:AdaptiveGrid MinItemWidth="280" ColumnSpacing="16" RowSpacing="16" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="pages:GalleryItemViewModel">
+                <Button Theme="{StaticResource ModalCardButton}" CommandParameter="{Binding}" Cursor="Hand"
+                        Command="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).OpenImageCommand}">
+                  <ui:SquircleBorder Classes="card lift gallery-tile" Padding="0" CornerRadius="16" ClipToBounds="True">
+                    <StackPanel>
+                      <Panel Height="180" Background="{DynamicResource ModalSubtleFillBrush}">
+                        <ui:Skeleton CornerRadius="0" IsVisible="{Binding !#Shot.(controls:RemoteImage.IsLoaded)}" />
+                        <Image x:Name="Shot" controls:RemoteImage.Url="{Binding ThumbnailUrl}" controls:RemoteImage.DecodeWidth="720"
+                               Stretch="UniformToFill" />
+                      </Panel>
+                      <StackPanel Margin="16" Spacing="4" IsVisible="{Binding HasCaption}">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"
+                                   IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <TextBlock Text="{Binding Description}" Classes="secondary caption" TextWrapping="Wrap" MaxLines="2"
+                                   IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ui:SquircleBorder>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- ======================================== Versions -->
+          <StackPanel IsVisible="{Binding IsVersions}" Spacing="16">
+            <!-- (No column spacing: it would stay as a gap at the end while the checkbox is hidden) -->
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding VersionSearch}" PlaceholderText="{Binding SearchPlaceholder}">
+                <TextBox.InnerLeftContent>
+                  <ui:LucideIcon Kind="Search" Classes="muted" Margin="16,0,0,0" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+              <CheckBox Grid.Column="1" Margin="16,0,0,0" IsChecked="{Binding OnlyCompatible}" Content="{Binding CompatibleLabel}" IsVisible="{Binding HasTarget}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" MinHeight="24">
+              <TextBlock Text="{Binding VersionsSummary}" Classes="muted caption" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Theme="{StaticResource ModalLinkButton}" Content="Clear filters" FontSize="12.5"
+                      Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+            </Grid>
+
+            <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding VersionsError, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ui:LucideIcon Kind="WifiOff" Foreground="{DynamicResource ModalDangerBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Margin="16,0" Text="{Binding VersionsError}" Classes="wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="Retry" Command="{Binding RetryVersionsCommand}" />
+              </Grid>
+            </ui:SquircleBorder>
+
+            <!-- Loading -->
+            <ItemsControl ItemsSource="{Binding SkeletonRows}">
+              <ItemsControl.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="IsLoadingVersions" />
+                  <Binding Path="IsSectionWarmingUp" />
+                </MultiBinding>
+              </ItemsControl.IsVisible>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:Int32">
+                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VersionSkeleton}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel IsVisible="{Binding HasNoVersions}" HorizontalAlignment="Center" Spacing="8" Margin="0,24">
+              <ui:LucideIcon Kind="Package" Size="30" StrokeThickness="1.5" Classes="muted" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding NoVersionsTitle}" Classes="h3" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding NoVersionsHint}" Classes="secondary caption" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- A plain stack: this list scrolls with its page, where a virtualizing one only makes a row or two (they come 30 at a time anyway) -->
+            <ListBox Classes="lines version-list" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Versions}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsLoadingVersions" />
+                  <Binding Path="!IsSectionWarmingUp" />
+                </MultiBinding>
+              </ListBox.IsVisible>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="pages:VersionRowViewModel">
+                  <!-- The row opens the version; Install handles its own clicks -->
+                  <Button Theme="{StaticResource ModalCardButton}" Classes="row-host" Command="{Binding OpenCommand}">
+                    <ui:SquircleBorder Classes="card lift row version-card">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChannelTile}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <!-- A long name ends in "…" and the badge stays beside it; the lines below cut the version list or
+                               drop the size before anything else, with everything in their tooltips -->
+                          <controls:ShrinkRow Spacing="8">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Name}" />
+                            <ui:SquircleBorder Classes="badge" IsVisible="{Binding !IsCompatible}"
+                                               ToolTip.Tip="Not marked for the instance you're installing to">
+                              <TextBlock Text="Other version" />
+                            </ui:SquircleBorder>
+                          </controls:ShrinkRow>
+                          <controls:ShrinkRow IsVisible="{Binding HasSupport}" Background="Transparent" ToolTip.Tip="{Binding SupportTip}">
+                            <TextBlock Text="{Binding SupportLead}" Classes="secondary caption" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SupportTail}" Classes="secondary caption" />
+                          </controls:ShrinkRow>
+                          <controls:ShrinkRow DropRest="True" IsVisible="{Binding HasDetails}" Background="Transparent" ToolTip.Tip="{Binding Details}">
+                            <TextBlock Text="{Binding DetailsFirst}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding DetailsSize}" Classes="muted caption" />
+                          </controls:ShrinkRow>
+                          <!-- Where the search matched the changelog -->
+                          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" IsVisible="{Binding HasSnippet}">
+                            <ui:LucideIcon Kind="ScrollText" Size="14" Classes="muted" VerticalAlignment="Top" Margin="0,0,0,0" />
+                            <TextBlock Classes="secondary caption" TextWrapping="Wrap" MaxWidth="620">
+                              <Run Text="{Binding SnippetBefore}" /><Run Text="{Binding SnippetMatch}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ModalAccentTextBrush}" /><Run Text="{Binding SnippetAfter}" />
+                            </TextBlock>
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="soft" Command="{Binding InstallCommand}" VerticalAlignment="Center" MinWidth="112">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ui:LucideIcon Kind="Download" Size="16" />
+                            <TextBlock Text="Install" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </ui:SquircleBorder>
+                  </Button>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- More rows load by themselves while scrolling; these stand in meanwhile -->
+            <StackPanel Spacing="16" IsVisible="{Binding IsLoadingMoreVersions}">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VersionSkeleton}" />
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VersionSkeleton}" />
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VersionSkeleton}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- ======================================== One version -->
+          <Panel IsVisible="{Binding IsVersionOpen}">
+            <StackPanel Spacing="24" DataContext="{Binding SelectedVersion}" x:DataType="pages:VersionDetailViewModel">
+              <Button Classes="ghost" HorizontalAlignment="Left" Margin="-16,0,0,-8"
+                      Command="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).CloseVersionCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="ArrowLeft" />
+                  <TextBlock Text="All versions" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <ui:SquircleBorder Classes="section roomy">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <ContentControl Content="{Binding Row}" ContentTemplate="{StaticResource ChannelTile}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Classes="h2 wrap" />
+                    <TextBlock Text="{Binding Row.SupportText}" Classes="secondary caption" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="soft" Command="{Binding InstallCommand}" VerticalAlignment="Center" MinWidth="128">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <ui:LucideIcon Kind="Download" />
+                      <TextBlock Text="Install" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </ui:SquircleBorder>
+
+              <Border Classes="divider section-rule lines-only" />
+
+              <!-- Changelog -->
+              <ui:SquircleBorder Classes="section roomy">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="Changelog" Classes="h3" />
+                  <StackPanel Spacing="8">
+                    <StackPanel.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                        <Binding Path="IsLoadingChangelog" />
+                        <Binding Path="$parent[UserControl].((pages:ProjectDetailViewModel)DataContext).IsSectionWarmingUp" />
+                      </MultiBinding>
+                    </StackPanel.IsVisible>
+                    <ui:Skeleton Classes="text" Height="14" Margin="0,0,120,0" />
+                    <ui:Skeleton Classes="text" Height="14" />
+                    <ui:Skeleton Classes="text" Height="14" Margin="0,0,200,0" />
+                    <ui:Skeleton Classes="text" Height="14" Margin="0,0,64,0" />
+                  </StackPanel>
+                  <Panel>
+                    <Panel.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!IsLoadingChangelog" />
+                        <Binding Path="!$parent[UserControl].((pages:ProjectDetailViewModel)DataContext).IsSectionWarmingUp" />
+                      </MultiBinding>
+                    </Panel.IsVisible>
+                    <controls:HtmlView Markdown="{Binding ChangelogMarkdown}" Html="{Binding ChangelogHtml}" IsVisible="{Binding !HasNoChangelog}" />
+                    <TextBlock Text="The author didn't write a changelog for this version." Classes="muted" IsVisible="{Binding HasNoChangelog}" />
+                  </Panel>
+                </StackPanel>
+              </ui:SquircleBorder>
+
+              <!-- Dependencies -->
+              <Border Classes="divider section-rule">
+                <Border.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Source="{x:Static svc:LayoutState.Current}" Path="IsLines" />
+                    <Binding Path="HasDependencies" />
+                  </MultiBinding>
+                </Border.IsVisible>
+              </Border>
+              <ui:SquircleBorder Classes="section roomy" IsVisible="{Binding HasDependencies}">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="Dependencies" Classes="h3" />
+                  <StackPanel Spacing="16" IsVisible="{Binding IsLoadingDependencies}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                      <ui:Skeleton Width="40" Height="40" CornerRadius="12" />
+                      <ui:Skeleton Grid.Column="1" Classes="title" Width="180" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                      <ui:Skeleton Width="40" Height="40" CornerRadius="12" />
+                      <ui:Skeleton Grid.Column="1" Classes="title" Width="140" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </Grid>
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding Dependencies}" Margin="-8,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="pages:DependencyViewModel">
+                        <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8" MinHeight="0"
+                                Command="{Binding OpenCommand}">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                            <ui:SquircleBorder Classes="tile" Width="40" Height="40" CornerRadius="12"
+                                               Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                              <Panel>
+                                <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" />
+                                <ui:LucideIcon Kind="{Binding PlaceholderIcon}" Classes="muted" IsVisible="{Binding HasNoIcon}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ui:SquircleBorder Classes="icon-edge" CornerRadius="{Binding $parent[ui:SquircleBorder].CornerRadius}" />
+                              </Panel>
+                            </ui:SquircleBorder>
+                            <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                            <Panel Grid.Column="2" VerticalAlignment="Center">
+                              <ui:SquircleBorder Classes="badge accent" IsVisible="{Binding IsRequired}">
+                                <TextBlock Text="{Binding KindText}" />
+                              </ui:SquircleBorder>
+                              <ui:SquircleBorder Classes="badge" IsVisible="{Binding IsOther}">
+                                <TextBlock Text="{Binding KindText}" />
+                              </ui:SquircleBorder>
+                              <ui:SquircleBorder Classes="badge" Background="{DynamicResource ModalDangerSoftBrush}" IsVisible="{Binding IsIncompatible}">
+                                <TextBlock Text="{Binding KindText}" Foreground="{DynamicResource ModalDangerBrush}" />
+                              </ui:SquircleBorder>
+                            </Panel>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ui:SquircleBorder>
+
+              <Border Classes="divider section-rule lines-only" />
+
+              <!-- Files and numbers -->
+              <ui:SquircleBorder Classes="section roomy">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="Details" Classes="h3" />
+                  <ItemsControl ItemsSource="{Binding Info}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="16" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="pages:InfoRow">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InfoLine}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Spacing="8" IsVisible="{Binding HasGameVersions}">
+                    <TextBlock Text="Minecraft versions" Classes="label" />
+                    <ItemsControl ItemsSource="{Binding GameVersions}" ItemTemplate="{StaticResource BadgeText}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                  </StackPanel>
+                  <StackPanel Spacing="8" IsVisible="{Binding HasLoaders}">
+                    <TextBlock Text="Platforms" Classes="label" />
+                    <ItemsControl ItemsSource="{Binding Loaders}" ItemTemplate="{StaticResource BadgeText}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </ui:SquircleBorder>
+            </StackPanel>
+          </Panel>
+        </Panel>
+
+        <!-- ============================================================ Side column -->
+        <Panel x:Name="SideColumn" Grid.Column="1" VerticalAlignment="Top">
+          <StackPanel Spacing="16">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="IsLoading" />
+                <Binding Path="IsWarmingUp" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <ui:SquircleBorder Classes="section side">
+              <StackPanel Spacing="16">
+                <ui:Skeleton Classes="title" Width="130" HorizontalAlignment="Left" />
+                <ui:Skeleton Classes="text" Width="180" HorizontalAlignment="Left" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <ui:Skeleton Width="56" Height="26" CornerRadius="8" />
+                  <ui:Skeleton Width="56" Height="26" CornerRadius="8" />
+                  <ui:Skeleton Width="56" Height="26" CornerRadius="8" />
+                  <ui:Skeleton Width="56" Height="26" CornerRadius="8" />
+                </WrapPanel>
+              </StackPanel>
+            </ui:SquircleBorder>
+            <ui:SquircleBorder Classes="section side">
+              <StackPanel Spacing="16">
+                <ui:Skeleton Classes="title" Width="90" HorizontalAlignment="Left" />
+                <ui:Skeleton Classes="text" />
+                <ui:Skeleton Classes="text" />
+                <ui:Skeleton Classes="text" Margin="0,0,64,0" />
+              </StackPanel>
+            </ui:SquircleBorder>
+          </StackPanel>
+
+          <StackPanel Spacing="16">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!IsLoading" />
+                <Binding Path="!IsWarmingUp" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+
+            <!-- Compatibility: the chips filter the Versions tab -->
+            <ui:SquircleBorder Classes="section side" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <StackPanel Spacing="16">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Compatibility" Classes="h3" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Theme="{StaticResource ModalLinkButton}" Content="Clear" FontSize="12.5"
+                          Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+                </Grid>
+                <StackPanel Spacing="8" IsVisible="{Binding HasGameVersions}">
+                  <TextBlock Text="Minecraft: Java Edition" Classes="label" />
+                  <ItemsControl ItemsSource="{Binding GameVersionChips}" ItemTemplate="{StaticResource FilterChipTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <Button Theme="{StaticResource ModalLinkButton}" Content="{Binding ShowAllGameVersionsText}" FontSize="12.5"
+                          Command="{Binding ShowAllGameVersionsCommand}" IsVisible="{Binding HasHiddenGameVersions}" />
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding HasLoaders}">
+                  <TextBlock Text="Platforms" Classes="label" />
+                  <ItemsControl ItemsSource="{Binding LoaderChips}" ItemTemplate="{StaticResource FilterChipTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Release channels" Classes="label" />
+                  <ItemsControl ItemsSource="{Binding ChannelChips}" ItemTemplate="{StaticResource FilterChipTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding HasEnvironment}">
+                  <TextBlock Text="Supported environments" Classes="label" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Monitor" Size="16" Classes="muted" />
+                    <TextBlock Text="{Binding EnvironmentText}" FontSize="13.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </ui:SquircleBorder>
+
+            <!-- Links -->
+            <Border Classes="divider section-rule">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Source="{x:Static svc:LayoutState.Current}" Path="IsLines" />
+                  <Binding Path="HasLinks" />
+                </MultiBinding>
+              </Border.IsVisible>
+            </Border>
+            <ui:SquircleBorder Classes="section side" IsVisible="{Binding HasLinks}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Links" Classes="h3" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Links}" Margin="-16,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:LinkRow">
+                      <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,8" MinHeight="0"
+                              Command="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).OpenLinkCommand}"
+                              CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                          <ui:LucideIcon Kind="{Binding Icon}" Size="17" Classes="accent" />
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" FontSize="13.5" />
+                          <ui:LucideIcon Grid.Column="2" Kind="ArrowUpRight" Size="15" Classes="muted" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ui:SquircleBorder>
+
+            <!-- Creators -->
+            <Border Classes="divider section-rule">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Source="{x:Static svc:LayoutState.Current}" Path="IsLines" />
+                  <Binding Path="HasMembers" />
+                </MultiBinding>
+              </Border.IsVisible>
+            </Border>
+            <ui:SquircleBorder Classes="section side" IsVisible="{Binding HasMembers}">
+              <StackPanel Spacing="16">
+                <TextBlock Text="Creators" Classes="h3" />
+                <!-- The rows reach a little past the text on both sides, so their hover is a full squircle around them -->
+                <ItemsControl ItemsSource="{Binding Members}" Margin="-8,-8">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="core:ProjectMember">
+                      <Button Classes="ghost member" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" MinHeight="0"
+                              CornerRadius="14" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).OpenCreatorCommand}"
+                              IsHitTestVisible="{Binding $parent[UserControl].((pages:ProjectDetailViewModel)DataContext).IsModrinth}"
+                              ToolTip.Tip="See their profile">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MemberAvatar}" />
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="{Binding Name}" Classes="name" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Role}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <ui:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="16" Classes="chevron muted" VerticalAlignment="Center" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ui:SquircleBorder>
+
+            <!-- Details -->
+            <Border Classes="divider section-rule">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Source="{x:Static svc:LayoutState.Current}" Path="IsLines" />
+                  <Binding Path="Details" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                </MultiBinding>
+              </Border.IsVisible>
+            </Border>
+            <ui:SquircleBorder Classes="section side" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <StackPanel Spacing="16">
+                <TextBlock Text="Details" Classes="h3" />
+                <ItemsControl ItemsSource="{Binding Info}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:InfoRow">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InfoLine}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ui:SquircleBorder>
+          </StackPanel>
+        </Panel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:comp="using:Modal.Views.Components"
+             x:Class="Modal.Views.Pages.ScreenshotsView"
+             x:DataType="pages:ScreenshotsViewModel">
+
+  <DockPanel Classes="page">
+    <!-- Header -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,24">
+      <StackPanel Spacing="4" VerticalAlignment="Center">
+        <TextBlock Text="Screenshots" Classes="h1" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="icon" VerticalAlignment="Center" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh">
+        <ui:LucideIcon Kind="RefreshCw" />
+      </Button>
+      <Button Grid.Column="2" VerticalAlignment="Center" Command="{Binding OpenFolderCommand}" IsVisible="{Binding !IsEmpty}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="FolderOpen" />
+          <TextBlock Text="Open folder" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- Which instance's -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,16">
+      <ItemsControl ItemsSource="{Binding Filters}" IsVisible="{Binding ShowFilters}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="pages:ScreenshotFilterViewModel">
+            <Button Classes="filter-chip" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CountText}" Opacity="0.6" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Grid.Column="1" Text="{Binding Summary}" Classes="muted caption" VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- Lines: the days' region starts under a frame line, edge to edge -->
+    <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+
+    <Panel>
+      <!-- Days of screenshots, loading more near the end. A static list: in Lines it draws a separator between days. -->
+      <ScrollViewer x:Name="ShotScroller" Classes="lines bleed" IsVisible="{Binding ShowGrid}">
+        <StackPanel Spacing="16" Margin="{DynamicResource Layout.ShotsBody}">
+          <ListBox Classes="lines static shot-days in-page" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Groups}"
+                   controls:Reveal.Stagger="True" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ScreenshotGroupViewModel">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="{Binding Title}" Classes="h3" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <ui:AdaptiveGrid MinItemWidth="260" ColumnSpacing="16" RowSpacing="16" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="pages:ScreenshotItemViewModel">
+                        <!-- The picture opens the viewer; its corner buttons handle their own clicks -->
+                        <Button Theme="{StaticResource ModalCardButton}" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding DateTip}">
+                          <Button.ContextFlyout>
+                            <Flyout FlyoutPresenterClasses="menu" Placement="Pointer">
+                              <comp:ScreenshotMenu />
+                            </Flyout>
+                          </Button.ContextFlyout>
+                          <ui:SquircleBorder Classes="card lift shot" Padding="0" CornerRadius="16" ClipToBounds="True">
+                            <!-- 16:9, like the game's window -->
+                            <controls:AspectBox Ratio="1.7778" Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                              <Image controls:RemoteImage.Url="{Binding Path}" controls:RemoteImage.DecodeWidth="480" Stretch="UniformToFill" />
+
+                              <Panel Classes="shot-actions">
+                                <Panel IsHitTestVisible="False">
+                                  <Panel.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                      <GradientStop Offset="0" Color="#66000000" />
+                                      <GradientStop Offset="0.35" Color="#00000000" />
+                                      <GradientStop Offset="0.65" Color="#00000000" />
+                                      <GradientStop Offset="1" Color="#99000000" />
+                                    </LinearGradientBrush>
+                                  </Panel.Background>
+                                </Panel>
+                                <!-- Everything else to do with it: here, or right-click anywhere on the picture -->
+                                <Button Classes="glass" Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip.Tip="More">
+                                  <ui:LucideIcon Kind="Ellipsis" />
+                                  <Button.Flyout>
+                                    <Flyout FlyoutPresenterClasses="menu" Placement="BottomEdgeAlignedRight" VerticalOffset="6">
+                                      <comp:ScreenshotMenu />
+                                    </Flyout>
+                                  </Button.Flyout>
+                                </Button>
+                                <Grid ColumnDefinitions="*,Auto" Margin="16,0,16,8" VerticalAlignment="Bottom">
+                                  <TextBlock Text="{Binding InstanceName}" Foreground="White" FontWeight="SemiBold" FontSize="13"
+                                             TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Foreground="#D9FFFFFF" FontSize="12" VerticalAlignment="Center">
+                                    <Run Text="{Binding TimeText}" /><Run Text="  ·  " /><Run Text="{Binding SizeText}" />
+                                  </TextBlock>
+                                </Grid>
+                              </Panel>
+                            </controls:AspectBox>
+                          </ui:SquircleBorder>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Button Classes="ghost" HorizontalAlignment="Center" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Show more" VerticalAlignment="Center" />
+              <ui:LucideIcon Kind="ChevronDown" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Loading (and briefly after the page opens) -->
+      <StackPanel Spacing="8" IsVisible="{Binding ShowSkeleton}" Margin="0,0,16,0">
+        <ui:Skeleton Classes="title" Width="120" HorizontalAlignment="Left" />
+        <ItemsControl ItemsSource="{Binding SkeletonTiles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:AdaptiveGrid MinItemWidth="260" ColumnSpacing="16" RowSpacing="16" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:Int32">
+              <controls:AspectBox Ratio="1.7778">
+                <ui:Skeleton CornerRadius="16" />
+              </controls:AspectBox>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Nothing yet -->
+      <StackPanel IsVisible="{Binding ShowEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="420">
+        <ui:SquircleBorder Classes="tile" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+          <ui:LucideIcon Kind="Camera" Size="30" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </ui:SquircleBorder>
+        <TextBlock Text="No screenshots yet" Classes="h2" HorizontalAlignment="Center" />
+        <TextBlock Classes="secondary wrap" TextAlignment="Center"
+                   Text="Press F2 while playing to take one. They show up here from every instance, and any of them can become a world's banner." />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

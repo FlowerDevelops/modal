@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Components.ModulePermissionRow"
+             x:DataType="vm:ModulePermissionViewModel">
+
+  <!--
+    One thing a module asks for, with its switch. The ones that reach further (the internet, your instances) are in
+    yellow; one this Modal can't give is greyed out with its switch off.
+  -->
+  <UserControl.Styles>
+    <Style Selector="ui|SquircleBorder.permission-tile">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.permission-tile > ui|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.permission-tile.warning">
+      <Setter Property="Background" Value="{DynamicResource ModalWarningSoftBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.permission-tile.warning > ui|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.permission-tile.danger">
+      <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.permission-tile.danger > ui|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+    </Style>
+    <Style Selector="TextBlock.permission-detail.danger">
+      <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+    </Style>
+    <Style Selector="TextBlock.permission-detail.warning">
+      <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+    </Style>
+    <Style Selector="Grid.permission-row.unavailable">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Classes="permission-row" Classes.unavailable="{Binding !IsAvailable}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="16,8">
+    <ui:SquircleBorder Classes="permission-tile" Classes.warning="{Binding IsWarning}" Classes.danger="{Binding IsDanger}" Width="34" Height="34" CornerRadius="10" VerticalAlignment="Center">
+      <ui:LucideIcon Kind="{Binding Icon}" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </ui:SquircleBorder>
+    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock Classes="permission-detail caption secondary wrap" Classes.warning="{Binding IsWarning}" Classes.danger="{Binding IsDanger}" Text="{Binding Detail}" />
+    </StackPanel>
+    <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsGranted}" IsEnabled="{Binding CanChange}" VerticalAlignment="Center"
+                  ToolTip.Tip="{Binding Label}" />
+  </Grid>
+</UserControl>

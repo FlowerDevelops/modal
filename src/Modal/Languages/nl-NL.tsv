@@ -1,0 +1,447 @@
+# Modal's texts in Dutch (Netherlands): English <TAB> Dutch (Services/Translation.cs). So far the sidebar, Home and the
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+Home	Start
+Instances	Instanties
+Discover	Ontdekken
+Skins	Skins
+Screenshots	Screenshots
+My servers	Mijn servers
+Settings	Instellingen
+Sign in	Inloggen
+Not signed in	Niet ingelogd
+Welcome to Modal	Welkom bij Modal
+Good morning	Goedemorgen
+Good afternoon	Goedemiddag
+Good evening	Goedenavond
+Good morning, {0}	Goedemorgen, {0}
+Good afternoon, {0}	Goedemiddag, {0}
+Good evening, {0}	Goedenavond, {0}
+Pick up where you left off, or start something new.	Ga verder waar je gebleven was, of begin iets nieuws.
+Happy Halloween	Fijne Halloween
+Happy Halloween, {0}	Fijne Halloween, {0}
+Sync	Synchroniseren
+Worlds and settings shared between instances	Werelden en instellingen gedeeld tussen instanties
+Sync with	Synchroniseren met
+The instance that holds what's shared. The others use its worlds, settings and packs.	De instantie die het gedeelde bewaart. De andere gebruiken haar werelden, instellingen en pakketten.
+Don't sync	Niet synchroniseren
+Each instance keeps its own	Elke instantie houdt de eigen
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Er wordt niets gedeeld: elke instantie houdt eigen werelden, instellingen en pakketten.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Alle andere instanties gebruiken de kopie van {0} van alles wat hieronder aan staat. Wijzigingen tijdens het spelen in een ervan gaan daarheen terug.
+Make an instance first: there's nothing to sync with yet.	Maak eerst een instantie: er is nog niets om mee te synchroniseren.
+What's shared	Wat wordt gedeeld
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Elke instantie speelt dezelfde werelden. Een wereld die in een nieuwere Minecraft wordt geopend, wordt bijgewerkt en oudere versies kunnen hem daarna niet meer openen.
+Game settings	Spelinstellingen
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Beeld, geluid, besturing en welke resourcepacks aan staan (options.txt van Minecraft).
+Servers	Servers
+Your list of multiplayer servers.	Je lijst met multiplayerservers.
+Command history	Commandogeschiedenis
+Commands you've typed in chat, to bring back with the up arrow.	Commando's die je in de chat hebt getypt, terug te halen met de pijl omhoog.
+Creative hotbars	Creatieve hotbars
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Hotbars opgeslagen in Creatief (C en een cijfer), opnieuw geladen met X en het cijfer.
+Resource packs	Resourcepacks
+Every resource pack you've added, in every instance.	Elk resourcepack dat je hebt toegevoegd, in elke instantie.
+Shader packs	Shaderpacks
+Every shader pack you've added, for instances with a shader mod.	Elk shaderpack dat je hebt toegevoegd, voor instanties met een shadermod.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	Synchroniseren gebeurt bij het starten van een instantie, en wat het spel veranderde gaat terug bij het afsluiten. Werelden en pakketten die een instantie al had, gaan naar de gedeelde, dus er gaat niets verloren.
+Sync now uses {0}, which keeps the shared worlds and settings.	Synchroniseren gebruikt nu {0}, dat de gedeelde werelden en instellingen bewaart.
+Syncing	Synchroniseren
+Modules	Modules
+Add-ons that run safely inside Modal	Uitbreidingen die veilig binnen Modal draaien
+It will be able to	Het mag straks
+It asks for nothing: it can only use its own options and log.	Het vraagt om niets: het kan alleen zijn eigen opties en logboek gebruiken.
+Nothing else: no files, no internet, nothing outside Modal.	Verder niets: geen bestanden, geen internet, niets buiten Modal.
+Add a module	Module toevoegen
+Drop a .modalmodule file anywhere here, or choose one.	Zet hier ergens een .modalmodule-bestand neer, of kies er een.
+Choose file…	Bestand kiezen…
+Added	Toegevoegd
+Developer	Ontwikkelaar
+Details	Details
+Start again	Opnieuw starten
+Allowed to	Mag
+Nothing beyond its own options and log.	Niets behalve zijn eigen opties en logboek.
+Options	Opties
+It has none.	Geen.
+Recent activity	Recente activiteit
+A game stopping after 42 minutes, for this module only	Een spel dat na 42 minuten stopt, alleen voor deze module
+Test event	Testgebeurtenis
+Reload	Herladen
+Remove	Verwijderen
+Remove it and its data?	Verwijderen, samen met de gegevens?
+Keep	Houden
+Developer mode	Ontwikkelaarsmodus
+Load a module straight from its folder while you write it. It starts again each time you save.	Laad een module rechtstreeks uit de map terwijl je hem schrijft. Hij start opnieuw bij elke keer opslaan.
+Load a folder…	Map laden…
+A small working module, with a README on how modules work	Een kleine werkende module, met een README over hoe modules werken
+Make an example…	Voorbeeld maken…
+From your modules	Van je modules
+{0} of {1} on	{0} van {1} aan
+Replaces {0}	Vervangt {0}
+Allow and add	Toestaan en toevoegen
+Add, turned off	Toevoegen, uitgeschakeld
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Gemaakt voor een nieuwere Modal (module-API {0}). Hij kan worden toegevoegd, maar blijft uit tot Modal hem kan draaien.
+It asks for something modules can't do yet, so it would stay off.	Hij vraagt om iets wat modules nog niet kunnen, dus hij zou uit blijven.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Gemaakt voor een nieuwere Modal (module-API {0}). Hij blijft uit tot Modal hem kan draaien.
+It asks for something modules can't do yet, so it stays off.	Hij vraagt om iets wat modules nog niet kunnen, dus hij blijft uit.
+Needs a newer Modal	Heeft een nieuwere Modal nodig
+Stopped after an error	Gestopt na een fout
+{0} · by {1}	{0} · door {1}
+Unknown author	Onbekende maker
+Know when a game starts and stops	Weten wanneer een spel start en stopt
+Which instance, its Minecraft version, how long you played and whether it crashed.	Welke instantie, de Minecraft-versie, hoe lang je speelde en of hij crashte.
+Show notifications	Meldingen tonen
+Small notes in the corner, with its name on them.	Kleine berichtjes in de hoek, met zijn naam erop.
+Keep a little data of its own	Wat eigen gegevens bewaren
+Up to 64 KB, only its own. Deleted with the module.	Tot 64 KB, alleen die van hemzelf. Verwijderd met de module.
+Add a card to Home	Een kaart aan Home toevoegen
+One card with its own text. No buttons or links.	Eén kaart met eigen tekst. Geen knoppen of links.
+Use the internet	Het internet gebruiken
+Read and write files	Bestanden lezen en schrijven
+Not something modules can do yet.	Dat kunnen modules nog niet.
+Couldn't add that module	Kon die module niet toevoegen
+{0} updated to {1}	{0} bijgewerkt naar {1}
+{0} added	{0} toegevoegd
+It's on. Turn it off here any time.	Hij staat aan. Zet hem hier altijd weer uit.
+It stays off until Modal can run it.	Hij blijft uit tot Modal hem kan draaien.
+{0} removed	{0} verwijderd
+{0} unloaded	{0} niet meer geladen
+Its folder is still there.	De map is er nog.
+The data it kept went with it.	De gegevens die hij bewaarde, zijn mee verwijderd.
+Couldn't load that folder	Kon die map niet laden
+Example module made	Voorbeeldmodule gemaakt
+It's in {0}, with a README on how modules work.	Hij staat in {0}, met een README over hoe modules werken.
+Couldn't make the example	Kon het voorbeeld niet maken
+Modal couldn't read the file: {0}	Modal kon het bestand niet lezen: {0}
+That's a {0} file. Modal only adds .modalmodule files.	Dat is een {0}-bestand. Modal voegt alleen .modalmodule-bestanden toe.
+{0} is damaged, or isn't really a module.	{0} is beschadigd, of eigenlijk geen module.
+That file is far bigger than a module could be.	Dat bestand is veel groter dan een module kan zijn.
+There's no module.json inside, so it isn't a module.	Er zit geen module.json in, dus het is geen module.
+That file isn't there any more.	Dat bestand is er niet meer.
+It ran for longer than {0} seconds at once, so it was stopped.	Hij draaide langer dan {0} seconden achter elkaar, dus hij is gestopt.
+It kept running without a pause, so it was stopped.	Hij bleef zonder pauze draaien, dus hij is gestopt.
+It used more than {0} MB of memory, so it was stopped.	Hij gebruikte meer dan {0} MB geheugen, dus hij is gestopt.
+It called itself too many times over, so it was stopped.	Hij riep zichzelf te vaak aan, dus hij is gestopt.
+Modules only do what you allow	Modules doen alleen wat jij toestaat
+Search modules	Modules zoeken
+1 module	1 module
+{0} modules	{0} modules
+by {0} · {1}	door {0} · {1}
+Asks for nothing	Vraagt om niets
+1 permission	1 toestemming
+{0} permissions	{0} toestemmingen
+Add	Toevoegen
+Update	Bijwerken
+See what it may do, then allow it	Bekijk wat hij mag, en sta hem dan toe
+Settings › Modules: turn it on or off, and its options	Instellingen › Modules: aan- of uitzetten, en de opties
+Make your own	Maak je eigen
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	Een module is een module.json en een beetje JavaScript. De ontwikkelaarsmodus maakt een werkend voorbeeld om mee te beginnen en herlaadt het bij elke keer opslaan.
+Shared as a .modalmodule file	Gedeeld als .modalmodule-bestand
+Start	Beginnen
+Achievements	Prestaties
+Playtime	Speeltijd
+Show pop-ups	Pop-ups tonen
+Add a page to the sidebar	Een pagina aan de zijbalk toevoegen
+"{0}", with its own text and buttons.	‘{0}’, met eigen tekst en knoppen.
+A page with its own text and buttons.	Een pagina met eigen tekst en knoppen.
+Add a tab to Discover	Een tabblad aan Ontdekken toevoegen
+"{0}", with results it finds itself.	‘{0}’, met resultaten die hij zelf vindt.
+A tab with results it finds itself.	Een tabblad met resultaten die hij zelf vindt.
+Connect to the internet	Verbinden met internet
+Only {0}. Those sites see your IP address and what it sends them.	Alleen {0}. Die sites zien je IP-adres en wat hij ze stuurt.
+The sites it reaches see your IP address and what it sends them.	De sites die hij bereikt zien je IP-adres en wat hij ze stuurt.
+See your instances	Je instanties zien
+Their names, versions, loaders, mods and memory.	Hun namen, versies, loaders, mods en geheugen.
+Read and edit instance files	Instantiebestanden lezen en bewerken
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Tekstbestanden zoals configs en opties. Nooit mods of programma's, maar een verkeerde wijziging kan een instantie breken.
+Start games and change memory	Spellen starten en geheugen wijzigen
+It can start an instance and set how much memory it gets. Never Java arguments.	Hij kan een instantie starten en bepalen hoeveel geheugen die krijgt. Nooit Java-argumenten.
+Not something modules can do.	Dat kunnen modules niet.
+by {0} · v{1}	door {0} · v{1}
+Updates {0}	Werkt {0} bij
+This module is asking for the following permissions.	Deze module vraagt om de volgende toestemmingen.
+Deny	Weigeren
+Allow all	Alles toestaan
+Allow selected	Selectie toestaan
+Add without them	Zonder toevoegen
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	De gele reiken verder: je instanties of het internet. Zet ze uit als je de maker niet vertrouwt.
+Nothing else: no programs, nothing on your PC outside Modal.	Verder niets: geen programma's, niets op je pc buiten Modal.
+From {0}	Van {0}
+A page from {0}, not part of Modal	Een pagina van {0}, geen onderdeel van Modal
+Before it goes online	Voordat hij online gaat
+I understand, continue	Begrepen, doorgaan
+Not now	Nu niet
+Waiting for the module	Wachten op de module
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	{0} komt van {1}, niet van Modal. Hij maakt rechtstreeks vanaf deze pc verbinding met {2}, dus die zien je IP-adres en wat je daar zoekt. Modal controleert niet wat ze terugsturen.
+Results come from {0}, not Modal	Resultaten komen van {0}, niet van Modal
+Before you use this tab	Voordat je dit tabblad gebruikt
+Manage modules	Modules beheren
+Nothing found	Niets gevonden
+It couldn't search	Hij kon niet zoeken
+1 result	1 resultaat
+{0} results	{0} resultaten
+It's on. Turn it off in Settings › Modules any time.	Hij staat aan. Zet hem uit in Instellingen › Modules wanneer je wilt.
+{0} is starting {1}	{0} start {1}
+{0} gave {1} {2} GB of memory	{0} gaf {1} {2} GB geheugen
+Play here	Hier afspelen
+Watch again	Opnieuw bekijken
+Pause	Pauzeren
+Mute	Dempen
+Unmute	Dempen opheffen
+Captions	Ondertiteling
+Playback speed	Afspeelsnelheid
+Watch on YouTube	Bekijken op YouTube
+Full screen	Volledig scherm
+Exit full screen	Volledig scherm sluiten
+Normal	Normaal
+This video can't play in Modal	Deze video kan niet in Modal worden afgespeeld
+It didn't load. YouTube may be unreachable.	Hij is niet geladen. YouTube is misschien niet bereikbaar.
+This video is unavailable	Deze video is niet beschikbaar
+Export instance	Instantie exporteren
+Copy image	Afbeelding kopiëren
+Save as…	Opslaan als…
+Set as the instance's banner	Instellen als banner van de instantie
+Set as a world's banner	Instellen als banner van een wereld
+Copied the screenshot	Screenshot gekopieerd
+Saved the screenshot	Screenshot opgeslagen
+Couldn't copy the screenshot	Kan de screenshot niet kopiëren
+The file couldn't be read.	Het bestand kon niet worden gelezen.
+Save screenshot	Screenshot opslaan
+Couldn't save the screenshot	Kan de screenshot niet opslaan
+Modal couldn't write the file there.	Modal kon het bestand daar niet opslaan.
+Exported {0}	{0} geëxporteerd
+Couldn't export {0}	Kan {0} niet exporteren
+Export {0}	{0} exporteren
+{0:n} files link to Modrinth; the rest is in the pack.	{0} bestanden verwijzen naar Modrinth; de rest zit in het pakket.
+1 file links to Modrinth; the rest is in the pack.	1 bestand verwijst naar Modrinth; de rest zit in het pakket.
+No versions yet	Nog geen versies
+This project hasn't published any versions.	Dit project heeft nog geen versies uitgebracht.
+The instance Play joins with, and Add to instance adds to.	De instantie waarmee Spelen meedoet en waaraan 'Toevoegen aan instantie' toevoegt.
+Play asks which instance	Spelen vraagt welke instantie
+Join with an instance	Meedoen met een instantie
+Verified plays in the last two weeks, counted by Modrinth	Geverifieerde spelbeurten van de afgelopen twee weken, geteld door Modrinth
+{0} plays	{0} spelbeurten
+{0} servers on Modrinth	{0} servers op Modrinth
+1 server on Modrinth	1 server op Modrinth
+Open on Modrinth	Openen op Modrinth
+{0} needs a modpack	{0} heeft een modpack nodig
+It's played with {0}. Modal installs that as a new instance, then joins.	Het wordt gespeeld met {0}. Modal installeert dat als nieuwe instantie en doet dan mee.
+Install and play	Installeren en spelen
+Couldn't install {0}	Kon {0} niet installeren
+Modrinth no longer has that modpack.	Modrinth heeft dat modpack niet meer.
+Modrinth's last check got no answer.	De laatste controle van Modrinth kreeg geen antwoord.
+Needs	Nodig
+Nothing extra	Niets extra's
+A modpack	Een modpack
+Players online now	Nu spelers online
+Most played	Meest gespeeld
+Most players	Meeste spelers
+Newest	Nieuwste
+Recently updated	Onlangs bijgewerkt
+Features	Functies
+Community	Gemeenschap
+Rules	Regels
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	De bestanden van het pakket zijn in gebruik, waarschijnlijk door Minecraft. Sluit het spel en probeer het opnieuw. Er is niets gewijzigd.
+This file is in use, most likely by Minecraft. Close the game and try again.	Dit bestand is in gebruik, waarschijnlijk door Minecraft. Sluit het spel en probeer het opnieuw.
+Update to {0}	Bijwerken naar {0}
+No update available	Geen update beschikbaar
+Checking for updates	Zoeken naar updates
+Updated {0} to {1}	{0} bijgewerkt naar {1}
+Couldn't update {0}	Kon {0} niet bijwerken
+Updating the pack's files	Bestanden van het pakket bijwerken
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	In het midden van Modal. Hooguit 3 per minuut, zonder limiet als je op een van zijn knoppen klikt. Je kunt ze altijd sluiten.
+Default instance icons	Standaardpictogrammen voor instanties
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	Voor instanties zonder eigen afbeelding of pictogram. Elke instantie houdt dezelfde, ook als je haar hernoemt.
+Block	Blok
+One block, in each loader's own material	Eén blok, in het eigen materiaal van elke loader
+Items	Voorwerpen
+Pixel-art tools and treasures, placed by hand	Pixelart-gereedschap en -schatten, met de hand geplaatst
+Landscapes	Landschappen
+Little scenes in flat colour, like travel posters	Kleine tafereeltjes in vlakke kleuren, als reisposters
+Patterns	Patronen
+Bold shapes, like an old paperback cover	Krachtige vormen, als een oude pocketomslag
+Use default icon	Standaardpictogram gebruiken
+This module is verified by Modal.	Deze module is geverifieerd door Modal.
+This module comes with Modal.	Deze module hoort bij Modal.
+A page from {0}, a module made by Modal	Een pagina van {0}, een module van Modal
+Everything here comes from this module, not from Modal.	Alles hier komt van deze module, niet van Modal.
+Manage instances	Instanties beheren
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Mods van Modrinth en CurseForge toevoegen, mods en modpacks bijwerken, instanties hernoemen, hun pictogrammen en de grootte van het spelvenster wijzigen.
+Add instances	Instanties toevoegen
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Modpacks van Modrinth en CurseForge aan je Instanties-pagina toevoegen. Modal vraagt het elke keer en toont de grootte.
+Delete instances	Instanties verwijderen
+Modal asks you each time. A deleted instance can't be brought back.	Modal vraagt het elke keer. Een verwijderde instantie is niet terug te halen.
+Access logs	Toegang tot logboeken
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	De logboeken en crashrapporten van je instanties, ook oude. Ze kunnen je gebruikersnaam en mapnamen bevatten.
+Access console	Toegang tot de console
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Wat de consoles van je servers zeggen, inclusief namen en adressen van spelers. Hij kan er niets in typen.
+Add and manage instances from files	Instanties uit bestanden toevoegen en beheren
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	JAR-bestanden en instanties van overal toevoegen en Java-argumenten en Java wijzigen. Hiermee kunnen programma's op je pc draaien. Modal vraagt het elke keer.
+Edit the sidebar	De zijbalk bewerken
+Change what the sidebar says: names of its pages, and a line of its own.	Wijzigen wat de zijbalk zegt: de namen van pagina's en een eigen regel.
+Add a tab to Settings	Een tabblad aan Instellingen toevoegen
+"{0}", with its own settings.	"{0}", met eigen instellingen.
+A tab with its own settings.	Een tabblad met eigen instellingen.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	De rode kan programma's op je pc uitvoeren, buiten de bescherming van Modal. Modal vraagt het bij elk gebruik, maar laat hem alleen aan als je de maker volledig vertrouwt.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	Hiermee kunnen programma's op je pc draaien, buiten de bescherming van Modal. Sta het alleen toe als je de maker van deze module volledig vertrouwt.
+Asked by {0}	Gevraagd door {0}
+Add {0}?	{0} toevoegen?
+It would be added to your Instances page as a new instance, from Modrinth.	Het zou als nieuwe instantie aan je Instanties-pagina worden toegevoegd, van Modrinth.
+It would be added to your Instances page as a new instance, from CurseForge.	Het zou als nieuwe instantie aan je Instanties-pagina worden toegevoegd, van CurseForge.
+Runs on	Draait op
+Mods and files	Mods en bestanden
+Download size	Downloadgrootte
+Free on this PC	Vrij op deze pc
+Add it	Toevoegen
+Instance	Instantie
+Add this file to {0}?	Dit bestand aan {0} toevoegen?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	Een bestand van buiten Modrinth en CurseForge. Modal heeft het niet gecontroleerd.
+Into	Naar
+File	Bestand
+From	Van
+Size	Grootte
+Replaces	Vervangt
+The file already there.	Het bestand dat er al staat.
+Add file	Bestand toevoegen
+Remove this file from {0}?	Dit bestand uit {0} verwijderen?
+It's deleted from the instance. This can't be undone.	Het wordt uit de instantie verwijderd. Dit kan niet ongedaan worden gemaakt.
+Remove file	Bestand verwijderen
+Add the instance {0}?	De instantie {0} toevoegen?
+A new instance on your Instances page.	Een nieuwe instantie op je Instanties-pagina.
+Name	Naam
+Add instance	Instantie toevoegen
+Add this modpack?	Dit modpack toevoegen?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	Een modpack van buiten Modrinth en CurseForge. Modal heeft het niet gecontroleerd, en ook niet wat het zou downloaden.
+Add modpack	Modpack toevoegen
+Change {0}'s Java arguments?	Java-argumenten van {0} wijzigen?
+These are passed to Java every time this instance starts.	Deze worden aan Java doorgegeven telkens als deze instantie start.
+Now	Nu
+The default	De standaard
+Change to	Wijzigen in
+Change them	Wijzigen
+Change {0}'s Java?	Java van {0} wijzigen?
+This program runs the game every time this instance starts.	Dit programma voert het spel uit telkens als deze instantie start.
+Chosen by Modal	Gekozen door Modal
+Change it	Wijzigen
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Deze module kan {0} bereiken. Die sites zien je IP-adres, en Modal controleert niet wat ze sturen.
+I understand	Begrepen
+{0} added {1} to {2}	{0} heeft {1} aan {2} toegevoegd
+{0} updated {1}	{0} heeft {1} bijgewerkt
+{0} renamed {1}	{0} heeft {1} hernoemd
+It's now {0}.	Het heet nu {0}.
+{0} deleted {1}	{0} heeft {1} verwijderd
+{0} added a file to {1}	{0} heeft een bestand aan {1} toegevoegd
+{0} added an instance	{0} heeft een instantie toegevoegd
+{0} asked to add {1}	{0} vroeg om {1} toe te voegen
+Turned down: {0}	Geweigerd: {0}
+News	Nieuws
+Minecraft versions	Minecraft-versies
+Limits	Limieten
+Crashes	Crashes
+Stability	Stabiliteit
+Backups	Back-ups
+Seasonal events	Seizoensevenementen
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	Modal verkleedt zich op bepaalde momenten van het jaar, zoals met Halloween. Open de lijst om te kiezen welke.
+Choose which events	Evenementen kiezen
+Halloween	Halloween
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	31 oktober: pompoenkleuren, een maan met vleermuizen en een ander spel als je offline bent.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Laat het spookje over het kerkhof zweven terwijl je wacht tot je weer online bent. Snoep achter elkaar levert meer op, en gouden pompoenen zijn vijf waard.
+Click or press Space to float	Klik of druk op spatie om te zweven
+Boo! Click or press Space to haunt again	Boe! Klik of druk op spatie om weer te spoken
+There's no place like home.	Oost west, thuis best.
+Boo! There's no place like home.	Boe! Oost west, thuis best.
+Something spooky tonight?	Vanavond iets griezeligs?
+Pick up where you left off, if you dare.	Ga verder waar je gebleven was, als je durft.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	Een goede nacht voor iets griezeligs: horrormods, spookmaps en duistere shaders.
+Find spooky mods	Griezelige mods zoeken
+Recent instances	Recente instanties
+Recommended for you	Aanbevolen voor jou
+New picks	Nieuwe suggesties
+Show different picks	Andere suggesties tonen
+Not interested	Niet geïnteresseerd
+That's everything for now. New picks shows a different set.	Dat is alles voor nu. Nieuwe suggesties toont een andere selectie.
+View all	Alles bekijken
+Worlds	Werelden
+Sign in to play	Log in om te spelen
+Manage	Beheren
+Play	Spelen
+Open	Openen
+Install	Installeren
+Installed	Geïnstalleerd
+Installing…	Installeren…
+Mod	Mod
+Modpack	Modpack
+Resource pack	Resourcepack
+Shader	Shader
+Data pack	Datapack
+World	Wereld
+just now	zojuist
+today	vandaag
+yesterday	gisteren
+Today	Vandaag
+Yesterday	Gisteren
+1 minute ago	1 minuut geleden
+{0:n} minutes ago	{0} minuten geleden
+1 hour ago	1 uur geleden
+{0:n} hours ago	{0} uur geleden
+{0:n} days ago	{0} dagen geleden
+a week ago	een week geleden
+{0:n} weeks ago	{0} weken geleden
+a month ago	een maand geleden
+{0:n} months ago	{0} maanden geleden
+a year ago	een jaar geleden
+{0:n} years ago	{0} jaar geleden
+on {0}	op {0}
+Played {0:t}	Gespeeld {0}
+Never played	Nooit gespeeld
+No playtime yet	Nog geen speeltijd
+{0:n} min played	{0} min gespeeld
+{0:n} h played	{0} u gespeeld
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Instanties zoeken
+Import	Importeren
+New instance	Nieuwe instantie
+No instances yet	Nog geen instanties
+No instances match your search	Geen instanties gevonden voor je zoekopdracht
+Create your first instance	Maak je eerste instantie
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	Een instantie is een aparte Minecraft-installatie met een eigen versie, modloader, mods en werelden.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Maak er een om een Minecraft-versie en modloader te kiezen. Modal regelt Java en de downloads.
+Import a modpack	Een modpack importeren
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Installeer een Modrinth-modpack (.mrpack) vanaf deze pc. Je kunt er ook een op deze pagina neerzetten.
+Or drop a .mrpack file here.	Of zet hier een .mrpack-bestand neer.
+Drop to import	Loslaten om te importeren
+Each modpack becomes a new instance.	Elk modpack wordt een nieuwe instantie.
+Only Modrinth modpacks (.mrpack) can be imported here	Hier kun je alleen Modrinth-modpacks (.mrpack) importeren
+Instance duplicated	Instantie gedupliceerd
+Delete instance	Instantie verwijderen
+Delete {0}?	{0} verwijderen?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	Hiermee wordt de instantie definitief verwijderd, met werelden, mods en instellingen. Dit kan niet ongedaan worden gemaakt.
+Duplicate	Dupliceren
+Open folder	Map openen
+Running	Actief
+Starting	Starten
+Stop	Stoppen
+Cancel	Annuleren
+Delete	Verwijderen
+Add content	Inhoud toevoegen
+Credits	Credits
+Show license texts	Licentieteksten tonen
+Hide license texts	Licentieteksten verbergen
+From a file	Uit een bestand
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	Het lettertype van Modal, een van twaalf op Modal afgestemde of een lettertypebestand van je pc.
+Offset	Verschuiving
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	Modal past de grootte van je lettertype aan. Staan de letters naast pictogrammen nog te hoog of te laag, verschuif ze dan hier.
+Higher	Hoger
+Lower	Lager
+Skip tour	Rondleiding overslaan
+Straight to signing in (Esc)	Meteen naar inloggen (Esc)
+What would you like to do first?	Waarmee wil je beginnen?
+Create an instance	Een instantie maken
+Browse modpacks	Modpacks bekijken
+Go to Modal	Naar Modal
+Lines or cards	Lijnen of kaarten
+All instances (combined)	Alle instanties (samengevoegd)
+Every instance adds to the same ones	Elke instantie voegt toe aan dezelfde
+Couldn't sync the instances	Kon de instanties niet synchroniseren
+Servers are in beta	Servers zijn in bèta
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Een server hosten vanuit Modal is nieuw en zal waarschijnlijk wat problemen hebben. Maak een back-up van werelden die je belangrijk vindt.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Werelden en pakketten worden gedeeld zodra je kiest. Instellingen, servers en de rest worden gekopieerd als een instantie start, en wat het spel veranderde gaat terug als die sluit. Wat een instantie al had, gaat naar de gedeelde map, dus er gaat niets verloren.

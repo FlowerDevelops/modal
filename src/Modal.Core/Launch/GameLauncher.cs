@@ -1,0 +1,398 @@
+﻿using System.Diagnostics;
+using System.Text;
+using Modal.Core.Instances;
+using Modal.Core.Java;
+using Modal.Core.Loaders;
+using Modal.Core.Minecraft;
+using Modal.Core.Net;
+using Modal.Core.Util;
+
+namespace Modal.Core.Launch;
+
+/// <summary>The player identity passed to the game.</summary>
+public sealed record LaunchAccount(string Username, string Uuid, string AccessToken, string Xuid, string UserType = "msa");
+
+/// <summary>Launcher-wide defaults, overridable per instance.</summary>
+public sealed class LaunchDefaults
+{
+    public int MemoryMb { get; init; } = 4096;
+    public string? JvmArguments { get; init; }
+    public string? JavaPath { get; init; }
+    public int? WindowWidth { get; init; }
+    public int? WindowHeight { get; init; }
+
+    /// <summary>A stable, random id for this installation, passed as <c>${clientid}</c>.</summary>
+    public string ClientId { get; init; } = "";
+}
+
+/// <summary>Everything needed to start the game, produced by <see cref="GameLauncher.PrepareAsync"/>.</summary>
+public sealed class PreparedGame
+{
+    public required Instance Instance { get; init; }
+    public required ResolvedVersion Version { get; init; }
+    public required JavaRuntime Java { get; init; }
+    public required IReadOnlyList<string> Classpath { get; init; }
+    public required string NativesDirectory { get; init; }
+    public string? LoggingConfigPath { get; init; }
+}
+
+public sealed class GameLauncher
+{
+    private readonly ModalPaths _paths;
+    private readonly VersionRepository _versions;
+    private readonly GameFiles _files;
+    private readonly JavaRuntimeService _java;
+    private readonly IReadOnlyDictionary<LoaderType, ILoaderProvider> _loaders;
+
+    public GameLauncher(ModalPaths paths, VersionRepository versions, JavaRuntimeService java,
+        IEnumerable<ILoaderProvider> loaders)
+    {
+        _paths = paths;
+        _versions = versions;
+        _java = java;
+        _files = new GameFiles(paths);
+        _loaders = loaders.ToDictionary(l => l.Type);
+    }
+
+    public GameFiles Files => _files;
+
+    /// <summary>Downloads and installs everything the instance needs. Safe to call before every launch.</summary>
+    public async Task<PreparedGame> PrepareAsync(Instance instance, LaunchDefaults defaults,
+        IProgress<LaunchProgress>? progress, Action<string>? log, CancellationToken ct)
+    {
+        var config = instance.Config;
+        Directory.CreateDirectory(instance.GameDirectory);
+
+        // 1. Vanilla version + its Java
+        progress?.Report(new LaunchProgress("Checking Minecraft " + config.GameVersion));
+        var vanilla = await _versions.EnsureVanillaAsync(config.GameVersion, ct);
+
+        JavaRuntime? java = null;
+        async Task<JavaRuntime> GetJavaAsync(VersionInfo forVersion, CancellationToken token)
+        {
+            if (java is not null) return java;
+            var custom = config.JavaPath ?? defaults.JavaPath;
+            if (!string.IsNullOrWhiteSpace(custom))
+            {
+                if (!File.Exists(custom)) throw new FileNotFoundException($"The custom Java path doesn't exist: {custom}");
+                return java = new JavaRuntime(custom, JavaRuntimeService.DetectMajorVersion(custom), "Custom");
+            }
+
+            var component = forVersion.JavaVersion?.Component ?? JavaRuntimeService.LegacyComponent;
+            var major = forVersion.JavaVersion?.MajorVersion ?? 8;
+            var javaProgress = new Progress<DownloadProgress>(p =>
+                progress?.Report(new LaunchProgress($"Downloading Java {major}", p.Fraction, FormatFiles(p))));
+            progress?.Report(new LaunchProgress($"Checking Java {major}"));
+            return java = await _java.EnsureRuntimeAsync(component, major, javaProgress, token);
+        }
+
+        // 2. Client jar
+        progress?.Report(new LaunchProgress("Downloading game"));
+        await _files.EnsureClientJarAsync(vanilla, ct);
+
+        // 3. Mod loader
+        var versionId = config.GameVersion;
+        if (config.Loader != LoaderType.Vanilla)
+        {
+            if (config.InstalledVersionId is { } installed && _versions.IsInstalled(installed))
+            {
+                versionId = installed;
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(config.LoaderVersion))
+                    throw new InvalidOperationException($"No {LoaderInfo.DisplayName(config.Loader)} version is selected for this instance.");
+
+                var provider = _loaders[config.Loader];
+                var context = new LoaderInstallContext
+                {
+                    Paths = _paths,
+                    Versions = _versions,
+                    Files = _files,
+                    EnsureClientJar = token => _files.EnsureClientJarAsync(vanilla, token),
+                    GetJava = async token => (await GetJavaAsync(vanilla, token)).ExecutablePath,
+                    Progress = progress,
+                    Log = log,
+                };
+                versionId = await provider.InstallAsync(config.GameVersion, config.LoaderVersion, context, ct);
+                config.InstalledVersionId = versionId;
+            }
+        }
+
+        // 4. Resolve the full version
+        var resolved = await _versions.ResolveAsync(versionId, ct);
+        var runtime = await GetJavaAsync(resolved.Merged, ct);
+
+        // 5. Libraries
+        var libraries = _files.ResolveLibraries(resolved.Merged);
+        var libProgress = new Progress<DownloadProgress>(p =>
+            progress?.Report(new LaunchProgress("Downloading libraries", p.Fraction, FormatFiles(p))));
+        await Downloader.DownloadAsync(GameFiles.LibraryDownloads(libraries), libProgress, ct);
+
+        var missing = libraries.FirstOrDefault(l => !l.IsNatives && !File.Exists(l.Path));
+        if (missing is not null)
+            throw new FileNotFoundException($"A required library is missing: {missing.Name}. Try repairing the instance.");
+
+        var nativesDir = Path.Combine(_paths.Natives, resolved.Id);
+        GameFiles.ExtractNatives(libraries, nativesDir);
+
+        // 6. Assets
+        var assetProgress = new Progress<DownloadProgress>(p =>
+            progress?.Report(new LaunchProgress("Downloading assets", p.Fraction, FormatFiles(p))));
+        await _files.DownloadAssetsAsync(resolved.Merged, instance.GameDirectory, assetProgress, ct);
+
+        // 7. Logging config and the game jar
+        var logging = await _files.EnsureLoggingConfigAsync(resolved.Merged, ct);
+        var gameJar = _files.EnsureVersionJar(resolved.Id, resolved.BaseId);
+
+        var classpath = libraries.Where(l => !l.IsNatives).Select(l => l.Path).ToList();
+        classpath.Add(gameJar);
+
+        progress?.Report(new LaunchProgress("Ready", 1));
+        return new PreparedGame
+        {
+            Instance = instance,
+            Version = resolved,
+            Java = runtime,
+            Classpath = classpath,
+            NativesDirectory = nativesDir,
+            LoggingConfigPath = logging,
+        };
+    }
+
+    /// <summary>Builds the full Java command line (without the executable).</summary>
+    /// <param name="joinServer">A server address ("host" or "host:port") to join right after the game starts.</param>
+    /// <param name="joinWorld">A singleplayer world (its folder name) to open right after the game starts.</param>
+    public List<string> BuildArguments(PreparedGame game, LaunchAccount account, LaunchDefaults defaults, string? joinServer = null,
+        string? joinWorld = null)
+    {
+        var config = game.Instance.Config;
+        var version = game.Version.Merged;
+        var width = config.WindowWidth ?? defaults.WindowWidth;
+        var height = config.WindowHeight ?? defaults.WindowHeight;
+        var features = new LaunchFeatures { HasCustomResolution = width is > 0 && height is > 0 };
+
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["auth_player_name"] = account.Username,
+            ["version_name"] = game.Version.Id,
+            ["game_directory"] = game.Instance.GameDirectory,
+            ["assets_root"] = _paths.Assets,
+            ["game_assets"] = _files.VirtualAssetsDirectory(version),
+            ["assets_index_name"] = version.AssetIndex?.Id ?? version.Assets ?? "legacy",
+            ["auth_uuid"] = account.Uuid.Replace("-", ""),
+            ["auth_access_token"] = account.AccessToken,
+            ["auth_session"] = $"token:{account.AccessToken}:{account.Uuid.Replace("-", "")}",
+            ["auth_xuid"] = account.Xuid,
+            ["clientid"] = defaults.ClientId,
+            ["user_type"] = account.UserType,
+            ["user_properties"] = "{}",
+            ["version_type"] = version.Type ?? "release",
+            ["natives_directory"] = game.NativesDirectory,
+            ["launcher_name"] = "Modal",
+            ["launcher_version"] = ModalHttp.LauncherVersion,
+            ["classpath"] = string.Join(OsInfo.ClasspathSeparator, game.Classpath),
+            ["classpath_separator"] = OsInfo.ClasspathSeparator,
+            ["library_directory"] = _paths.Libraries,
+            ["resolution_width"] = (width ?? 854).ToString(),
+            ["resolution_height"] = (height ?? 480).ToString(),
+        };
+
+        string Substitute(string arg)
+        {
+            var sb = new StringBuilder(arg.Length);
+            var i = 0;
+            while (i < arg.Length)
+            {
+                var start = arg.IndexOf("${", i, StringComparison.Ordinal);
+                if (start < 0) { sb.Append(arg, i, arg.Length - i); break; }
+                var end = arg.IndexOf('}', start);
+                if (end < 0) { sb.Append(arg, i, arg.Length - i); break; }
+                sb.Append(arg, i, start - i);
+                var key = arg[(start + 2)..end];
+                sb.Append(values.TryGetValue(key, out var v) ? v : arg[start..(end + 1)]);
+                i = end + 1;
+            }
+            return sb.ToString();
+        }
+
+        IEnumerable<string> Expand(IEnumerable<ArgumentEntry>? entries) =>
+            (entries ?? Enumerable.Empty<ArgumentEntry>())
+                .Where(e => RuleEvaluator.IsAllowed(e.Rules, features))
+                .SelectMany(e => e.Values)
+                .Select(Substitute);
+
+        var args = new List<string>();
+
+        // JVM: memory and the same G1 tuning the official launcher uses, then user arguments.
+        var memory = Math.Max(512, config.MemoryMb ?? defaults.MemoryMb);
+        args.Add($"-Xmx{memory}M");
+        args.Add($"-Xms{Math.Min(memory, 512)}M");
+        args.AddRange(new[]
+        {
+            "-XX:+UnlockExperimentalVMOptions", "-XX:+UseG1GC", "-XX:G1NewSizePercent=20",
+            "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M",
+            "-Dlog4j2.formatMsgNoLookups=true",
+        });
+        args.AddRange(SplitArguments(config.JvmArguments ?? defaults.JvmArguments));
+
+        if (version.Arguments?.Jvm is { Count: > 0 } jvm)
+        {
+            args.AddRange(Expand(jvm));
+        }
+        else
+        {
+            // Versions from before 1.13 don't describe their JVM arguments.
+            if (OperatingSystem.IsWindows())
+                args.Add("-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump");
+            args.Add(Substitute("-Djava.library.path=${natives_directory}"));
+            args.Add(Substitute("-Dminecraft.launcher.brand=${launcher_name}"));
+            args.Add(Substitute("-Dminecraft.launcher.version=${launcher_version}"));
+            args.Add("-cp");
+            args.Add(values["classpath"]);
+        }
+
+        if (game.LoggingConfigPath is not null && version.Logging?.Client?.Argument is { } logArg)
+            args.Add(logArg.Replace("${path}", game.LoggingConfigPath));
+
+        args.Add(version.MainClass ?? throw new InvalidDataException("The version file has no main class."));
+
+        // Game arguments
+        if (version.Arguments?.Game is { Count: > 0 } gameArgs)
+        {
+            args.AddRange(Expand(gameArgs));
+        }
+        if (!string.IsNullOrWhiteSpace(version.MinecraftArguments))
+        {
+            args.AddRange(version.MinecraftArguments.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Substitute));
+            if (features.HasCustomResolution)
+            {
+                args.AddRange(new[] { "--width", values["resolution_width"], "--height", values["resolution_height"] });
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(joinServer))
+            args.AddRange(JoinServerArguments(version, joinServer.Trim()));
+        else if (!string.IsNullOrWhiteSpace(joinWorld) && SupportsQuickPlayWorld(version))
+            args.AddRange(new[] { "--quickPlaySingleplayer", joinWorld });
+
+        return args;
+    }
+
+    /// <summary>
+    /// Whether the version can open a world straight away (Quick Play, 1.20+). Older versions start at the title
+    /// screen and the world is picked from Singleplayer.
+    /// </summary>
+    public static bool SupportsQuickPlayWorld(VersionInfo version) =>
+        version.Arguments?.Game?.Any(e => e.Values.Contains("--quickPlaySingleplayer")) == true;
+
+    /// <summary>
+    /// 1.20+ understands Quick Play (<c>--quickPlayMultiplayer host:port</c>); older versions take
+    /// <c>--server host --port port</c>. Quick Play support shows up as an argument in the version file.
+    /// </summary>
+    private static IEnumerable<string> JoinServerArguments(VersionInfo version, string address)
+    {
+        var supportsQuickPlay = version.Arguments?.Game?.Any(e => e.Values.Contains("--quickPlayMultiplayer")) == true;
+        if (supportsQuickPlay) return new[] { "--quickPlayMultiplayer", address };
+
+        var colon = address.LastIndexOf(':');
+        return colon > 0 && int.TryParse(address[(colon + 1)..], out var port)
+            ? new[] { "--server", address[..colon], "--port", port.ToString() }
+            : new[] { "--server", address, "--port", "25565" };
+    }
+
+    public GameSession Start(PreparedGame game, LaunchAccount account, LaunchDefaults defaults, string? joinServer = null,
+        string? joinWorld = null)
+    {
+        var args = BuildArguments(game, account, defaults, joinServer, joinWorld);
+
+        var psi = new ProcessStartInfo(game.Java.ExecutablePath)
+        {
+            WorkingDirectory = game.Instance.GameDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        psi.Environment.Remove("_JAVA_OPTIONS");
+        psi.Environment.Remove("JAVA_TOOL_OPTIONS");
+
+        // Windows limits command lines to 32k characters; Java 9+ can read arguments from a file instead. The file
+        // holds the account's access token, so only this user can read it and it's gone once the game has closed.
+        DeleteArgFiles(_paths.Cache);
+        string? argFile = null;
+        var length = args.Sum(a => a.Length + 3);
+        if (length > 30000 && game.Java.MajorVersion is 0 or >= 9)
+        {
+            argFile = Path.Combine(_paths.Cache, "launch-" + Guid.NewGuid().ToString("N") + ".args");
+            Util.ModalJson.WritePrivateText(argFile, string.Join(Environment.NewLine, args.Select(QuoteForArgFile)));
+            psi.ArgumentList.Add("@" + argFile);
+        }
+        else
+        {
+            foreach (var a in args) psi.ArgumentList.Add(a);
+        }
+
+        var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        if (argFile is not null) process.Exited += (_, _) => TryDelete(argFile);
+        var session = new GameSession(game.Instance, process, account.AccessToken);
+        try
+        {
+            session.Start();
+        }
+        catch
+        {
+            if (argFile is not null) TryDelete(argFile);
+            throw;
+        }
+        return session;
+    }
+
+    /// <summary>
+    /// Argument files left behind (by a Modal that crashed or closed before its game, or an older Modal that kept
+    /// them). Java reads its file as it starts, so one a few minutes old is no longer needed; a newer one may be
+    /// another game's that's still starting.
+    /// </summary>
+    private static void DeleteArgFiles(string folder)
+    {
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(folder, "launch-*.args"))
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > TimeSpan.FromMinutes(2)) TryDelete(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { File.Delete(path); } catch { /* in use by a running game, or already gone */ }
+    }
+
+    public static IEnumerable<string> SplitArguments(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) yield break;
+        var current = new StringBuilder();
+        var inQuotes = false;
+        foreach (var c in text)
+        {
+            if (c == '"') { inQuotes = !inQuotes; continue; }
+            if (char.IsWhiteSpace(c) && !inQuotes)
+            {
+                if (current.Length > 0) { yield return current.ToString(); current.Clear(); }
+                continue;
+            }
+            current.Append(c);
+        }
+        if (current.Length > 0) yield return current.ToString();
+    }
+
+    private static string QuoteForArgFile(string arg)
+        => "\"" + arg.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+
+    private static string FormatFiles(DownloadProgress p)
+        => p.TotalFiles == 0 ? "Up to date" : $"{p.CompletedFiles} of {p.TotalFiles} files";
+}

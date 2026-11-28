@@ -1,0 +1,347 @@
+using Modal.Core.Instances;
+using Modal.Core.Launch;
+using Modal.Core.Loaders;
+using Modal.Core.Mods;
+using Modal.ViewModels;
+
+namespace Modal.Services;
+
+/// <summary>
+/// Installs modpacks as new instances. The instance shows up straight away (Home, Instances) with its progress,
+/// like a game getting ready, and can be cancelled the same way. Several can install at once. UI thread only.
+/// </summary>
+public sealed class ModpackService
+{
+    private readonly AppServices _services;
+    private readonly ModpackInstaller _installer;
+
+    public ModpackService(AppServices services)
+    {
+        _services = services;
+        _installer = new ModpackInstaller(services.Modrinth, services.Paths.Cache, services.CurseForge);
+    }
+
+    /// <summary>Modpacks that already have an instance (so their cards say "Installed").</summary>
+    public HashSet<(ModSource, string)> Installed() => _services.InstanceStore.All
+        .Where(i => i.Model.Config.ModpackProjectId is not null)
+        .Select(i => (i.Model.Config.ModpackSource ?? ModSource.Modrinth, i.Model.Config.ModpackProjectId!))
+        .ToHashSet();
+
+    /// <param name="versionId">A specific version (from the Versions tab), or null for the newest release.</param>
+    /// <param name="status">Progress while the pack itself downloads, for the button that started it.</param>
+    /// <returns>The new instance, or null if it was cancelled or failed (the player has been told).</returns>
+    public async Task<InstanceViewModel?> InstallAsync(ModSearchHit hit, string? versionId = null, IProgress<string>? status = null)
+    {
+        ModpackPlan plan;
+        try
+        {
+            plan = await Task.Run(() => hit.Source == ModSource.CurseForge
+                ? _installer.PrepareCurseForgeAsync(hit.ProjectId, hit.Title, versionId, status, CancellationToken.None)
+                : _installer.PrepareAsync(hit.ProjectId, hit.Title, versionId, status, CancellationToken.None));
+        }
+        catch (Exception ex)
+        {
+            _services.Toasts.Error($"Couldn't install {hit.Title}", Message(ex));
+            return null;
+        }
+        return await InstallPlanAsync(plan, hit.IconUrl);
+    }
+
+    /// <summary>
+    /// Installs a <c>.mrpack</c> from this PC (picked, or dropped on the Instances page) as a new instance. A pack
+    /// Modrinth knows gets its project's icon and banner, like one installed from Discover.
+    /// </summary>
+    /// <returns>The new instance, or null if it was cancelled or failed (the player has been told).</returns>
+    public async Task<InstanceViewModel?> ImportAsync(string path)
+    {
+        ModpackPlan plan;
+        ModSearchHit? project;
+        try
+        {
+            (plan, project) = await Task.Run(() => _installer.PrepareFileAsync(path, null, CancellationToken.None));
+        }
+        catch (Exception ex)
+        {
+            _services.Toasts.Error($"Couldn't import {Path.GetFileName(path)}", Message(ex));
+            return null;
+        }
+        return await InstallPlanAsync(plan, project?.IconUrl);
+    }
+
+    /// <summary>
+    /// A pack from its platform, read but not installed (for a module's consent window): its archive is downloaded, the
+    /// files it would fetch are only listed. Throws when it can't be found.
+    /// </summary>
+    internal async Task<(ModpackPlan Plan, string? IconUrl)> PrepareAsync(ModSource source, string project, string? versionId)
+    {
+        IModProvider provider = source == ModSource.CurseForge ? _services.CurseForge : _services.Modrinth;
+        var found = await Task.Run(() => provider.GetProjectAsync(project));
+        var plan = await Task.Run(() => source == ModSource.CurseForge
+            ? _installer.PrepareCurseForgeAsync(found.ProjectId, found.Title, versionId, null, CancellationToken.None)
+            : _installer.PrepareAsync(found.ProjectId, found.Title, versionId, null, CancellationToken.None));
+        return (plan, found.IconUrl);
+    }
+
+    internal async Task<InstanceViewModel?> InstallPlanAsync(ModpackPlan plan, string? iconUrl)
+    {
+        var instance = _services.Instances.Create(UniqueName(plan.Title), plan.GameVersion, plan.Loader, plan.LoaderVersion);
+        // A pack from a file Modrinth doesn't know has no project to remember.
+        if (plan.ProjectId.Length > 0)
+        {
+            instance.Config.ModpackProjectId = plan.ProjectId;
+            instance.Config.ModpackVersionId = plan.VersionId;
+            instance.Config.VersionLabel = plan.VersionName;
+            instance.Config.ModpackSource = plan.Source == ModSource.Modrinth ? null : plan.Source;
+            var (looked, banner) = await FindBannerAsync(plan.Source, plan.ProjectId);
+            if (looked) instance.Config.ModpackBannerUrl = banner ?? "";
+        }
+        await UseProjectIconAsync(instance, iconUrl);
+        _services.Instances.Save(instance);
+        var vm = _services.InstanceStore.Add(instance);
+
+        using var cts = new CancellationTokenSource();
+        vm.PrepareCancellation = cts;
+        vm.State = InstanceState.Preparing;
+        var mods = plan.Files.Count(f => f.Path.StartsWith("mods/", StringComparison.OrdinalIgnoreCase));
+        var detail = mods > 0 ? $"{mods} mods" : $"{plan.Files.Count} files";
+        vm.Report(new LaunchProgress($"Installing {plan.Title}", 0, detail));
+        try
+        {
+            var progress = new Progress<(string Stage, double? Fraction)>(p => vm.Report(new LaunchProgress(p.Stage, p.Fraction, detail)));
+            await Task.Run(() => _installer.InstallAsync(plan, instance, progress, cts.Token));
+            // Isolated: which files are the pack's, so updating it later leaves everything else alone.
+            ModpackInstaller.SaveOwnedFiles(instance, plan);
+            vm.State = InstanceState.Idle;
+            vm.Refresh();
+            var loader = plan.Loader == LoaderType.Vanilla ? "Minecraft" : LoaderInfo.DisplayName(plan.Loader);
+            if (plan.Blocked is { Count: > 0 } blocked)
+            {
+                // Their authors only allow CurseForge's own site to hand them out: the player adds them by hand.
+                var names = string.Join(", ", blocked.Take(4)) + (blocked.Count > 4 ? $" and {blocked.Count - 4} more" : "");
+                _services.Toasts.Show(ToastKind.Warning, $"Installed {plan.Title}, but {blocked.Count} {(blocked.Count == 1 ? "file needs" : "files need")} downloading by hand",
+                    $"{names}: their authors only allow downloads from CurseForge's website. Put them in the instance's mods folder.",
+                    "Open folder", () => Platform.OpenFolder(Path.Combine(instance.GameDirectory, "mods")));
+            }
+            else
+            {
+                _services.Toasts.Show(ToastKind.Success, $"Installed {plan.Title}", $"{loader} {plan.GameVersion} · {detail}. Ready to play.",
+                    "Play", () => _ = vm.PlayCommand.ExecuteAsync(null));
+            }
+            return vm;
+        }
+        catch (Exception ex)
+        {
+            // A half-installed pack is no use: take the instance away again.
+            vm.State = InstanceState.Idle;
+            _services.InstanceStore.Remove(vm);
+            try
+            {
+                _services.Instances.Delete(instance);
+            }
+            catch
+            {
+                // files still in use; the folder is harmless
+            }
+            if (ex is OperationCanceledException) _services.Toasts.Info($"Stopped installing {plan.Title}");
+            else _services.Toasts.Error($"Couldn't install {plan.Title}", Message(ex));
+            return null;
+        }
+        finally
+        {
+            vm.PrepareCancellation = null;
+        }
+    }
+
+    /// <summary>
+    /// The banner of the modpack an instance came from (see <see cref="Instance"/>'s ModpackBannerUrl), looked up once
+    /// for instances installed before banners were kept. Null when it isn't a modpack or the pack has no pictures.
+    /// </summary>
+    public async Task<string?> BannerAsync(InstanceViewModel vm)
+    {
+        var config = vm.Model.Config;
+        if (config.ModpackProjectId is not { } projectId) return null;
+        if (config.ModpackBannerUrl is { } known) return known.Length > 0 ? known : null;
+        var (looked, found) = await FindBannerAsync(config.ModpackSource ?? ModSource.Modrinth, projectId);
+        if (!looked) return null; // offline: try again another time
+        config.ModpackBannerUrl = found ?? "";
+        _services.Instances.Save(vm.Model);
+        return found;
+    }
+
+    /// <summary>
+    /// The project's banner: its featured gallery picture, else its first one (what modrinth.com's own cards show),
+    /// full size, or null when it has none. Looked is false when the project couldn't be reached.
+    /// </summary>
+    private async Task<(bool Looked, string? Url)> FindBannerAsync(ModSource source, string projectId)
+    {
+        try
+        {
+            IProjectDetailsProvider provider = source == ModSource.CurseForge ? _services.CurseForge : _services.Modrinth;
+            var details = await Task.Run(() => provider.GetDetailsAsync(projectId, ContentType.Modpack));
+            return (true, details.Gallery.FirstOrDefault()?.Url); // Modrinth lists the featured picture first
+        }
+        catch
+        {
+            return (false, null);
+        }
+    }
+
+    /// <summary>The modpack's icon from its platform becomes the instance's picture (if it can be shown).</summary>
+    private static async Task UseProjectIconAsync(Instance instance, string? url)
+    {
+        if (url is null) return;
+        try
+        {
+            var bytes = await Core.Net.ModalHttp.Client.GetByteArrayAsync(url);
+            using (var check = new MemoryStream(bytes)) Avalonia.Media.Imaging.Bitmap.DecodeToWidth(check, 64).Dispose();
+            var ext = Path.GetExtension(new Uri(url).AbsolutePath);
+            instance.SetIconImage(bytes, ext is { Length: > 1 and <= 5 } ? ext : ".png");
+        }
+        catch
+        {
+            // SVG or unreachable: the built-in icon it is
+        }
+    }
+
+    // ------------------------------------------------------------ Isolated: updating an instance's modpack
+
+    /// <summary>An instance made from a Modrinth or CurseForge modpack: Isolated (its pack can be updated on its own).</summary>
+    public static bool IsIsolated(InstanceViewModel vm) => vm.Model.Config.ModpackProjectId is { Length: > 0 };
+
+    private static ModSource SourceOf(InstanceViewModel vm) => vm.Model.Config.ModpackSource ?? ModSource.Modrinth;
+
+    /// <summary>Versions of a pack read while choosing one (each downloaded once), by instance and version.</summary>
+    private readonly Dictionary<(string Instance, string Version), Task<ModpackPlan>> _plans = new();
+
+    /// <summary>The pack's versions, newest first.</summary>
+    public async Task<IReadOnlyList<ProjectVersion>> VersionsAsync(InstanceViewModel vm)
+    {
+        var id = vm.Model.Config.ModpackProjectId!;
+        return SourceOf(vm) == ModSource.CurseForge
+            ? await Task.Run(() => _services.CurseForge.GetVersionsAsync(id))
+            : await Task.Run(() => _services.Modrinth.GetVersionsAsync(id));
+    }
+
+    private Task<ModpackPlan> PlanAsync(InstanceViewModel vm, string versionId)
+    {
+        var key = (vm.Id, versionId);
+        if (_plans.TryGetValue(key, out var known) && !known.IsFaulted && !known.IsCanceled) return known;
+        var config = vm.Model.Config;
+        var plan = Task.Run(() => _installer.PrepareVersionAsync(SourceOf(vm), config.ModpackProjectId!, vm.Name, versionId, CancellationToken.None));
+        _plans[key] = plan;
+        return plan;
+    }
+
+    /// <summary>What updating to a version changes (null when Modal doesn't know which version is installed).</summary>
+    public async Task<ModpackChanges?> ChangesAsync(InstanceViewModel vm, string versionId)
+    {
+        if (vm.Model.Config.ModpackVersionId is not { Length: > 0 } installed) return null;
+        var from = PlanAsync(vm, installed);
+        var to = PlanAsync(vm, versionId);
+        await Task.WhenAll(from, to);
+        return await Task.Run(() => _installer.CompareAsync(from.Result, to.Result, CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Moves the instance to a version of its pack. Only the pack's own files change; it shows its progress like a game
+    /// getting ready. Returns whether it worked (the player has been told either way).
+    /// </summary>
+    public async Task<bool> UpdateAsync(InstanceViewModel vm, ProjectVersion version)
+    {
+        if (!_services.VersionPicker.CanChange(vm)) return false;
+        if (version.GameVersions.Count > 0 && !version.GameVersions.Contains(vm.Model.Config.GameVersion))
+            return await _services.VersionPicker.UpdateOnOtherGameAsync(vm, version);
+        var name = vm.Name;
+        var versionName = version.VersionNumber ?? version.Name;
+        using var cts = new CancellationTokenSource();
+        vm.PrepareCancellation = cts;
+        vm.State = InstanceState.Preparing;
+        vm.Report(new LaunchProgress($"Getting {name} {versionName}"));
+        try
+        {
+            var installedId = vm.Model.Config.ModpackVersionId;
+            ModpackPlan? installed = null;
+            if (installedId is { Length: > 0 })
+            {
+                try
+                {
+                    installed = await PlanAsync(vm, installedId);
+                }
+                catch (ModPlatformException)
+                {
+                    // that version is gone from the platform: only what was remembered as the pack's is replaced
+                }
+            }
+            var target = await PlanAsync(vm, version.Id);
+            var progress = new Progress<(string Stage, double? Fraction)>(p => vm.Report(new LaunchProgress(p.Stage, p.Fraction)));
+            await Task.Run(() => _installer.UpdateAsync(installed, target, vm.Model, progress, cts.Token));
+            vm.Model.Config.VersionLabel = target.VersionName;
+            _services.Instances.Save(vm.Model);
+            ForgetPlans(vm);
+            vm.State = InstanceState.Idle;
+            vm.Refresh();
+            _services.InstanceStore.NotifyChanged();
+            _services.Toasts.Show(ToastKind.Success, $"Updated {name} to {versionName}",
+                "Only the pack's own files changed: what you added is as you left it.", "Play", () => _ = vm.PlayCommand.ExecuteAsync(null));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ForgetPlans(vm); // their downloads were used up: the next try gets them again
+            vm.State = InstanceState.Idle;
+            vm.Refresh();
+            if (ex is OperationCanceledException) _services.Toasts.Info($"Stopped updating {name}");
+            else _services.Toasts.Error($"Couldn't update {name}", Message(ex));
+            return false;
+        }
+        finally
+        {
+            vm.PrepareCancellation = null;
+        }
+    }
+
+    /// <summary>
+    /// Installs a version of the instance's pack beside the one in use (the version picker's download button), its own
+    /// files in its own place. Returns the prepared version (not added yet), or throws.
+    /// </summary>
+    internal async Task<(Instance Prepared, string Label)> InstallVersionBesideAsync(InstanceViewModel vm, ProjectVersion version,
+        IProgress<(string Stage, double? Fraction)> progress, CancellationToken ct)
+    {
+        var plan = await PlanAsync(vm, version.Id);
+        var key = InstanceVersions.KeyForPack(version.Id);
+        var prepared = InstanceVersions.Prepare(vm.Model, key, plan.GameVersion, plan.Loader, plan.LoaderVersion, version.Id);
+        await Task.Run(() => _installer.InstallAsync(plan, prepared, progress, ct), ct);
+        ModpackInstaller.SaveOwnedFiles(prepared, plan);
+        _plans.Remove((vm.Id, version.Id)); // its download was used up
+        return (prepared, plan.VersionName);
+    }
+
+    /// <summary>Lets go of the versions read while choosing (their downloads in the cache go too).</summary>
+    public void ForgetPlans(InstanceViewModel vm)
+    {
+        foreach (var key in _plans.Keys.Where(k => k.Instance == vm.Id).ToList())
+        {
+            if (_plans[key] is { IsCompletedSuccessfully: true } done)
+            {
+                try { File.Delete(done.Result.Archive); } catch { /* in use or gone */ }
+            }
+            _plans.Remove(key);
+        }
+    }
+
+    private string UniqueName(string title)
+    {
+        var names = _services.InstanceStore.All.Select(i => i.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = title.Trim();
+        for (var n = 2; names.Contains(name); n++) name = $"{title.Trim()} ({n})";
+        return name;
+    }
+
+    private static string Message(Exception ex) => ex switch
+    {
+        ModPlatformException => ex.Message,
+        IOException => "A download failed. Check your internet connection and try again.",
+        HttpRequestException => "Check your internet connection and try again.",
+        _ => ex.Message,
+    };
+}

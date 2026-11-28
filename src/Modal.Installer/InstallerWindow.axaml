@@ -1,0 +1,280 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Modal.Installer"
+        xmlns:ui="using:Modal.UI.Controls"
+        x:Class="Modal.Installer.InstallerWindow"
+        x:DataType="local:InstallerViewModel"
+        Title="Modal Setup"
+        Icon="/Assets/modal.ico"
+        Width="800" Height="500" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ModalWindowBrush}">
+
+  <Window.Styles>
+    <!-- Steps share one cell and cross-fade: the only motion in setup besides the progress bar. -->
+    <Style Selector="Panel.step">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="RenderTransform" Value="translateX(14px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.24" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="{StaticResource ModalEaseOut}" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Panel.step.active">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+
+    <Style Selector="Ellipse.dot">
+      <Setter Property="Width" Value="9" />
+      <Setter Property="Height" Value="9" />
+      <Setter Property="Fill" Value="{DynamicResource ModalTextMutedBrush}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Fill" Duration="0:0:0.25" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Ellipse.dot.on">
+      <Setter Property="Fill" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stepLabel">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stepLabel.on">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="FontSize" Value="13.5" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="300,*">
+
+    <!-- ============================================================ Side panel -->
+    <!--
+      A real place in the game (rendered with the Mellow shaders) under one even veil of the window's grey, so the
+      text on it reads the same everywhere. No glow, no gradient, no watermark: the picture is the only decoration.
+    -->
+    <ui:SquircleBorder WindowDecorationProperties.ElementRole="TitleBar" ClipToBounds="True" Background="{DynamicResource ModalWindowBrush}">
+      <Panel>
+        <Image Source="/Assets/side-scene.jpg" Stretch="UniformToFill" IsHitTestVisible="False" />
+        <Border Background="#A6171B21" IsHitTestVisible="False" />
+
+        <StackPanel Margin="32,48,32,0" Spacing="16" VerticalAlignment="Top">
+          <ui:ModalLogo Width="56" Height="56" HorizontalAlignment="Left" />
+          <StackPanel Spacing="4">
+            <TextBlock Text="Modal" FontSize="30" FontWeight="SemiBold" LetterSpacing="-0.6" Foreground="{DynamicResource ModalTextBrush}" />
+            <TextBlock Text="Minecraft launcher" FontSize="14" Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Margin="32,0,32,32" Spacing="16" VerticalAlignment="Bottom">
+          <StackPanel Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <Ellipse Classes="dot on" VerticalAlignment="Center" />
+              <TextBlock Classes="stepLabel" Classes.on="{Binding IsWelcome}" Text="Choose options" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <Ellipse Classes="dot" Classes.on="{Binding ReachedInstall}" VerticalAlignment="Center" />
+              <TextBlock Classes="stepLabel" Classes.on="{Binding IsInstalling}" Text="Install" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <Ellipse Classes="dot" Classes.on="{Binding ReachedDone}" VerticalAlignment="Center" />
+              <TextBlock Classes="stepLabel" Classes.on="{Binding IsDone}" Text="Ready to play" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="4" Margin="0,8,0,0">
+            <TextBlock FontSize="11.5" Foreground="{DynamicResource ModalTextMutedBrush}">
+              <Run Text="Version " /><Run Text="{Binding Version}" />
+            </TextBlock>
+            <!-- The picture was rendered with Mellow (MIT); its full licence ships in THIRD-PARTY-NOTICES.txt -->
+            <TextBlock FontSize="11.5" Foreground="{DynamicResource ModalTextMutedBrush}" TextWrapping="Wrap"
+                       Text="Picture: Mellow shaders by TheCMK (MIT)" />
+          </StackPanel>
+        </StackPanel>
+      </Panel>
+    </ui:SquircleBorder>
+
+    <!-- ============================================================ Content -->
+    <Grid Grid.Column="1" RowDefinitions="40,*">
+      <ui:SquircleBorder Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Classes="caption" Click="OnMinimize" WindowDecorationProperties.ElementRole="MinimizeButton">
+          <ui:LucideIcon Kind="Minus" Size="16" />
+        </Button>
+        <Button Classes="caption close" Command="{Binding CancelCommand}" WindowDecorationProperties.ElementRole="CloseButton">
+          <ui:LucideIcon Kind="X" Size="16" />
+        </Button>
+      </StackPanel>
+
+      <Panel Grid.Row="1">
+        <!-- Welcome / options -->
+        <Panel Classes="step" Classes.active="{Binding IsWelcome}" IsEnabled="{Binding IsWelcome}">
+          <DockPanel Margin="40,8,40,32">
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding SizeText}" Classes="muted caption" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="ghost" Content="Cancel" Margin="0,0,8,0" Command="{Binding CancelCommand}" />
+              <Button Grid.Column="2" Classes="accent large" MinWidth="140" Command="{Binding InstallCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Download" />
+                  <TextBlock Text="{Binding ActionText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <StackPanel Spacing="24">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Title}" Classes="h1" />
+                <TextBlock Text="{Binding Subtitle}" Classes="secondary wrap" FontSize="13.5" />
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <TextBlock Text="Install location" Classes="secondary caption" FontWeight="Medium" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding InstallDirectory}" IsReadOnly="{Binding IsUpdate}" FontSize="12.5" />
+                  <Button Grid.Column="1" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseCommand}" IsEnabled="{Binding !IsUpdate}" />
+                </Grid>
+                <TextBlock Text="No admin rights needed — Modal installs just for you." Classes="muted caption" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <CheckBox IsChecked="{Binding StartMenuShortcut}" Content="Add to the Start menu" />
+                <CheckBox IsChecked="{Binding DesktopShortcut}" Content="Create a desktop shortcut" />
+              </StackPanel>
+            </StackPanel>
+          </DockPanel>
+        </Panel>
+
+        <!-- Installing -->
+        <Panel Classes="step" Classes.active="{Binding IsInstalling}" IsEnabled="{Binding IsInstalling}">
+          <StackPanel Margin="40,0,40,40" VerticalAlignment="Center" Spacing="24">
+            <Panel Width="76" Height="76" HorizontalAlignment="Left">
+              <Ellipse Stroke="{DynamicResource ModalAccentSoftBrush}" StrokeThickness="3" />
+              <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="76" StrokeThickness="0.8" />
+              <ui:ModalLogo Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h1" Text="{Binding WorkingText}" />
+              <TextBlock Text="This only takes a moment." Classes="secondary" />
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <ProgressBar Value="{Binding Progress}" Height="8" MinHeight="8" CornerRadius="4">
+                <ProgressBar.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Value" Duration="0:0:0.2" />
+                  </Transitions>
+                </ProgressBar.Transitions>
+              </ProgressBar>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Status}" Classes="muted caption" />
+                <TextBlock Grid.Column="1" Classes="secondary caption" FontWeight="SemiBold"
+                           Text="{Binding Progress, StringFormat='{}{0:0}%'}" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+
+        <!-- Done -->
+        <Panel Classes="step" Classes.active="{Binding IsDone}" IsEnabled="{Binding IsDone}">
+          <DockPanel Margin="40,8,40,32">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="accent large" MinWidth="160" Command="{Binding FinishCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Play" IsVisible="{Binding LaunchWhenDone}" />
+                  <TextBlock Text="Launch Modal" VerticalAlignment="Center" IsVisible="{Binding LaunchWhenDone}" />
+                  <TextBlock Text="Finish" VerticalAlignment="Center" IsVisible="{Binding !LaunchWhenDone}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Spacing="16">
+              <!-- Draws itself on as the page comes in, like a check box's tick -->
+              <ui:DrawnCheck x:Name="DoneCheck" Width="64" Height="64" CornerRadius="20" HorizontalAlignment="Left"
+                             Background="{DynamicResource ModalAccentSoftBrush}" Foreground="{DynamicResource ModalAccentBrush}"
+                             TickSize="0.42" StrokeThickness="3" Delay="0.2" IsDrawn="{Binding IsDone}" />
+              <StackPanel Spacing="8">
+                <TextBlock Text="Modal is ready" Classes="h1" />
+                <TextBlock Classes="secondary wrap" FontSize="13.5"
+                           Text="You'll find it in the Start menu. Sign in with your Microsoft account, create an instance and press Play." />
+              </StackPanel>
+              <CheckBox IsChecked="{Binding LaunchWhenDone}" Content="Open Modal now" />
+            </StackPanel>
+          </DockPanel>
+        </Panel>
+
+        <!-- Error -->
+        <Panel Classes="step" Classes.active="{Binding IsError}" IsEnabled="{Binding IsError}">
+          <DockPanel Margin="40,8,40,32">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="ghost" Content="Close" Command="{Binding CancelCommand}" />
+              <Button Classes="accent" Command="{Binding RetryCommand}" IsVisible="{Binding !IsWaitingForModal}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="RotateCcw" />
+                  <TextBlock Text="Try again" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <!-- Modal is open: setup waits, and carries on as soon as it's closed (by the user or by this button) -->
+              <Button Classes="accent" Command="{Binding CloseModalCommand}" IsVisible="{Binding IsModalOpen}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="X" />
+                  <TextBlock Text="Close Modal" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="danger" Command="{Binding EndModalCommand}" IsVisible="{Binding IsModalStuck}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Power" />
+                  <TextBlock Text="End Modal" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Spacing="16">
+              <ui:SquircleBorder Width="60" Height="60" CornerRadius="18" Background="{DynamicResource ModalDangerSoftBrush}" HorizontalAlignment="Left"
+                                 IsVisible="{Binding !IsModalOpen}">
+                <ui:LucideIcon Kind="CircleAlert" Size="28" StrokeThickness="1.75" Foreground="{DynamicResource ModalDangerBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <ui:SquircleBorder Width="60" Height="60" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Left"
+                                 IsVisible="{Binding IsModalOpen}">
+                <ui:LucideIcon Kind="AppWindow" Size="28" StrokeThickness="1.75" Foreground="{DynamicResource ModalAccentBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <TextBlock Text="{Binding ErrorTitle}" Classes="h1" />
+              <TextBlock Text="{Binding ErrorText}" Classes="secondary wrap" FontSize="13.5" />
+            </StackPanel>
+          </DockPanel>
+        </Panel>
+      </Panel>
+    </Grid>
+
+    <!-- ============================================================ Splash -->
+    <!-- Modal's name and logo for 2.1 s when setup opens, then a slow fade into the steps underneath -->
+    <Panel x:Name="Splash" Grid.ColumnSpan="2" Background="{DynamicResource ModalWindowBrush}"
+           WindowDecorationProperties.ElementRole="TitleBar">
+      <Panel.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.7" Easing="{StaticResource ModalEaseOut}" />
+        </Transitions>
+      </Panel.Transitions>
+      <Ellipse Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+        <Ellipse.Fill>
+          <RadialGradientBrush>
+            <GradientStop Offset="0" Color="#2A5CC8FF" />
+            <GradientStop Offset="1" Color="#005CC8FF" />
+          </RadialGradientBrush>
+        </Ellipse.Fill>
+      </Ellipse>
+      <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ui:ModalLogo Width="72" Height="72" VerticalAlignment="Center" />
+        <TextBlock Text="Modal" FontSize="52" FontWeight="Bold" LetterSpacing="-1.4" Foreground="White" VerticalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+  </Grid>
+</Window>

@@ -1,0 +1,104 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Modal.UI.Controls">
+
+  <!--
+    Modal's scroll bars: no arrow buttons, a slim rounded thumb that floats over the content and grows
+    (with a faint track) while the pointer is over it, always centred in the bar. Colours come from the theme palette.
+  -->
+
+  <ControlTheme x:Key="ModalScrollThumb" TargetType="Thumb">
+    <Setter Property="Background" Value="{DynamicResource ModalScrollThumbBrush}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <ThicknessTransition Property="Margin" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalScrollThumbHoverBrush}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="ModalScrollPageButton" TargetType="RepeatButton">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:SquircleBorder Background="{TemplateBinding Background}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+    <Setter Property="Cursor" Value="Arrow" />
+
+    <Style Selector="^:vertical">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ui:SquircleBorder x:Name="TrackRoot" Background="Transparent" CornerRadius="6" Margin="0,4">
+            <Track Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                   ViewportSize="{TemplateBinding ViewportSize}"
+                   Orientation="{TemplateBinding Orientation}"
+                   IsDirectionReversed="True">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource ModalScrollPageButton}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource ModalScrollPageButton}" />
+              </Track.IncreaseButton>
+              <Thumb Theme="{StaticResource ModalScrollThumb}" MinHeight="32" Margin="4,0,4,0" />
+            </Track>
+          </ui:SquircleBorder>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^[IsExpanded=true] /template/ Thumb">
+        <Setter Property="Margin" Value="4,0,4,0" />
+      </Style>
+    </Style>
+
+    <Style Selector="^:horizontal">
+      <Setter Property="Height" Value="12" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ui:SquircleBorder x:Name="TrackRoot" Background="Transparent" CornerRadius="6" Margin="4,0">
+            <Track Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                   ViewportSize="{TemplateBinding ViewportSize}"
+                   Orientation="{TemplateBinding Orientation}">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource ModalScrollPageButton}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource ModalScrollPageButton}" />
+              </Track.IncreaseButton>
+              <Thumb Theme="{StaticResource ModalScrollThumb}" MinWidth="32" Margin="0,4,0,4" />
+            </Track>
+          </ui:SquircleBorder>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^[IsExpanded=true] /template/ Thumb">
+        <Setter Property="Margin" Value="0,4,0,4" />
+      </Style>
+    </Style>
+
+    <Style Selector="^[IsExpanded=true] /template/ ui|SquircleBorder#TrackRoot">
+      <Setter Property="Background" Value="{DynamicResource ModalScrollTrackBrush}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

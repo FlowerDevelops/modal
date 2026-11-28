@@ -1,0 +1,171 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Modal.Core.Net;
+using Modal.Core.Security;
+using Modal.Core.Util;
+
+namespace Modal.Core.Java;
+
+public sealed record JavaRuntime(string ExecutablePath, int MajorVersion, string Source);
+
+/// <summary>
+/// Downloads and caches the Java runtimes Mojang publishes for the official launcher, so every
+/// Minecraft version runs on the Java it was built for without the player installing anything.
+/// </summary>
+public sealed class JavaRuntimeService
+{
+    public const string RuntimeIndexUrl =
+        "https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json";
+
+    private readonly ModalPaths _paths;
+    private readonly SemaphoreSlim _lock = new(1, 1);
+
+    public JavaRuntimeService(ModalPaths paths)
+    {
+        _paths = paths;
+    }
+
+    /// <summary>Component used when a version file doesn't name one (very old versions): Java 8.</summary>
+    public const string LegacyComponent = "jre-legacy";
+
+    public async Task<JavaRuntime> EnsureRuntimeAsync(string component, int majorVersion,
+        IProgress<DownloadProgress>? progress, CancellationToken ct)
+    {
+        await _lock.WaitAsync(ct);
+        try
+        {
+            var dir = Path.Combine(_paths.Runtimes, component);
+            var marker = Path.Combine(dir, ".modal-runtime.json");
+            var executable = ExecutablePath(dir);
+
+            var platform = OsInfo.JavaRuntimePlatform
+                ?? throw new PlatformNotSupportedException("Modal can't download Java for this platform. Set a custom Java path in Settings.");
+
+            JsonNode? index = null;
+            try
+            {
+                index = JsonNode.Parse(await ModalHttp.GetStringAsync(RuntimeIndexUrl, ct));
+            }
+            catch (Exception) when (!ct.IsCancellationRequested && File.Exists(executable))
+            {
+                // Offline but already installed: use what we have.
+                return new JavaRuntime(executable, majorVersion, $"Mojang {component}");
+            }
+
+            var entry = index?[platform]?[component]?.AsArray().FirstOrDefault()
+                ?? throw new InvalidOperationException(
+                    $"Mojang doesn't provide Java runtime '{component}' for {platform}. Set a custom Java path for this instance.");
+
+            var manifestUrl = entry["manifest"]?["url"]?.GetValue<string>() ?? throw new InvalidDataException("Runtime has no manifest URL.");
+            var manifestSha1 = entry["manifest"]?["sha1"]?.GetValue<string>() ?? "";
+
+            if (File.Exists(marker) && File.Exists(executable))
+            {
+                var installed = JsonNode.Parse(await File.ReadAllTextAsync(marker, ct))?["manifestSha1"]?.GetValue<string>();
+                if (installed == manifestSha1)
+                    return new JavaRuntime(executable, majorVersion, $"Mojang {component}");
+            }
+
+            // The file list says what every file's hash is, so it's checked against the hash Mojang's index gives for it.
+            var manifestBytes = await ModalHttp.GetBytesAsync(manifestUrl, ct);
+            if (manifestSha1.Length > 0 && !string.Equals(Hashing.Sha1Bytes(manifestBytes), manifestSha1, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"Java's file list for {component} didn't match its checksum. Try again later.");
+            var manifest = JsonNode.Parse(manifestBytes)?["files"]?.AsObject()
+                ?? throw new InvalidDataException("Runtime manifest has no files.");
+
+            var downloads = new List<DownloadItem>();
+            var executables = new List<string>();
+            var links = new List<(string Path, string Target)>();
+
+            foreach (var (relative, node) in manifest)
+            {
+                if (node is null) continue;
+                var target = Path.GetFullPath(Path.Combine(dir, relative));
+                if (!SafePaths.IsInside(target, dir)) continue;
+
+                switch (node["type"]?.GetValue<string>())
+                {
+                    case "directory":
+                        Directory.CreateDirectory(target);
+                        break;
+                    case "file":
+                        var raw = node["downloads"]?["raw"];
+                        if (raw is null) continue;
+                        downloads.Add(new DownloadItem(
+                            raw["url"]!.GetValue<string>(), target,
+                            raw["sha1"]?.GetValue<string>(), raw["size"]?.GetValue<long>()));
+                        if (node["executable"]?.GetValue<bool>() == true) executables.Add(target);
+                        break;
+                    case "link":
+                        links.Add((target, node["target"]?.GetValue<string>() ?? ""));
+                        break;
+                }
+            }
+
+            await Downloader.DownloadAsync(downloads, progress, ct);
+
+            if (!OperatingSystem.IsWindows())
+            {
+                foreach (var file in executables)
+                {
+                    File.SetUnixFileMode(file, File.GetUnixFileMode(file)
+                        | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
+                }
+                foreach (var (path, target) in links)
+                {
+                    if (File.Exists(path) || Directory.Exists(path)) continue;
+                    // Links point at other files of the runtime, never elsewhere on the PC.
+                    if (Path.IsPathRooted(target) || !SafePaths.IsInside(Path.Combine(Path.GetDirectoryName(path)!, target), dir)) continue;
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    File.CreateSymbolicLink(path, target);
+                }
+            }
+
+            var version = entry["version"]?["name"]?.GetValue<string>() ?? "";
+            await File.WriteAllTextAsync(marker,
+                JsonSerializer.Serialize(new { manifestSha1, version, component }), ct);
+
+            if (!File.Exists(executable))
+                throw new FileNotFoundException($"Java was downloaded but {executable} is missing.");
+
+            return new JavaRuntime(executable, majorVersion, $"Mojang {component} ({version})");
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    public static string ExecutablePath(string runtimeDir)
+    {
+        if (OperatingSystem.IsWindows()) return Path.Combine(runtimeDir, "bin", "java.exe");
+        if (OperatingSystem.IsMacOS()) return Path.Combine(runtimeDir, "jre.bundle", "Contents", "Home", "bin", "java");
+        return Path.Combine(runtimeDir, "bin", "java");
+    }
+
+    /// <summary>Best-effort major version of a user-supplied Java, read from its <c>release</c> file.</summary>
+    public static int DetectMajorVersion(string javaExecutable)
+    {
+        try
+        {
+            var home = Path.GetDirectoryName(Path.GetDirectoryName(javaExecutable));
+            var release = home is null ? null : Path.Combine(home, "release");
+            if (release is not null && File.Exists(release))
+            {
+                foreach (var line in File.ReadLines(release))
+                {
+                    if (!line.StartsWith("JAVA_VERSION=", StringComparison.Ordinal)) continue;
+                    var value = line["JAVA_VERSION=".Length..].Trim('"');
+                    var parts = value.Split('.');
+                    if (parts[0] == "1" && parts.Length > 1 && int.TryParse(parts[1], out var legacy)) return legacy;
+                    if (int.TryParse(parts[0], out var major)) return major;
+                }
+            }
+        }
+        catch
+        {
+            // fall through
+        }
+        return 0;
+    }
+}

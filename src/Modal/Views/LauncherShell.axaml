@@ -1,0 +1,391 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:svc="using:Modal.Services"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:icons="using:Modal.UI.Icons"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:views="using:Modal.Views"
+             x:Class="Modal.Views.LauncherShell"
+             x:DataType="vm:MainWindowViewModel"
+             Background="{DynamicResource ModalWindowBrush}">
+
+  <!--
+    Modal itself: the sidebar, the page, toasts, dialogs, the image viewer and the loading bar, for one
+    MainWindowViewModel. MainWindow shows the real one; the welcome tour shows a working one beside its words.
+    The window's own parts (its buttons, dragging it, the tour over everything) stay in MainWindow.
+  -->
+
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding DismissDialogCommand}" />
+    <!-- Only enabled while the image viewer is open -->
+    <KeyBinding Gesture="Left" Command="{Binding Lightbox.PreviousCommand}" />
+    <KeyBinding Gesture="Right" Command="{Binding Lightbox.NextCommand}" />
+  </UserControl.KeyBindings>
+
+  <Panel x:Name="RootPanel">
+    <Grid ColumnDefinitions="Auto,*">
+
+      <!-- ============================================================ Sidebar -->
+      <!-- Compact (dragged narrow): icons only, names when hovered; see the "sidebar" styles in AppStyles -->
+      <ui:SquircleBorder x:Name="Sidebar" Grid.Column="0" Width="{Binding SidebarWidth}"
+                         Classes="sidebar" Classes.compact="{Binding IsSidebarCompact}">
+        <DockPanel>
+          <!-- Brand; doubles as a drag region -->
+          <ui:SquircleBorder x:Name="BrandDragArea" DockPanel.Dock="Top" Height="68" Background="Transparent">
+            <StackPanel Classes="brand" Orientation="Horizontal" VerticalAlignment="Center">
+              <ui:ModalLogo x:Name="BrandLogo" Width="30" Height="30" IsHalloween="{Binding Source={x:Static svc:Halloween.Current}, Path=IsOn}" />
+              <TextBlock x:Name="BrandName" Classes="full-only" Text="Modal" FontSize="18" FontWeight="Bold" LetterSpacing="-0.3" VerticalAlignment="Center" />
+            </StackPanel>
+          </ui:SquircleBorder>
+
+          <!-- Footer: activity, account, settings -->
+          <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,16" Spacing="8">
+
+            <!-- Compact: the activity as one icon (a spinner while it gets ready, a green dot while it runs) -->
+            <Panel Classes="compact-only">
+              <Button Classes="nav navtip" IsVisible="{Binding ActiveInstance, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      Command="{Binding ActiveInstance.OpenCommand}">
+                <ToolTip.Tip>
+                  <TextBlock>
+                    <Run Text="{Binding ActiveInstance.Name}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding ActiveInstance.StatusText}" />
+                  </TextBlock>
+                </ToolTip.Tip>
+                <Panel Width="20" Height="20">
+                  <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" IsVisible="{Binding ActiveInstance.IsPreparing}" />
+                  <Ellipse Width="9" Height="9" Fill="{DynamicResource ModalSuccessBrush}" IsVisible="{Binding ActiveInstance.IsRunning}" />
+                </Panel>
+              </Button>
+            </Panel>
+
+            <!-- Activity card: shown while an instance prepares or runs -->
+            <Panel Classes="full-only">
+            <ui:SquircleBorder Classes="card" Padding="16" CornerRadius="12" IsVisible="{Binding ActiveInstance, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <StackPanel Spacing="8" DataContext="{Binding ActiveInstance}" x:DataType="vm:InstanceViewModel">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Panel Width="18" Height="18" VerticalAlignment="Center">
+                    <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" IsVisible="{Binding IsPreparing}" />
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource ModalSuccessBrush}" IsVisible="{Binding IsRunning}" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Margin="8,0,8,0" Spacing="0">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" />
+                    <TextBlock Text="{Binding StatusText}" Classes="muted caption" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="ghost icon" Width="28" Height="28" Command="{Binding OpenCommand}"
+                          ToolTip.Tip="Open instance">
+                    <ui:LucideIcon Kind="ChevronRight" />
+                  </Button>
+                </Grid>
+                <ProgressBar Classes="thin" IsVisible="{Binding IsPreparing}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}" Value="{Binding Progress}" />
+              </StackPanel>
+            </ui:SquircleBorder>
+            </Panel>
+
+            <!-- What modules have the sidebar say (each says which module it's from, in its tooltip) -->
+            <ItemsControl Classes="full-only" ItemsSource="{Binding ModuleLines}" IsVisible="{Binding !!ModuleLines.Count}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:ModuleSidebarLine">
+                  <ui:SquircleBorder CornerRadius="12" Padding="8,8" Background="{DynamicResource ModalSubtleFillBrush}" ToolTip.Tip="{Binding Tip}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <ui:LucideIcon Kind="{Binding Icon}" Size="15" Classes="muted" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Text}" Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasText}" />
+                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding ProgressValue}" Height="4" MinHeight="4" MinWidth="0" Margin="0,4,0,0" IsVisible="{Binding HasProgress}" />
+                      </StackPanel>
+                    </Grid>
+                  </ui:SquircleBorder>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Classes="nav navtip" Classes.active="{Binding IsSettingsActive}" Command="{Binding GoSettingsCommand}" ToolTip.Tip="Settings">
+              <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="16">
+                <ui:LucideIcon Kind="Settings" />
+                <TextBlock Classes="full-only" Text="Settings" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Border Classes="divider" Margin="4,4" />
+
+            <!-- Account chip: opens the account menu upwards -->
+            <Button x:Name="AccountButton" Classes="account navtip" ToolTip.Tip="{Binding AccountName}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Panel Width="32" Height="32">
+                  <controls:SkinHead SkinUrl="{Binding AccountSkinUrl}" CornerRadius="8" IsVisible="{Binding HasAccount}" />
+                  <ui:SquircleBorder CornerRadius="8" Background="{DynamicResource ModalAccentSoftBrush}" IsVisible="{Binding !HasAccount}">
+                    <ui:LucideIcon Kind="User" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </ui:SquircleBorder>
+                </Panel>
+                <StackPanel Grid.Column="1" Classes="full-only" Margin="8,0,4,0" VerticalAlignment="Center" Spacing="0">
+                  <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="13" />
+                  <TextBlock Text="Microsoft account" Classes="muted caption" IsVisible="{Binding HasAccount}" />
+                  <TextBlock Text="Not signed in" Classes="muted caption" IsVisible="{Binding !HasAccount}" />
+                </StackPanel>
+                <ui:LucideIcon Grid.Column="2" Kind="ChevronUp" Classes="muted full-only" VerticalAlignment="Center" />
+              </Grid>
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft" FlyoutPresenterClasses="menu" VerticalOffset="-6">
+                  <!--
+                    Every row spans the menu, with its sign-out button inside it, so all edges line up. The account in
+                    use is the one highlighted, with a line saying so; the others are just their name (the row itself
+                    switches). Adding an account is the quiet, secondary action at the bottom.
+                  -->
+                  <StackPanel x:Name="AccountMenu" Width="256" DataContext="{Binding Accounts}" x:DataType="vm:AccountSwitcherViewModel">
+                    <TextBlock Text="Accounts" Classes="overline" Margin="8,8,8,8" IsVisible="{Binding HasAccounts}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="4" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AccountItemViewModel">
+                          <Panel>
+                            <Button Classes="menu-row" Classes.current="{Binding IsActive}" Command="{Binding UseCommand}" Padding="8,8,48,8">
+                              <Grid ColumnDefinitions="Auto,*">
+                                <controls:SkinHead Width="32" Height="32" SkinUrl="{Binding SkinUrl}" CornerRadius="8" />
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="4">
+                                  <TextBlock Text="{Binding Username}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Text="{Binding Detail}" Classes="secondary caption" IsVisible="{Binding IsActive}" />
+                                </StackPanel>
+                              </Grid>
+                            </Button>
+                            <Button Classes="ghost icon" Width="32" Height="32" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Command="{Binding RemoveCommand}" ToolTip.Tip="Sign out">
+                              <ui:LucideIcon Kind="LogOut" Size="16" />
+                            </Button>
+                          </Panel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="divider" Margin="8,8" IsVisible="{Binding HasAccounts}" />
+                    <Button Classes="menu-row" Command="{Binding AddAccountCommand}" Padding="8">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:SquircleBorder Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ModalSubtleFillBrush}">
+                          <ui:LucideIcon Kind="Plus" Size="16" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </ui:SquircleBorder>
+                        <TextBlock Text="Add account" FontWeight="Medium" FontSize="13.5" Classes="secondary" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+
+          <!-- Halloween: a faint moon and bats in the empty space under the pages (made only on the day) -->
+          <Panel>
+          <controls:Shown When="{Binding Source={x:Static svc:Halloween.Current}, Path=IsOn}" VerticalAlignment="Bottom" IsHitTestVisible="False">
+            <DataTemplate x:DataType="vm:MainWindowViewModel">
+              <Panel Classes="full-only">
+                <controls:HalloweenArt Kind="Night" Height="96" Margin="24,0,24,8" Opacity="0.3" Ink="{DynamicResource ModalAccentBrush}" />
+              </Panel>
+            </DataTemplate>
+          </controls:Shown>
+
+          <!-- Primary navigation -->
+          <!-- A page opens when its button is let go; drag one up or down to move it (NavDrag) -->
+          <ListBox x:Name="NavList" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
+                   ItemContainerTheme="{StaticResource ModalNavItem}" ui:NavIndicator.Slides="True" ui:NavIndicator.Layer="{Binding #NavGlide}"
+                   Background="Transparent" BorderThickness="0" Margin="8,8,16,0" Padding="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <!-- Transparent: the whole row shows the name when compact, not just the icon's lines -->
+                <Panel Classes="navtip" Background="Transparent" ToolTip.Tip="{Binding Title}">
+                  <StackPanel Classes="navitem" Orientation="Horizontal" Spacing="16">
+                    <ui:LucideIcon Kind="{Binding Icon}" />
+                    <TextBlock Classes="full-only" Text="{Binding Title}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <!-- The accent bar gliding from one page to another is drawn here, over the rows it passes (NavIndicator) -->
+          <Canvas x:Name="NavGlide" Margin="8,8,16,0" IsHitTestVisible="False" />
+          </Panel>
+        </DockPanel>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Content -->
+      <Grid Grid.Column="1" RowDefinitions="40,*">
+        <ui:SquircleBorder x:Name="TopDragArea" Grid.Row="0" Background="Transparent" />
+        <!-- The window's buttons (MainWindow puts them here; the tour's Modal has none) -->
+        <ContentPresenter Grid.Row="0" HorizontalAlignment="Right" Content="{Binding $parent[views:LauncherShell].TitleBarContent}" />
+
+        <TransitioningContentControl x:Name="PageHost" Grid.Row="1" Content="{Binding CurrentPage}"
+                                     PageTransition="{Binding PageTransition}" />
+      </Grid>
+
+      <!-- The sidebar's edge: a frame line from the top of the window to the bottom -->
+      <Border Grid.Column="0" Classes="vline" HorizontalAlignment="Right" />
+
+      <!-- Drag the sidebar's edge to resize it (double-click: back to its usual width). Straddles the edge, over both sides. -->
+      <Border x:Name="SidebarResizer" Grid.Column="0" Classes="resizer sidebar-edge" Width="10" Margin="0,0,-4,0"
+              HorizontalAlignment="Right" ToolTip.Tip="Drag to resize the sidebar">
+        <Border Classes="grip" HorizontalAlignment="Center" />
+      </Border>
+    </Grid>
+
+    <!--
+      The narrow sidebar's names (SidebarTip): one tip that slides from row to row, looking like the other tooltips
+      with their pointer on the left. Over the pages, under toasts, dialogs and the image viewer.
+    -->
+    <Canvas x:Name="SidebarTipLayer" IsHitTestVisible="False" ZIndex="19">
+      <Panel x:Name="SidebarTip" RenderTransformOrigin="0%,50%">
+        <ui:SquircleBorder Margin="8,0,0,0" CornerRadius="7" Padding="8,4" BorderThickness="1"
+                           Background="{DynamicResource ToolTipBackground}" BorderBrush="{DynamicResource ToolTipBorderBrush}">
+          <ContentPresenter x:Name="SidebarTipText" MaxWidth="300" FontSize="12.5" FontWeight="Medium"
+                            Foreground="{DynamicResource ToolTipForeground}" TextBlock.TextWrapping="Wrap" />
+        </ui:SquircleBorder>
+        <Path Fill="{DynamicResource ToolTipBackground}" HorizontalAlignment="Left" VerticalAlignment="Center" Data="M7,0 L0,6 L7,12 Z" />
+        <Path Stroke="{DynamicResource ToolTipBorderBrush}" StrokeThickness="1" StrokeLineCap="Round" StrokeJoin="Round"
+              HorizontalAlignment="Left" VerticalAlignment="Center" Data="M6.5,0 L0.5,6 L6.5,12" />
+      </Panel>
+    </Canvas>
+
+    <!-- ============================================================ Toasts -->
+    <ItemsControl x:Name="ToastList" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                  Margin="0,0,24,24" Width="400" ZIndex="20">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="svc:ToastViewModel">
+          <ui:SquircleBorder Classes="toast"
+                             Classes.success="{Binding IsSuccess}" Classes.warning="{Binding IsWarning}"
+                             Classes.error="{Binding IsError}" Classes.info="{Binding IsInfo}"
+                             Classes.shown="{Binding IsShown}" Classes.leaving="{Binding IsLeaving}" IsHitTestVisible="{Binding !IsLeaving}">
+            <!-- Row 0 is the title line: the tinted icon tile, the title and the close button all centre on it.
+                 The message and action sit under the title and may run beneath the close button. -->
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+              <ui:SquircleBorder Classes="toast-badge" Width="28" Height="28" CornerRadius="8" VerticalAlignment="Top">
+                <ui:LucideIcon Classes="toast-icon" Kind="{Binding Icon}" Size="16"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <TextBlock Grid.Column="1" Margin="16,0,8,0" VerticalAlignment="Center"
+                         Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" Classes="wrap" />
+              <Button Grid.Column="2" Classes="ghost icon" Width="24" Height="24" VerticalAlignment="Center"
+                      Margin="0,0,-4,0" Command="{Binding DismissCommand}">
+                <ui:LucideIcon Kind="X" Size="14" />
+              </Button>
+              <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="16,0,0,0"
+                         Text="{Binding Message}" Classes="secondary wrap" FontSize="12.5" LineHeight="18"
+                         IsVisible="{Binding HasMessage}" />
+              <Button Grid.Row="2" Grid.Column="1" Margin="16,8,0,0" HorizontalAlignment="Left"
+                      Theme="{StaticResource ModalLinkButton}" Content="{Binding ActionText}" Command="{Binding ActCommand}"
+                      IsVisible="{Binding HasAction}" FontSize="12.5" />
+            </Grid>
+          </ui:SquircleBorder>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Over the pages but under dialogs: what MainWindow lays over the whole of Modal (the welcome tour) -->
+    <ContentPresenter ZIndex="25" Content="{Binding $parent[views:LauncherShell].Overlay}" />
+
+    <!-- ============================================================ Dialog layer -->
+    <Panel x:Name="DialogLayer" Classes.open="{Binding IsDialogOpen}" ZIndex="30">
+      <ui:SquircleBorder Background="{DynamicResource ModalScrimBrush}" PointerPressed="OnScrimPressed" />
+      <ui:SquircleBorder x:Name="DialogCard" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Background="{DynamicResource ModalRaisedBrush}"
+                         CornerRadius="16" BoxShadow="{DynamicResource ModalDialogShadow}"
+                         ClipToBounds="True" Margin="32">
+        <ContentControl Content="{Binding Dialog}" />
+      </ui:SquircleBorder>
+    </Panel>
+
+    <!-- ============================================================ Image viewer -->
+    <!-- Covers the whole window, sidebar included; Escape, ← and → work through the window's key bindings -->
+    <Panel x:Name="LightboxLayer" Classes.open="{Binding IsOpen}" Classes.zoomed="{Binding IsZoomed}" ZIndex="40"
+           DataContext="{Binding Lightbox}" x:DataType="vm:LightboxViewModel">
+      <ui:SquircleBorder x:Name="LightboxScrim" />
+
+      <!--
+        The picture spans the whole window. Unzoomed it fits inside FitMargin, clear of the controls below;
+        zoomed in it uses the whole window and the controls fade away (click again or press Esc to zoom out).
+      -->
+      <controls:ZoomImage Url="{Binding Current.Url, FallbackValue={x:Null}}" FitMargin="96,72,96,176"
+                          IsZoomed="{Binding IsZoomed}" DismissCommand="{Binding CloseCommand}" />
+
+      <Grid x:Name="LightboxChrome" RowDefinitions="Auto,*,Auto">
+        <!-- Top bar -->
+        <Grid ColumnDefinitions="*,Auto" Margin="24,16,16,8">
+          <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Subject}" Foreground="White" FontWeight="SemiBold" FontSize="15" />
+            <TextBlock Text="{Binding Counter}" Foreground="#99FFFFFF" FontSize="13" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="ghost icon" Width="40" Height="40" Foreground="White" Command="{Binding OpenInBrowserCommand}"
+                    ToolTip.Tip="{Binding OpenTip}">
+              <ui:LucideIcon Kind="ExternalLink" />
+            </Button>
+            <Button Classes="ghost icon" Width="40" Height="40" Foreground="White" Command="{Binding CloseCommand}" ToolTip.Tip="Close (Esc)">
+              <ui:LucideIcon Kind="X" Size="22" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- Previous / next -->
+        <Button Grid.Row="1" Classes="ghost icon" Width="48" Height="48" Margin="24,0" Foreground="White"
+                HorizontalAlignment="Left" VerticalAlignment="Center"
+                Command="{Binding PreviousCommand}" IsVisible="{Binding HasMany}" ToolTip.Tip="Previous (←)">
+          <ui:LucideIcon Kind="ChevronLeft" Size="28" />
+        </Button>
+        <Button Grid.Row="1" Classes="ghost icon" Width="48" Height="48" Margin="24,0" Foreground="White"
+                HorizontalAlignment="Right" VerticalAlignment="Center"
+                Command="{Binding NextCommand}" IsVisible="{Binding HasMany}" ToolTip.Tip="Next (→)">
+          <ui:LucideIcon Kind="ChevronRight" Size="28" />
+        </Button>
+
+        <!-- Caption and the other pictures -->
+        <StackPanel Grid.Row="2" Spacing="16" Margin="24,16,24,24">
+          <StackPanel Spacing="4" HorizontalAlignment="Center" MaxWidth="760">
+            <TextBlock Text="{Binding Current.Title, FallbackValue={x:Null}}" Foreground="White" FontWeight="SemiBold" FontSize="15"
+                       HorizontalAlignment="Center" IsVisible="{Binding Current.HasTitle, FallbackValue=False}" />
+            <TextBlock Text="{Binding Current.Description, FallbackValue={x:Null}}" Foreground="#B3FFFFFF" FontSize="13"
+                       TextWrapping="Wrap" TextAlignment="Center" MaxLines="2"
+                       IsVisible="{Binding Current.HasDescription, FallbackValue=False}" />
+          </StackPanel>
+          <ScrollViewer Classes="lines" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalAlignment="Center"
+                        IsVisible="{Binding HasMany}">
+            <ItemsControl ItemsSource="{Binding Images}" Margin="0,0,0,16">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LightboxImage">
+                  <Button Theme="{StaticResource ModalCardButton}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((vm:LightboxViewModel)DataContext).SelectCommand}">
+                    <!-- The picture fills the whole squircle; the highlight ring is drawn on top of it -->
+                    <Panel Classes="filmstrip" Classes.current="{Binding IsCurrent}" Width="104" Height="60">
+                      <ui:SquircleBorder CornerRadius="12" ClipToBounds="True" Background="#1AFFFFFF">
+                        <Panel>
+                          <ui:Skeleton CornerRadius="12" IsVisible="{Binding !#Thumb.(controls:RemoteImage.IsLoaded)}" />
+                          <Image x:Name="Thumb" controls:RemoteImage.Url="{Binding ThumbnailUrl}" controls:RemoteImage.DecodeWidth="240"
+                                 Stretch="UniformToFill" />
+                        </Panel>
+                      </ui:SquircleBorder>
+                      <ui:SquircleBorder Classes="ring" CornerRadius="12" BorderThickness="2" IsHitTestVisible="False" />
+                    </Panel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+      </Grid>
+    </Panel>
+    <!-- ============================================================ Loading bar -->
+    <ui:TopLoader Height="3" VerticalAlignment="Top" ZIndex="50" IsActive="{Binding Loading.IsActive}"
+                  Foreground="{DynamicResource ModalAccentBrush}" />
+  </Panel>
+</UserControl>

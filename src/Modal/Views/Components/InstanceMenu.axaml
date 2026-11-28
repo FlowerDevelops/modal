@@ -1,0 +1,51 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Components.InstanceMenu"
+             x:DataType="vm:InstanceViewModel">
+  <!--
+    An instance's right-click menu (Home's featured instance, every instance card): Play in the accent's blue, then the
+    things done most often to an instance. Rows close the menu when chosen.
+  -->
+  <StackPanel Width="210" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+    <Button Classes="menu-row" Command="{Binding PlayCommand}" IsEnabled="{Binding IsIdle}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Play" Size="16" Foreground="{DynamicResource ModalAccentTextBrush}" />
+        <TextBlock Text="Play" FontWeight="SemiBold" Foreground="{DynamicResource ModalAccentTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding OpenContentCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Layers" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Manage content" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding AddContentCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="PackagePlus" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Add content" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding OpenSettingsCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Settings" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Settings" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding ChooseBannerCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Image" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Choose banner" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding OpenLogsCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="ScrollText" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Logs" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

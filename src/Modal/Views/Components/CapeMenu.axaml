@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:views="using:Modal.Views.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Components.CapeMenu"
+             x:DataType="pages:CapeItemViewModel">
+
+  <!-- A cape's right-click menu: Wear cape (in blue), then set when to wear it -->
+  <StackPanel Width="200" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+    <Button Classes="menu-row" Command="{Binding $parent[views:SkinsView].((pages:SkinsViewModel)DataContext).WearCapeCommand}"
+            CommandParameter="{Binding}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Flag" Size="16" Foreground="{DynamicResource ModalAccentTextBrush}" />
+        <TextBlock Text="{Binding WearText}" FontWeight="SemiBold" Foreground="{DynamicResource ModalAccentTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding $parent[views:SkinsView].((pages:SkinsViewModel)DataContext).WearIfCapeCommand}"
+            CommandParameter="{Binding}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="CalendarClock" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Wear if…" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

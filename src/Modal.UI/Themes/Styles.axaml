@@ -1,0 +1,934 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Modal.UI.Controls"
+        xmlns:conv="using:Avalonia.Controls.Converters">
+
+  <!-- ===================================================================== Typography -->
+  <!--
+    Type scale: 12 caption · 13.5 body · 15 h3 · 18 h2 · 28 h1 (page titles) · 34 display (the Home hero).
+    Page titles step clearly above section headings; tracking stays above -0.02em so letters never touch.
+    Digits are tabular everywhere, so downloads, sizes, versions and counts line up in lists.
+  -->
+  <Style Selector="TextBlock, SelectableTextBlock">
+    <Setter Property="FontFeatures">
+      <FontFeatureCollection>
+        <FontFeature Tag="tnum" Value="1" />
+      </FontFeatureCollection>
+    </Setter>
+  </Style>
+  <Style Selector="TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.7" />
+  </Style>
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <!-- A small label above a value or a group: sentence case, not tracked capitals -->
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.accent">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+  </Style>
+  <Style Selector="TextBlock.wrap">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- ===================================================================== Icons -->
+  <Style Selector="ui|LucideIcon">
+    <Setter Property="Size" Value="{StaticResource ModalIconSize}" />
+  </Style>
+  <Style Selector="ui|LucideIcon.muted">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextMutedBrush}" />
+  </Style>
+  <Style Selector="ui|LucideIcon.accent">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <!-- Spinner: the "spin" class makes LucideIcon turn itself (drawn, so hidden spinners cost nothing) -->
+
+  <!-- ===================================================================== Surfaces -->
+  <Style Selector="ui|SquircleBorder.card">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <!--
+    Cards that react to hover: a small lift and a stronger edge. Cards are drawn with their border only; a wide soft
+    shadow on top of a border is decoration, so hover changes the edge and the surface instead.
+  -->
+  <Style Selector="ui|SquircleBorder.lift">
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource ModalEaseOut}" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+        <BrushTransition Property="Background" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ui|SquircleBorder.lift:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+  </Style>
+  <!-- While a page scrolls (SmoothScroll marks the window), cards passing under the pointer don't lift -->
+  <Style Selector=":is(TopLevel).scrolling ui|SquircleBorder.lift:pointerover">
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+  </Style>
+
+  <!--
+    Lines, at their simplest (the app's LinesMode.axaml gives them its line colour): a separator between things, and
+    frame lines across (hline) or down (vline) the window. Always 1 high or wide; never given a size or colour in place.
+  -->
+  <Style Selector="Border.divider, Border.hline">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.vline">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <Style Selector="ui|SquircleBorder.badge">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.badge > TextBlock">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.badge.accent">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.badge.accent > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+
+  <!-- Inline notice (info / warning / error) -->
+  <Style Selector="ui|SquircleBorder.notice">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.notice.danger">
+    <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.notice.warning">
+    <Setter Property="Background" Value="{DynamicResource ModalWarningSoftBrush}" />
+  </Style>
+
+  <!-- ===================================================================== Inputs -->
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="16,8,8,8" />
+    <Setter Property="FontSize" Value="13.5" />
+  </Style>
+  <Style Selector="NumericUpDown">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="ProgressBar">
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Height" Value="6" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.thin">
+    <Setter Property="MinHeight" Value="3" />
+    <Setter Property="Height" Value="3" />
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="MaxWidth" Value="300" />
+  </Style>
+  <!--
+    Which side the pointer is on (ToolTips.cs sets the classes as the tip opens): at the bottom when the tip is above
+    what it's about (the default), at the left when beside it (the sidebar), at the top when below.
+  -->
+  <Style Selector="ToolTip /template/ ui|SquircleBorder#PART_LayoutRoot">
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="ToolTip /template/ Path#PART_PointerFill">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Data" Value="M0,0 L6,7 L12,0 Z" />
+  </Style>
+  <Style Selector="ToolTip /template/ Path#PART_PointerEdge">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Data" Value="M0,0.5 L6,6.5 L12,0.5" />
+  </Style>
+  <Style Selector="ToolTip.side /template/ ui|SquircleBorder#PART_LayoutRoot">
+    <Setter Property="Margin" Value="8,0,0,0" />
+  </Style>
+  <Style Selector="ToolTip.side /template/ Path#PART_PointerFill">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Data" Value="M7,0 L0,6 L7,12 Z" />
+  </Style>
+  <Style Selector="ToolTip.side /template/ Path#PART_PointerEdge">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Data" Value="M6.5,0 L0.5,6 L6.5,12" />
+  </Style>
+  <Style Selector="ToolTip.below /template/ ui|SquircleBorder#PART_LayoutRoot">
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <Style Selector="ToolTip.below /template/ Path#PART_PointerFill">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Data" Value="M0,7 L6,0 L12,7 Z" />
+  </Style>
+  <Style Selector="ToolTip.below /template/ Path#PART_PointerEdge">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Data" Value="M0,6.5 L6,0.5 L12,6.5" />
+  </Style>
+
+  <!--
+    Coming in: one animation per case (two at once restarted each other: the blink). A fade with motion off; with it
+    on, growing out of what it's about: up when above, out sideways when beside, down when below.
+  -->
+  <Style Selector="ToolTip:not(.motion):open /template/ Panel#PART_Frame">
+    <Style.Animations>
+      <Animation Duration="0:0:0.12" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="ToolTip.motion /template/ Panel#PART_Frame">
+    <Setter Property="RenderTransformOrigin" Value="50%,100%" />
+  </Style>
+  <Style Selector="ToolTip.motion:not(.side):not(.below):open /template/ Panel#PART_Frame">
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+          <Setter Property="TranslateTransform.Y" Value="4" /><Setter Property="ScaleTransform.ScaleX" Value="0.94" /><Setter Property="ScaleTransform.ScaleY" Value="0.94" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+          <Setter Property="TranslateTransform.Y" Value="0" /><Setter Property="ScaleTransform.ScaleX" Value="1" /><Setter Property="ScaleTransform.ScaleY" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="ToolTip.motion.side /template/ Panel#PART_Frame">
+    <Setter Property="RenderTransformOrigin" Value="0%,50%" />
+  </Style>
+  <Style Selector="ToolTip.motion.side:open /template/ Panel#PART_Frame">
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+          <Setter Property="TranslateTransform.X" Value="-6" /><Setter Property="ScaleTransform.ScaleX" Value="0.94" /><Setter Property="ScaleTransform.ScaleY" Value="0.94" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+          <Setter Property="TranslateTransform.X" Value="0" /><Setter Property="ScaleTransform.ScaleX" Value="1" /><Setter Property="ScaleTransform.ScaleY" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="ToolTip.motion.below /template/ Panel#PART_Frame">
+    <Setter Property="RenderTransformOrigin" Value="50%,0%" />
+  </Style>
+  <Style Selector="ToolTip.motion.below:open /template/ Panel#PART_Frame">
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+          <Setter Property="TranslateTransform.Y" Value="-4" /><Setter Property="ScaleTransform.ScaleX" Value="0.94" /><Setter Property="ScaleTransform.ScaleY" Value="0.94" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+          <Setter Property="TranslateTransform.Y" Value="0" /><Setter Property="ScaleTransform.ScaleX" Value="1" /><Setter Property="ScaleTransform.ScaleY" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="True" />
+  </Style>
+  <!-- Skeleton placeholders while content loads -->
+  <Style Selector="ui|Skeleton">
+    <Setter Property="Background" Value="{DynamicResource ModalSkeletonBrush}" />
+    <Setter Property="ShineColor" Value="{DynamicResource ModalSkeletonShineColor}" />
+  </Style>
+  <Style Selector="ui|Skeleton.text">
+    <Setter Property="Height" Value="12" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="ui|Skeleton.title">
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+
+  <!--
+    Switches: a flat pill and a white knob, drawn and animated by SwitchGlyph. They sit next to their own label, so
+    there are no "On"/"Off" captions. ToggleSwitch looks for its dragging parts by name; they're here but hidden, so a
+    click simply toggles it.
+  -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="{TemplateBinding Background}" Margin="{TemplateBinding Padding}">
+          <!-- 40 × 22, with 5 more each side to draw the focus ring and shadow in (cancelled by the margin) -->
+          <ui:SwitchGlyph x:Name="PART_Glyph" Width="50" Height="32" Margin="-4" IsHitTestVisible="False"
+                          HorizontalAlignment="Left" VerticalAlignment="Center"
+                          IsOn="{TemplateBinding IsChecked}" IsHovered="{TemplateBinding IsPointerOver}"
+                          IsPressed="{TemplateBinding IsPressed}"
+                          TrackOffBrush="{DynamicResource ModalSwitchTrackBrush}"
+                          TrackOffHoverBrush="{DynamicResource ModalSwitchTrackHoverBrush}"
+                          TrackOnBrush="{DynamicResource ModalAccentBrush}"
+                          TrackOnHoverBrush="{DynamicResource ModalAccentHoverBrush}"
+                          KnobBrush="{DynamicResource ModalSwitchKnobBrush}"
+                          TickBrush="{DynamicResource ModalSwitchTickBrush}" />
+          <Canvas IsVisible="False">
+            <Panel x:Name="PART_MovingKnobs" />
+          </Canvas>
+          <Panel x:Name="PART_SwitchKnob" IsVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch:focus-visible /template/ ui|SwitchGlyph#PART_Glyph">
+    <Setter Property="ShowFocus" Value="True" />
+  </Style>
+  <Style Selector="ToggleSwitch:disabled /template/ ui|SwitchGlyph#PART_Glyph">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- ===================================================================== Squircle chrome for Fluent controls -->
+  <!--
+    Fluent draws these controls' rounded shapes with Border, which only does circular corners, so their
+    templates are re-declared here (copied from Fluent 12.1.4) with SquircleBorder instead. Where Fluent's own
+    state styles target a named Border, that Border stays as an invisible stand-in for them to style and the
+    SquircleBorder copies its brushes, so every hover / focus / checked state keeps working untouched.
+    Pills (switches, progress bars, slider tracks) are left alone: a full-radius corner has no room to smooth.
+  -->
+  <Style Selector="TextBox">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors>
+          <Panel>
+            <Border Name="PART_BorderElement"
+                    Opacity="0" IsHitTestVisible="False"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    MinWidth="{TemplateBinding MinWidth}"
+                    MinHeight="{TemplateBinding MinHeight}" />
+            <ui:SquircleBorder Background="{Binding #PART_BorderElement.Background}"
+                               BorderBrush="{Binding #PART_BorderElement.BorderBrush}"
+                               BorderThickness="{Binding #PART_BorderElement.BorderThickness}"
+                               CornerRadius="{Binding #PART_BorderElement.CornerRadius}" />
+
+            <Border Margin="{TemplateBinding BorderThickness}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <ContentPresenter Grid.Column="0"
+                                  Grid.ColumnSpan="1"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Content="{TemplateBinding InnerLeftContent}" />
+                <DockPanel x:Name="PART_InnerDockPanel"
+                           Grid.Column="1"
+                           Grid.ColumnSpan="1"
+                           Margin="{TemplateBinding Padding}">
+                  <TextBlock Name="PART_FloatingPlaceholder"
+                             Foreground="{TemplateBinding PlaceholderForeground}"
+                             IsVisible="False"
+                             Text="{TemplateBinding PlaceholderText}"
+                             DockPanel.Dock="Top" />
+
+                  <ScrollViewer Name="PART_ScrollViewer"
+                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                    <Panel>
+                      <TextBlock Name="PART_Placeholder"
+                                 Foreground="{TemplateBinding PlaceholderForeground}"
+                                 Opacity="{DynamicResource TextControlPlaceholderOpacity}"
+                                 Text="{TemplateBinding PlaceholderText}"
+                                 TextAlignment="{TemplateBinding TextAlignment}"
+                                 TextWrapping="{TemplateBinding TextWrapping}"
+                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <TextBlock.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                          </MultiBinding>
+                        </TextBlock.IsVisible>
+                      </TextBlock>
+
+                      <TextPresenter Name="PART_TextPresenter"
+                                     Text="{TemplateBinding Text, Mode=TwoWay}"
+                                     CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                     CaretIndex="{TemplateBinding CaretIndex}"
+                                     SelectionStart="{TemplateBinding SelectionStart}"
+                                     SelectionEnd="{TemplateBinding SelectionEnd}"
+                                     TextAlignment="{TemplateBinding TextAlignment}"
+                                     TextWrapping="{TemplateBinding TextWrapping}"
+                                     LineHeight="{TemplateBinding LineHeight}"
+                                     LetterSpacing="{TemplateBinding LetterSpacing}"
+                                     PasswordChar="{TemplateBinding PasswordChar}"
+                                     RevealPassword="{TemplateBinding RevealPassword}"
+                                     SelectionBrush="{TemplateBinding SelectionBrush}"
+                                     SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                     CaretBrush="{TemplateBinding CaretBrush}"
+                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Panel>
+                    <ScrollViewer.Styles>
+                      <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Cursor" Value="IBeam" />
+                      </Style>
+                    </ScrollViewer.Styles>
+                  </ScrollViewer>
+                </DockPanel>
+                <ContentPresenter Grid.Column="2"
+                                  Grid.ColumnSpan="1"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Content="{TemplateBinding InnerRightContent}" />
+              </Grid>
+            </Border>
+          </Panel>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors>
+          <Grid ColumnDefinitions="*,32">
+            <!-- Also the drop-down's placement target, so it stays laid out (just not drawn) -->
+            <Border x:Name="Background"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Opacity="0" IsHitTestVisible="False"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    MinWidth="{DynamicResource ComboBoxThemeMinWidth}" />
+            <ui:SquircleBorder Grid.Column="0"
+                               Grid.ColumnSpan="2"
+                               Background="{Binding #Background.Background}"
+                               BorderBrush="{Binding #Background.BorderBrush}"
+                               BorderThickness="{Binding #Background.BorderThickness}"
+                               CornerRadius="{Binding #Background.CornerRadius}" />
+            <Border x:Name="HighlightBackground"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Opacity="0" IsHitTestVisible="False"
+                    Background="{DynamicResource ComboBoxBackgroundUnfocused}"
+                    BorderBrush="{DynamicResource ComboBoxBackgroundBorderBrushUnfocused}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    IsVisible="False" />
+            <ui:SquircleBorder Grid.Column="0"
+                               Grid.ColumnSpan="2"
+                               IsVisible="{Binding #HighlightBackground.IsVisible}"
+                               Background="{Binding #HighlightBackground.Background}"
+                               BorderBrush="{Binding #HighlightBackground.BorderBrush}"
+                               BorderThickness="{Binding #HighlightBackground.BorderThickness}"
+                               CornerRadius="{Binding #HighlightBackground.CornerRadius}" />
+            <TextBlock x:Name="PlaceholderTextBlock"
+                       Grid.Column="0"
+                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       Opacity="{DynamicResource TextControlPlaceholderOpacity}"
+                       Margin="{TemplateBinding Padding}"
+                       Text="{TemplateBinding PlaceholderText}"
+                       Foreground="{TemplateBinding PlaceholderForeground}">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="SelectionBoxItem" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static ObjectConverters.IsNull}" />
+                  <Binding Path="!IsEditable" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <ContentControl x:Name="ContentPresenter"
+                            Content="{TemplateBinding SelectionBoxItem}"
+                            Grid.Column="0"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            IsVisible="{TemplateBinding IsEditable, Converter={x:Static BoolConverters.Not}}" />
+
+            <TextBox Name="PART_EditableTextBox"
+                     Grid.Column="0"
+                     Padding="{TemplateBinding Padding}"
+                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                     Foreground="{TemplateBinding Foreground}"
+                     Background="Transparent"
+                     Text="{TemplateBinding Text, Mode=TwoWay}"
+                     PlaceholderText="{TemplateBinding PlaceholderText}"
+                     BorderThickness="0"
+                     IsVisible="{TemplateBinding IsEditable}">
+              <TextBox.Resources>
+                <SolidColorBrush x:Key="TextControlBackgroundFocused">Transparent</SolidColorBrush>
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver">Transparent</SolidColorBrush>
+                <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+              </TextBox.Resources>
+            </TextBox>
+
+            <Border x:Name="DropDownOverlay"
+                    Grid.Column="1"
+                    Background="Transparent"
+                    Margin="0,0,0,0"
+                    Width="30"
+                    IsVisible="False"
+                    HorizontalAlignment="Right" />
+
+            <PathIcon x:Name="DropDownGlyph"
+                      Grid.Column="1"
+                      UseLayoutRounding="False"
+                      IsHitTestVisible="False"
+                      Height="12"
+                      Width="12"
+                      Margin="0,0,8,0"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      Foreground="{DynamicResource ComboBoxDropDownGlyphForeground}"
+                      Data="M1939 486L2029 576L1024 1581L19 576L109 486L1024 1401L1939 486Z" />
+
+            <Popup Name="PART_Popup"
+                   WindowManagerAddShadowHint="False"
+                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                   MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                   MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                   PlacementTarget="Background"
+                   IsLightDismissEnabled="True"
+                   InheritsTransform="True">
+              <!-- InheritsTransform already scales this with the window, so no ModalUiScaleTransform here -->
+              <ui:SquircleBorder x:Name="PopupBorder"
+                                 Background="{DynamicResource ComboBoxDropDownBackground}"
+                                 BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
+                                 BorderThickness="{DynamicResource ComboBoxDropdownBorderThickness}"
+                                 Padding="{DynamicResource ComboBoxDropdownBorderPadding}"
+                                 HorizontalAlignment="Stretch"
+                                 CornerRadius="{DynamicResource OverlayCornerRadius}">
+                <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                              IsScrollChainingEnabled="False"
+                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                              IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}">
+                  <ItemsPresenter Name="PART_ItemsPresenter"
+                                  Margin="{DynamicResource ComboBoxDropdownContentMargin}"
+                                  ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+              </ui:SquircleBorder>
+            </Popup>
+          </Grid>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!--
+    Check boxes: the box and its tick are drawn and animated by CheckGlyph (fill blooming from the middle, the tick
+    drawing itself on, a spring and a ripple); the label is the usual content beside it. The whole row is clickable.
+  -->
+  <Style Selector="CheckBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid x:Name="RootGrid" ColumnDefinitions="20,*" Background="{TemplateBinding Background}">
+          <Panel VerticalAlignment="Top" Height="{DynamicResource CheckBoxMinHeight}">
+            <!-- 20 × 20, with 8 more each side to draw the ripple and focus ring in (cancelled by the margin) -->
+            <ui:CheckGlyph x:Name="PART_Glyph" Width="36" Height="36" Margin="-8" VerticalAlignment="Center" IsHitTestVisible="False"
+                           IsChecked="{TemplateBinding IsChecked}" IsHovered="{TemplateBinding IsPointerOver}"
+                           IsPressed="{TemplateBinding IsPressed}"
+                           BoxBrush="{DynamicResource ModalCheckBoxBrush}"
+                           OutlineBrush="{DynamicResource ModalCheckOutlineBrush}"
+                           OutlineHoverBrush="{DynamicResource ModalCheckOutlineHoverBrush}"
+                           FillBrush="{DynamicResource ModalAccentBrush}"
+                           FillHoverBrush="{DynamicResource ModalAccentHoverBrush}"
+                           MarkBrush="{DynamicResource ModalOnAccentBrush}" />
+          </Panel>
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Content="{TemplateBinding Content}"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            TextWrapping="Wrap"
+                            Grid.Column="1" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CheckBox:focus-visible /template/ ui|CheckGlyph#PART_Glyph">
+    <Setter Property="ShowFocus" Value="True" />
+  </Style>
+  <Style Selector="CheckBox:disabled /template/ ui|CheckGlyph#PART_Glyph">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- The frame of NumericUpDown; clips the spinner buttons to the corners -->
+  <Style Selector="ButtonSpinner">
+    <Style.Resources>
+      <conv:MarginMultiplierConverter x:Key="ModalSpinnerLeftThickness" Indent="1" Left="True" />
+    </Style.Resources>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors>
+          <ui:SquircleBorder Background="{TemplateBinding Background}"
+                             BorderBrush="{TemplateBinding BorderBrush}"
+                             BorderThickness="{TemplateBinding BorderThickness}"
+                             CornerRadius="{TemplateBinding CornerRadius}"
+                             MinHeight="{TemplateBinding MinHeight}"
+                             ClipToBounds="True">
+            <DockPanel>
+              <StackPanel Name="PART_SpinnerPanel"
+                          TabIndex="2"
+                          DockPanel.Dock="Right"
+                          Orientation="Horizontal"
+                          IsVisible="{TemplateBinding ShowButtonSpinner}">
+                <RepeatButton Name="PART_IncreaseButton"
+                              IsTabStop="{TemplateBinding IsTabStop}"
+                              Theme="{DynamicResource FluentButtonSpinnerRepeatButton}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource ModalSpinnerLeftThickness}}"
+                              VerticalAlignment="Stretch"
+                              VerticalContentAlignment="Center"
+                              Foreground="{TemplateBinding Foreground}"
+                              MinWidth="34">
+                  <PathIcon Width="16" Height="8" Data="{DynamicResource ButtonSpinnerIncreaseButtonIcon}" />
+                </RepeatButton>
+
+                <RepeatButton Name="PART_DecreaseButton"
+                              IsTabStop="{TemplateBinding IsTabStop}"
+                              Theme="{DynamicResource FluentButtonSpinnerRepeatButton}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource ModalSpinnerLeftThickness}}"
+                              VerticalAlignment="Stretch"
+                              VerticalContentAlignment="Center"
+                              Foreground="{TemplateBinding Foreground}"
+                              MinWidth="34">
+                  <PathIcon Width="16" Height="8" Data="{DynamicResource ButtonSpinnerDecreaseButtonIcon}" />
+                </RepeatButton>
+              </StackPanel>
+
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Grid.Column="1"
+                                TabIndex="1"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Content="{TemplateBinding Content}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Padding="{TemplateBinding Padding}" />
+            </DockPanel>
+          </ui:SquircleBorder>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- The closed colour picker -->
+  <Style Selector="DropDownButton">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="RootBorder"
+                  Opacity="0" IsHitTestVisible="False"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" />
+          <ui:SquircleBorder Background="{Binding #RootBorder.Background}"
+                             BorderBrush="{Binding #RootBorder.BorderBrush}"
+                             BorderThickness="{Binding #RootBorder.BorderThickness}"
+                             CornerRadius="{Binding #RootBorder.CornerRadius}"
+                             TextElement.Foreground="{Binding #RootBorder.(TextElement.Foreground)}"
+                             ClipToBounds="True">
+            <Grid x:Name="InnerGrid" ColumnDefinitions="*,Auto">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Grid.Column="0"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+              <PathIcon x:Name="DropDownGlyph"
+                        Grid.Column="1"
+                        UseLayoutRounding="False"
+                        IsHitTestVisible="False"
+                        Height="12"
+                        Width="12"
+                        Margin="0,0,8,0"
+                        Data="M1939 486L2029 576L1024 1581L19 576L109 486L1024 1401L1939 486Z"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource ComboBoxDropDownGlyphForeground}" />
+            </Grid>
+          </ui:SquircleBorder>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToolTip">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <LayoutTransformControl LayoutTransform="{DynamicResource ModalUiScaleTransform}">
+          <!--
+            The tip and its pointer (the little triangle on the side facing what it's about), moving as one. The pointer
+            sits in a 6 margin on that side and reaches 1 into the body, covering its border there; its outline is
+            only its two outer edges, so it reads as one shape with the body.
+          -->
+          <Panel Name="PART_Frame">
+            <!-- Its own transforms, for the way it comes in (keyframes animate their numbers) -->
+            <Panel.RenderTransform>
+              <TransformGroup>
+                <ScaleTransform />
+                <TranslateTransform />
+              </TransformGroup>
+            </Panel.RenderTransform>
+            <!-- Not rounded to whole units: scaled, rounding up pushed its right and bottom edges past the tip's edge -->
+            <ui:SquircleBorder Name="PART_LayoutRoot" UseLayoutRounding="False"
+                               BorderThickness="{TemplateBinding BorderThickness}"
+                               Background="{TemplateBinding Background}"
+                               BorderBrush="{TemplateBinding BorderBrush}"
+                               Padding="{TemplateBinding Padding}"
+                               CornerRadius="{TemplateBinding CornerRadius}">
+              <ContentPresenter Name="PART_ContentPresenter"
+                                MaxWidth="{TemplateBinding MaxWidth}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                TextBlock.LetterSpacing="{TemplateBinding LetterSpacing}"
+                                TextBlock.TextWrapping="Wrap" />
+            </ui:SquircleBorder>
+            <Path Name="PART_PointerFill" Fill="{TemplateBinding Background}" Stretch="None" />
+            <Path Name="PART_PointerEdge" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" Stretch="None"
+                  StrokeLineCap="Round" StrokeJoin="Round" />
+          </Panel>
+        </LayoutTransformControl>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <LayoutTransformControl LayoutTransform="{DynamicResource ModalUiScaleTransform}">
+          <!-- Not rounded to whole units: scaled, rounding up pushed its right and bottom edges past the menu's edge, so the
+               frame was thinner (or gone) there -->
+          <ui:SquircleBorder Name="LayoutRoot" UseLayoutRounding="False"
+                             Background="{TemplateBinding Background}"
+                             BorderBrush="{TemplateBinding BorderBrush}"
+                             BorderThickness="{TemplateBinding BorderThickness}"
+                             Padding="{DynamicResource FlyoutBorderThemePadding}"
+                             CornerRadius="{TemplateBinding CornerRadius}">
+            <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                          VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch" />
+            </ScrollViewer>
+          </ui:SquircleBorder>
+        </LayoutTransformControl>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Text boxes' right-click menu -->
+  <Style Selector="MenuFlyoutPresenter">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <LayoutTransformControl LayoutTransform="{DynamicResource ModalUiScaleTransform}">
+          <!-- Not rounded to whole units: scaled, rounding up pushed its right and bottom edges past the menu's edge, so the
+               frame was thinner (or gone) there -->
+          <ui:SquircleBorder Name="LayoutRoot" UseLayoutRounding="False"
+                             Background="{TemplateBinding Background}"
+                             BorderBrush="{TemplateBinding BorderBrush}"
+                             BorderThickness="{TemplateBinding BorderThickness}"
+                             Padding="{DynamicResource FlyoutBorderThemePadding}"
+                             CornerRadius="{TemplateBinding CornerRadius}">
+            <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                          Theme="{DynamicResource FluentMenuScrollViewer}"
+                          VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+              <ItemsPresenter Name="PART_ItemsPresenter"
+                              ItemsPanel="{TemplateBinding ItemsPanel}"
+                              Margin="{DynamicResource MenuFlyoutScrollerMargin}"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              Grid.IsSharedSizeScope="True" />
+            </ScrollViewer>
+          </ui:SquircleBorder>
+        </LayoutTransformControl>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Collapsible <details> sections in project descriptions -->
+  <Style Selector="Expander">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel MinWidth="{TemplateBinding MinWidth}"
+                   MaxWidth="{TemplateBinding MaxWidth}">
+          <ToggleButton x:Name="ExpanderHeader"
+                        MinHeight="{TemplateBinding MinHeight}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        IsEnabled="{TemplateBinding IsEnabled}"
+                        Content="{TemplateBinding Header}"
+                        ContentTemplate="{TemplateBinding HeaderTemplate}"
+                        IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+          <Panel IsVisible="{TemplateBinding IsExpanded}">
+            <Border x:Name="ExpanderContent"
+                    Opacity="0" IsHitTestVisible="False"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    MinHeight="{TemplateBinding MinHeight}" />
+            <ui:SquircleBorder Background="{Binding #ExpanderContent.Background}"
+                               BorderBrush="{Binding #ExpanderContent.BorderBrush}"
+                               BorderThickness="{Binding #ExpanderContent.BorderThickness}"
+                               CornerRadius="{Binding #ExpanderContent.CornerRadius}"
+                               Padding="{TemplateBinding Padding}">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ui:SquircleBorder>
+          </Panel>
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="ToggleButtonBackground"
+                  Opacity="0" IsHitTestVisible="False"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" />
+          <ui:SquircleBorder Background="{Binding #ToggleButtonBackground.Background}"
+                             BorderBrush="{Binding #ToggleButtonBackground.BorderBrush}"
+                             BorderThickness="{Binding #ToggleButtonBackground.BorderThickness}"
+                             CornerRadius="{Binding #ToggleButtonBackground.CornerRadius}">
+            <Grid x:Name="ToggleButtonGrid" ColumnDefinitions="*,Auto">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Margin="{TemplateBinding Padding}" />
+              <Panel Grid.Column="1"
+                     Width="{DynamicResource ExpanderChevronButtonSize}"
+                     Height="{DynamicResource ExpanderChevronButtonSize}"
+                     Margin="{DynamicResource ExpanderChevronMargin}">
+                <Border x:Name="ExpandCollapseChevronBorder"
+                        Opacity="0" IsHitTestVisible="False"
+                        CornerRadius="{DynamicResource ControlCornerRadius}"
+                        BorderBrush="{DynamicResource ExpanderChevronBorderBrush}"
+                        BorderThickness="{DynamicResource ExpanderChevronBorderThickness}"
+                        Background="{DynamicResource ExpanderChevronBackground}" />
+                <ui:SquircleBorder Background="{Binding #ExpandCollapseChevronBorder.Background}"
+                                   BorderBrush="{Binding #ExpandCollapseChevronBorder.BorderBrush}"
+                                   BorderThickness="{Binding #ExpandCollapseChevronBorder.BorderThickness}"
+                                   CornerRadius="{Binding #ExpandCollapseChevronBorder.CornerRadius}" />
+                <Path x:Name="ExpandCollapseChevron"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      RenderTransformOrigin="50%,50%"
+                      Stretch="None"
+                      Stroke="{DynamicResource ExpanderChevronForeground}"
+                      StrokeThickness="1">
+                  <Path.RenderTransform>
+                    <RotateTransform />
+                  </Path.RenderTransform>
+                </Path>
+              </Panel>
+            </Grid>
+          </ui:SquircleBorder>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

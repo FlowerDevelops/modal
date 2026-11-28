@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Components.ProjectMenu"
+             x:DataType="pages:ModResultViewModel">
+
+  <!--
+    A Discover result's right-click menu, like the other menus: Install in the accent's blue, then opening it, what you
+    think of it and its creator, and last the project's own page on the web. Rows close the menu when chosen.
+  -->
+  <StackPanel Width="220" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+    <Button Classes="menu-row" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Download" Size="16" Foreground="{DynamicResource ModalAccentTextBrush}" />
+        <TextBlock Text="{Binding InstallText}" FontWeight="SemiBold" Foreground="{DynamicResource ModalAccentTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding OpenCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="FileText" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="{Binding OpenText}" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding OpenAsPageCommand}" IsVisible="{Binding CanOpenAsPage}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Maximize" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Open as a page" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding ToggleLikeCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Heart" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="{Binding LikeText}" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding OpenAuthorCommand}" IsVisible="{Binding CanOpenAuthor}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="UserRound" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="{Binding MoreByText}" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="160" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding OpenWebCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="ExternalLink" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="{Binding OpenWebText}" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding CopyLinkCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Link" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Copy link" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

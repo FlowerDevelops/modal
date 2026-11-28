@@ -1,0 +1,449 @@
+# Modal's texts in Swedish (Finland). MADE BY tools/languages/derive.py FROM sv-SE.tsv: change that file or the
+# script's rules, then run it again (python -I tools/languages/derive.py); changes here are written over.
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+# Swedish (Finland) is made from this file by tools/languages/derive.py.
+Home	Hem
+Instances	Instanser
+Discover	Upptäck
+Skins	Skins
+Screenshots	Skärmbilder
+My servers	Mina servrar
+Settings	Inställningar
+Sign in	Logga in
+Not signed in	Inte inloggad
+Welcome to Modal	Välkommen till Modal
+Good morning	God morgon
+Good afternoon	God eftermiddag
+Good evening	God kväll
+Good morning, {0}	God morgon, {0}
+Good afternoon, {0}	God eftermiddag, {0}
+Good evening, {0}	God kväll, {0}
+Pick up where you left off, or start something new.	Fortsätt där du slutade, eller börja på något nytt.
+Happy Halloween	Glad Halloween
+Happy Halloween, {0}	Glad Halloween, {0}
+Sync	Synkronisering
+Worlds and settings shared between instances	Världar och inställningar som delas mellan instanser
+Sync with	Synkronisera med
+The instance that holds what's shared. The others use its worlds, settings and packs.	Instansen som håller det som delas. De andra använder dess världar, inställningar och paket.
+Don't sync	Synkronisera inte
+Each instance keeps its own	Varje instans behåller sina egna
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Inget delas: varje instans behåller sina egna världar, inställningar och paket.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Alla andra instanser använder kopian från {0} av allt som är på nedan. Ändringar när du spelar i någon av dem går tillbaka dit.
+Make an instance first: there's nothing to sync with yet.	Skapa en instans först: det finns inget att synkronisera med än.
+What's shared	Vad som delas
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Alla instanser spelar samma världar. En värld som öppnas i en nyare Minecraft uppgraderas, och äldre versioner kan inte öppna den efter det.
+Game settings	Spelinställningar
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Grafik, ljud, kontroller och vilka resurspaket som är på (Minecrafts options.txt).
+Servers	Servrar
+Your list of multiplayer servers.	Din lista med flerspelarservrar.
+Command history	Kommandohistorik
+Commands you've typed in chat, to bring back with the up arrow.	Kommandon du har skrivit i chatten, att hämta igen med uppåtpilen.
+Creative hotbars	Kreativa snabbfält
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Snabbfält sparade i Kreativt läge (C och en siffra), laddade igen med X och siffran.
+Resource packs	Resurspaket
+Every resource pack you've added, in every instance.	Varje resurspaket du har lagt till, i varje instans.
+Shader packs	Shaderpaket
+Every shader pack you've added, for instances with a shader mod.	Varje shaderpaket du har lagt till, för instanser med en shadermod.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	Synkroniseringen sker när en instans startar, och det spelet ändrade går tillbaka när den stängs. Världar och paket som en instans redan hade flyttas till de delade, så inget går förlorat.
+Sync now uses {0}, which keeps the shared worlds and settings.	Synkroniseringen använder nu {0}, som behåller de delade världarna och inställningarna.
+Syncing	Synkroniserar
+Modules	Moduler
+Add-ons that run safely inside Modal	Tillägg som körs säkert inuti Modal
+It will be able to	Den kommer att få
+It asks for nothing: it can only use its own options and log.	Den ber inte om något: den kan bara använda sina egna alternativ och sin logg.
+Nothing else: no files, no internet, nothing outside Modal.	Inget annat: inga filer, inget internet, inget utanför Modal.
+Add a module	Lägg till en modul
+Drop a .modalmodule file anywhere here, or choose one.	Släpp en .modalmodule-fil var som helst här, eller välj en.
+Choose file…	Välj fil…
+Added	Tillagda
+Developer	Utvecklare
+Details	Detaljer
+Start again	Starta igen
+Allowed to	Får
+Nothing beyond its own options and log.	Inget utöver sina egna alternativ och sin logg.
+Options	Alternativ
+It has none.	Den har inga.
+Recent activity	Senaste aktivitet
+A game stopping after 42 minutes, for this module only	Ett spel som slutar efter 42 minuter, bara för den här modulen
+Test event	Testhändelse
+Reload	Läs in igen
+Remove	Ta bort
+Remove it and its data?	Ta bort den och dess data?
+Keep	Behåll
+Developer mode	Utvecklarläge
+Load a module straight from its folder while you write it. It starts again each time you save.	Läs in en modul direkt från dess mapp medan du skriver den. Den startar om varje gång du sparar.
+Load a folder…	Läs in en mapp…
+A small working module, with a README on how modules work	En liten fungerande modul, med en README om hur moduler fungerar
+Make an example…	Skapa ett exempel…
+From your modules	Från dina moduler
+{0} of {1} on	{0} av {1} på
+Replaces {0}	Ersätter {0}
+Allow and add	Tillåt och lägg till
+Add, turned off	Lägg till, avstängd
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Gjord för en nyare Modal (modul-API {0}). Den kan läggas till men förblir avstängd tills Modal kan köra den.
+It asks for something modules can't do yet, so it would stay off.	Den ber om något som moduler inte kan göra än, så den skulle förbli avstängd.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Gjord för en nyare Modal (modul-API {0}). Den förblir avstängd tills Modal kan köra den.
+It asks for something modules can't do yet, so it stays off.	Den ber om något som moduler inte kan göra än, så den förblir avstängd.
+Needs a newer Modal	Behöver en nyare Modal
+Stopped after an error	Stoppad efter ett fel
+{0} · by {1}	{0} · av {1}
+Unknown author	Okänd skapare
+Know when a game starts and stops	Veta när ett spel startar och slutar
+Which instance, its Minecraft version, how long you played and whether it crashed.	Vilken instans, dess Minecraft-version, hur länge du spelade och om den kraschade.
+Show notifications	Visa aviseringar
+Small notes in the corner, with its name on them.	Små meddelanden i hörnet, med dess namn på.
+Keep a little data of its own	Spara lite egen data
+Up to 64 KB, only its own. Deleted with the module.	Upp till 64 KB, bara dess egen. Raderas med modulen.
+Add a card to Home	Lägga till ett kort på Hem
+One card with its own text. No buttons or links.	Ett kort med egen text. Inga knappar eller länkar.
+Use the internet	Använda internet
+Read and write files	Läsa och skriva filer
+Not something modules can do yet.	Något som moduler inte kan göra än.
+Couldn't add that module	Kunde inte lägga till modulen
+{0} updated to {1}	{0} uppdaterad till {1}
+{0} added	{0} tillagd
+It's on. Turn it off here any time.	Den är på. Stäng av den här när du vill.
+It stays off until Modal can run it.	Den förblir avstängd tills Modal kan köra den.
+{0} removed	{0} borttagen
+{0} unloaded	{0} är inte längre inläst
+Its folder is still there.	Dess mapp finns kvar.
+The data it kept went with it.	Datan den sparade togs bort med den.
+Couldn't load that folder	Kunde inte läsa in mappen
+Example module made	Exempelmodul skapad
+It's in {0}, with a README on how modules work.	Den finns i {0}, med en README om hur moduler fungerar.
+Couldn't make the example	Kunde inte skapa exemplet
+Modal couldn't read the file: {0}	Modal kunde inte läsa filen: {0}
+That's a {0} file. Modal only adds .modalmodule files.	Det är en {0}-fil. Modal lägger bara till .modalmodule-filer.
+{0} is damaged, or isn't really a module.	{0} är skadad, eller egentligen ingen modul.
+That file is far bigger than a module could be.	Den filen är mycket större än en modul kan vara.
+There's no module.json inside, so it isn't a module.	Det finns ingen module.json i den, så det är ingen modul.
+That file isn't there any more.	Den filen finns inte längre.
+It ran for longer than {0} seconds at once, so it was stopped.	Den körde längre än {0} sekunder i sträck, så den stoppades.
+It kept running without a pause, so it was stopped.	Den fortsatte köra utan paus, så den stoppades.
+It used more than {0} MB of memory, so it was stopped.	Den använde mer än {0} MB minne, så den stoppades.
+It called itself too many times over, so it was stopped.	Den anropade sig själv för många gånger, så den stoppades.
+Modules only do what you allow	Moduler gör bara det du tillåter
+Search modules	Sök moduler
+1 module	1 modul
+{0} modules	{0} moduler
+by {0} · {1}	av {0} · {1}
+Asks for nothing	Ber inte om något
+1 permission	1 behörighet
+{0} permissions	{0} behörigheter
+Add	Lägg till
+Update	Uppdatera
+See what it may do, then allow it	Se vad den får göra och tillåt den sedan
+Settings › Modules: turn it on or off, and its options	Inställningar › Moduler: slå på eller av, och dess alternativ
+Make your own	Gör din egen
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	En modul är en module.json och lite JavaScript. Utvecklarläget skapar ett fungerande exempel att börja från och läser in det igen när du sparar.
+Shared as a .modalmodule file	Delas som en .modalmodule-fil
+Start	Börja
+Achievements	Prestationer
+Playtime	Speltid
+Show pop-ups	Visa popup-fönster
+Add a page to the sidebar	Lägga till en sida i sidofältet
+"{0}", with its own text and buttons.	”{0}”, med egen text och egna knappar.
+A page with its own text and buttons.	En sida med egen text och egna knappar.
+Add a tab to Discover	Lägga till en flik i Upptäck
+"{0}", with results it finds itself.	”{0}”, med resultat den hittar själv.
+A tab with results it finds itself.	En flik med resultat den hittar själv.
+Connect to the internet	Ansluta till internet
+Only {0}. Those sites see your IP address and what it sends them.	Bara {0}. De sidorna ser din IP-adress och vad den skickar till dem.
+The sites it reaches see your IP address and what it sends them.	Sidorna den når ser din IP-adress och vad den skickar till dem.
+See your instances	Se dina instanser
+Their names, versions, loaders, mods and memory.	Deras namn, versioner, laddare, moddar och minne.
+Read and edit instance files	Läsa och ändra instansfiler
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Textfiler som konfigurationer och alternativ. Aldrig moddar eller program, men en dålig ändring kan förstöra en instans.
+Start games and change memory	Starta spel och ändra minne
+It can start an instance and set how much memory it gets. Never Java arguments.	Den kan starta en instans och bestämma hur mycket minne den får. Aldrig Java-argument.
+Not something modules can do.	Inget moduler kan göra.
+by {0} · v{1}	av {0} · v{1}
+Updates {0}	Uppdaterar {0}
+This module is asking for the following permissions.	Den här modulen ber om följande behörigheter.
+Deny	Neka
+Allow all	Tillåt alla
+Allow selected	Tillåt valda
+Add without them	Lägg till utan dem
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	De gula når längre: dina instanser eller internet. Stäng av dem om du inte litar på den som gjorde den.
+Nothing else: no programs, nothing on your PC outside Modal.	Inget annat: inga program, inget på din dator utanför Modal.
+From {0}	Från {0}
+A page from {0}, not part of Modal	En sida från {0}, inte en del av Modal
+Before it goes online	Innan den går ut på nätet
+I understand, continue	Jag förstår, fortsätt
+Not now	Inte nu
+Waiting for the module	Väntar på modulen
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	{0} kommer från {1}, inte från Modal. Den ansluter till {2} direkt från den här datorn, så de ser din IP-adress och vad du letar efter där. Modal kontrollerar inte vad de skickar tillbaka.
+Results come from {0}, not Modal	Resultaten kommer från {0}, inte Modal
+Before you use this tab	Innan du använder den här fliken
+Manage modules	Hantera moduler
+Nothing found	Inget hittades
+It couldn't search	Den kunde inte söka
+1 result	1 resultat
+{0} results	{0} resultat
+It's on. Turn it off in Settings › Modules any time.	Den är på. Stäng av den i Inställningar › Moduler när du vill.
+{0} is starting {1}	{0} startar {1}
+{0} gave {1} {2} GB of memory	{0} gav {1} {2} GB minne
+Play here	Spela här
+Watch again	Titta igen
+Pause	Pausa
+Mute	Stäng av ljudet
+Unmute	Slå på ljudet
+Captions	Undertexter
+Playback speed	Uppspelningshastighet
+Watch on YouTube	Titta på YouTube
+Full screen	Helskärm
+Exit full screen	Avsluta helskärm
+Normal	Normal
+This video can't play in Modal	Den här videon kan inte spelas upp i Modal
+It didn't load. YouTube may be unreachable.	Den laddades inte. YouTube kanske inte går att nå.
+This video is unavailable	Den här videon är inte tillgänglig
+Export instance	Exportera instans
+Copy image	Kopiera bild
+Save as…	Spara som…
+Set as the instance's banner	Använd som instansens banner
+Set as a world's banner	Använd som en världs banner
+Copied the screenshot	Skärmbilden kopierades
+Saved the screenshot	Skärmbilden sparades
+Couldn't copy the screenshot	Det gick inte att kopiera skärmbilden
+The file couldn't be read.	Filen kunde inte läsas.
+Save screenshot	Spara skärmbild
+Couldn't save the screenshot	Det gick inte att spara skärmbilden
+Modal couldn't write the file there.	Modal kunde inte spara filen där.
+Exported {0}	{0} exporterades
+Couldn't export {0}	Det gick inte att exportera {0}
+Export {0}	Exportera {0}
+{0:n} files link to Modrinth; the rest is in the pack.	{0} filer länkar till Modrinth; resten finns i paketet.
+1 file links to Modrinth; the rest is in the pack.	1 fil länkar till Modrinth; resten finns i paketet.
+No versions yet	Inga versioner än
+This project hasn't published any versions.	Det här projektet har inte publicerat några versioner än.
+The instance Play joins with, and Add to instance adds to.	Instansen som Spela ansluter med och som ”Lägg till i instans” lägger till i.
+Play asks which instance	Spela frågar vilken instans
+Join with an instance	Anslut med en instans
+Verified plays in the last two weeks, counted by Modrinth	Verifierade spelomgångar de senaste två veckorna, räknade av Modrinth
+{0} plays	{0} spelomgångar
+{0} servers on Modrinth	{0} servrar på Modrinth
+1 server on Modrinth	1 server på Modrinth
+Open on Modrinth	Öppna på Modrinth
+{0} needs a modpack	{0} behöver ett modpaket
+It's played with {0}. Modal installs that as a new instance, then joins.	Det spelas med {0}. Modal installerar det som en ny instans och ansluter sedan.
+Install and play	Installera och spela
+Couldn't install {0}	Kunde inte installera {0}
+Modrinth no longer has that modpack.	Modrinth har inte längre det modpaketet.
+Modrinth's last check got no answer.	Modrinths senaste kontroll fick inget svar.
+Needs	Behöver
+Nothing extra	Inget extra
+A modpack	Ett modpaket
+Players online now	Spelare online nu
+Most played	Mest spelade
+Most players	Flest spelare
+Newest	Nyast
+Recently updated	Nyligen uppdaterade
+Features	Funktioner
+Community	Gemenskap
+Rules	Regler
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	Paketets filer används, troligen av Minecraft. Stäng spelet och försök igen. Inget har ändrats.
+This file is in use, most likely by Minecraft. Close the game and try again.	Den här filen används, troligen av Minecraft. Stäng spelet och försök igen.
+Update to {0}	Uppdatera till {0}
+No update available	Ingen uppdatering tillgänglig
+Checking for updates	Söker efter uppdateringar
+Updated {0} to {1}	{0} uppdaterad till {1}
+Couldn't update {0}	Kunde inte uppdatera {0}
+Updating the pack's files	Uppdaterar paketets filer
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	Mitt i Modal. Högst 3 i minuten, utan gräns när du klickar på en av dess knappar. Du kan alltid stänga dem.
+Default instance icons	Standardikoner för instanser
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	För instanser utan egen bild eller ikon. Varje instans behåller samma, även om du byter namn på den.
+Block	Block
+One block, in each loader's own material	Ett block, i varje laddares eget material
+Items	Föremål
+Pixel-art tools and treasures, placed by hand	Verktyg och skatter i pixelkonst, placerade för hand
+Landscapes	Landskap
+Little scenes in flat colour, like travel posters	Små scener i platta färger, som reseaffischer
+Patterns	Mönster
+Bold shapes, like an old paperback cover	Kraftiga former, som ett gammalt pocketomslag
+Use default icon	Använd standardikon
+This module is verified by Modal.	Den här modulen är verifierad av Modal.
+This module comes with Modal.	Den här modulen följer med Modal.
+A page from {0}, a module made by Modal	En sida från {0}, en modul gjord av Modal
+Everything here comes from this module, not from Modal.	Allt här kommer från den här modulen, inte från Modal.
+Manage instances	Hantera instanser
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Lägga till moddar från Modrinth och CurseForge, uppdatera moddar och modpaket, byta namn på instanser, ändra deras ikoner och spelfönstrets storlek.
+Add instances	Lägga till instanser
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Lägga till modpaket från Modrinth och CurseForge på sidan Instanser. Modal frågar dig varje gång och visar storleken.
+Delete instances	Ta bort instanser
+Modal asks you each time. A deleted instance can't be brought back.	Modal frågar dig varje gång. En borttagen instans går inte att få tillbaka.
+Access logs	Komma åt loggar
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	Dina instansers loggar och kraschrapporter, även gamla. De kan innehålla ditt användarnamn och mappnamn.
+Access console	Komma åt konsolen
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Vad dina servrars konsoler säger, inklusive spelares namn och adresser. Den kan inte skriva i dem.
+Add and manage instances from files	Lägga till och hantera instanser från filer
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	Lägga till JAR-filer och instanser varifrån som helst och ändra Java-argument och Java. Det kan köra program på din dator. Modal frågar dig varje gång.
+Edit the sidebar	Redigera sidofältet
+Change what the sidebar says: names of its pages, and a line of its own.	Ändra vad sidofältet säger: sidornas namn och en egen rad.
+Add a tab to Settings	Lägga till en flik i Inställningar
+"{0}", with its own settings.	”{0}”, med egna inställningar.
+A tab with its own settings.	En flik med egna inställningar.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	Den röda kan köra program på din dator, utanför Modals skydd. Modal frågar dig varje gång den används, men låt den bara vara på om du litar helt på den som gjort detta.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	Det här kan köra program på din dator, utanför Modals skydd. Tillåt det bara om du litar helt på den som gjort modulen.
+Asked by {0}	Begärt av {0}
+Add {0}?	Lägga till {0}?
+It would be added to your Instances page as a new instance, from Modrinth.	Den skulle läggas till på sidan Instanser som en ny instans, från Modrinth.
+It would be added to your Instances page as a new instance, from CurseForge.	Den skulle läggas till på sidan Instanser som en ny instans, från CurseForge.
+Runs on	Körs på
+Mods and files	Moddar och filer
+Download size	Nedladdningsstorlek
+Free on this PC	Ledigt på den här datorn
+Add it	Lägg till
+Instance	Instans
+Add this file to {0}?	Lägga till den här filen i {0}?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	En fil utanför Modrinth och CurseForge. Modal har inte kontrollerat den.
+Into	Till
+File	Fil
+From	Från
+Size	Storlek
+Replaces	Ersätter
+The file already there.	Filen som redan finns där.
+Add file	Lägg till fil
+Remove this file from {0}?	Ta bort den här filen från {0}?
+It's deleted from the instance. This can't be undone.	Den tas bort från instansen. Det går inte att ångra.
+Remove file	Ta bort fil
+Add the instance {0}?	Lägga till instansen {0}?
+A new instance on your Instances page.	En ny instans på sidan Instanser.
+Name	Namn
+Add instance	Lägg till instans
+Add this modpack?	Lägga till det här modpaketet?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	Ett modpaket utanför Modrinth och CurseForge. Modal har inte kontrollerat det, eller vad det skulle ladda ner.
+Add modpack	Lägg till modpaket
+Change {0}'s Java arguments?	Ändra Java-argumenten för {0}?
+These are passed to Java every time this instance starts.	De skickas till Java varje gång instansen startar.
+Now	Nu
+The default	Standard
+Change to	Ändra till
+Change them	Ändra
+Change {0}'s Java?	Ändra Java för {0}?
+This program runs the game every time this instance starts.	Det här programmet kör spelet varje gång instansen startar.
+Chosen by Modal	Väljs av Modal
+Change it	Ändra
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Den här modulen kan nå {0}. De webbplatserna ser din IP-adress, och Modal kontrollerar inte vad de skickar.
+I understand	Jag förstår
+{0} added {1} to {2}	{0} lade till {1} i {2}
+{0} updated {1}	{0} uppdaterade {1}
+{0} renamed {1}	{0} bytte namn på {1}
+It's now {0}.	Den heter nu {0}.
+{0} deleted {1}	{0} tog bort {1}
+{0} added a file to {1}	{0} lade till en fil i {1}
+{0} added an instance	{0} lade till en instans
+{0} asked to add {1}	{0} ville lägga till {1}
+Turned down: {0}	Avvisat: {0}
+News	Nyheter
+Minecraft versions	Minecraft-versioner
+Limits	Gränser
+Crashes	Krascher
+Stability	Stabilitet
+Backups	Säkerhetskopior
+Seasonal events	Säsongsevenemang
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	Modal klär ut sig vid vissa tider på året, som Halloween. Öppna listan för att välja vilka.
+Choose which events	Välj evenemang
+Halloween	Halloween
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	31 oktober: pumpafärger, en måne med fladdermöss och ett annat spel när du är offline.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Låt spöket sväva genom kyrkogården medan du väntar på att komma online igen. Godis i rad ger mer, och gyllene pumpor är värda fem.
+Click or press Space to float	Klicka eller tryck på mellanslag för att sväva
+Boo! Click or press Space to haunt again	Bu! Klicka eller tryck på mellanslag för att spöka igen
+There's no place like home.	Borta bra men hemma bäst.
+Boo! There's no place like home.	Bu! Borta bra men hemma bäst.
+Something spooky tonight?	Något läskigt i kväll?
+Pick up where you left off, if you dare.	Fortsätt där du slutade, om du vågar.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	En perfekt natt för något läskigt: skräckmoddar, hemsökta kartor och mörka shaders.
+Find spooky mods	Hitta läskiga moddar
+Recent instances	Senaste instanser
+Recommended for you	Rekommenderat för dig
+New picks	Nya förslag
+Show different picks	Visa andra förslag
+Not interested	Inte intresserad
+That's everything for now. New picks shows a different set.	Det var allt för nu. Nya förslag visar ett annat urval.
+View all	Visa alla
+Worlds	Världar
+Sign in to play	Logga in för att spela
+Manage	Hantera
+Play	Spela
+Open	Öppna
+Install	Installera
+Installed	Installerad
+Installing…	Installerar…
+Mod	Mod
+Modpack	Modpaket
+Resource pack	Resurspaket
+Shader	Shader
+Data pack	Datapaket
+World	Värld
+just now	nyss
+today	i dag
+yesterday	i går
+Today	I dag
+Yesterday	I går
+1 minute ago	för 1 minut sedan
+{0:n} minutes ago	för {0} minuter sedan
+1 hour ago	för 1 timme sedan
+{0:n} hours ago	för {0} timmar sedan
+{0:n} days ago	för {0} dagar sedan
+a week ago	för en vecka sedan
+{0:n} weeks ago	för {0} veckor sedan
+a month ago	för en månad sedan
+{0:n} months ago	för {0} månader sedan
+a year ago	för ett år sedan
+{0:n} years ago	för {0} år sedan
+on {0}	den {0}
+Played {0:t}	Spelad {0}
+Never played	Aldrig spelad
+No playtime yet	Ingen speltid än
+{0:n} min played	{0} min speltid
+{0:n} h played	{0} h speltid
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Sök instanser
+Import	Importera
+New instance	Ny instans
+No instances yet	Inga instanser än
+No instances match your search	Inga instanser matchar sökningen
+Create your first instance	Skapa din första instans
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	En instans är en separat Minecraft-installation med egen version, modladdare, moddar och världar.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Skapa en för att välja Minecraft-version och modladdare. Modal tar hand om Java och nedladdningarna.
+Import a modpack	Importera ett modpaket
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Installera ett Modrinth-modpaket (.mrpack) från den här datorn. Du kan också släppa ett på den här sidan.
+Or drop a .mrpack file here.	Eller släpp en .mrpack-fil här.
+Drop to import	Släpp för att importera
+Each modpack becomes a new instance.	Varje modpaket blir en ny instans.
+Only Modrinth modpacks (.mrpack) can be imported here	Här kan bara Modrinth-modpaket (.mrpack) importeras
+Instance duplicated	Instansen duplicerades
+Delete instance	Ta bort instans
+Delete {0}?	Ta bort {0}?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	Det här tar bort instansen permanent, med världar, moddar och inställningar. Det går inte att ångra.
+Duplicate	Duplicera
+Open folder	Öppna mapp
+Running	Körs
+Starting	Startar
+Stop	Stoppa
+Cancel	Avbryt
+Delete	Ta bort
+Add content	Lägg till innehåll
+Credits	Erkännanden
+Show license texts	Visa licenstexter
+Hide license texts	Dölj licenstexter
+From a file	Från en fil
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	Modals eget typsnitt, ett av tolv anpassade till Modal eller en typsnittsfil från din dator.
+Offset	Förskjutning
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	Modal anpassar storleken på ditt typsnitt. Om bokstäverna fortfarande sitter för högt eller lågt bredvid ikoner kan du flytta dem här.
+Higher	Högre
+Lower	Lägre
+Skip tour	Hoppa över rundturen
+Straight to signing in (Esc)	Direkt till inloggningen (Esc)
+What would you like to do first?	Vad vill du göra först?
+Create an instance	Skapa en instans
+Browse modpacks	Bläddra bland modpaket
+Go to Modal	Till Modal
+Lines or cards	Linjer eller kort
+All instances (combined)	Alla instanser (sammanslagna)
+Every instance adds to the same ones	Varje instans lägger till i samma
+Couldn't sync the instances	Kunde inte synka instanserna
+Servers are in beta	Servrar är i beta
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Att köra en server från Modal är nytt och kommer troligen att ha en del problem. Säkerhetskopiera världar som du bryr dig om.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Världar och paket delas så fort du väljer. Inställningar, servrar och resten kopieras när en instans startar, och det spelet ändrade går tillbaka när den stängs. Det en instans redan hade flyttas till den delade mappen, så inget går förlorat.

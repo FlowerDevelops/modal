@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Modal.ViewModels"
+        xmlns:svc="using:Modal.Services"
+        xmlns:ui="using:Modal.UI.Controls"
+        xmlns:icons="using:Modal.UI.Icons"
+        xmlns:controls="using:Modal.Controls"
+        xmlns:views="using:Modal.Views"
+        x:Class="Modal.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Modal"
+        Icon="/Assets/modal.ico"
+        Width="1200" Height="780" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="BorderOnly"
+        Background="{DynamicResource ModalWindowBrush}"
+        Classes.reduce-motion="{Binding ReduceMotion}" Classes.lines="{Binding IsLinesLayout}">
+
+  <!-- Interface size (Settings › Appearance, Ctrl + scroll) scales everything inside -->
+  <LayoutTransformControl x:Name="ZoomHost" LayoutTransform="{DynamicResource ModalUiScaleTransform}">
+    <views:LauncherShell x:Name="Shell">
+      <views:LauncherShell.TitleBarContent>
+        <StackPanel Orientation="Horizontal">
+          <Button Classes="caption" Click="OnMinimize" controls:Spell.Tip="Minimize"
+                  WindowDecorationProperties.ElementRole="MinimizeButton">
+            <ui:LucideIcon Kind="Minus" Size="16" />
+          </Button>
+          <Button Classes="caption" Click="OnMaximize" controls:Spell.Tip="Maximize"
+                  WindowDecorationProperties.ElementRole="MaximizeButton">
+            <ui:LucideIcon x:Name="MaximizeIcon" Kind="Square" Size="14" />
+          </Button>
+          <Button Classes="caption close" Click="OnClose" ToolTip.Tip="Close"
+                  WindowDecorationProperties.ElementRole="CloseButton">
+            <ui:LucideIcon Kind="X" Size="16" />
+          </Button>
+        </StackPanel>
+      </views:LauncherShell.TitleBarContent>
+
+      <!-- ============================================================ Welcome tour -->
+      <views:LauncherShell.Overlay>
+        <!-- Over everything but dialogs; it has the window's buttons and drag strip of its own, as it covers the others -->
+        <Panel x:Name="OnboardingLayer" ZIndex="25" IsVisible="{Binding HasOnboarding}" Classes.open="{Binding IsOnboardingOpen}"
+               Background="{DynamicResource ModalWindowBrush}">
+          <views:OnboardingView DataContext="{Binding Onboarding}" />
+          <ui:SquircleBorder x:Name="OnboardingDragArea" Height="40" VerticalAlignment="Top" Margin="0,0,136,0" Background="Transparent"
+                             WindowDecorationProperties.ElementRole="TitleBar" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Height="40">
+            <Button Classes="caption" Click="OnMinimize" controls:Spell.Tip="Minimize" WindowDecorationProperties.ElementRole="MinimizeButton">
+              <ui:LucideIcon Kind="Minus" Size="16" />
+            </Button>
+            <Button Classes="caption" Click="OnMaximize" controls:Spell.Tip="Maximize" WindowDecorationProperties.ElementRole="MaximizeButton">
+              <ui:LucideIcon Kind="Square" Size="14" />
+            </Button>
+            <Button Classes="caption close" Click="OnClose" ToolTip.Tip="Close" WindowDecorationProperties.ElementRole="CloseButton">
+              <ui:LucideIcon Kind="X" Size="16" />
+            </Button>
+          </StackPanel>
+        </Panel>
+      </views:LauncherShell.Overlay>
+    </views:LauncherShell>
+  </LayoutTransformControl>
+</Window>

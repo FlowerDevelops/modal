@@ -1,0 +1,309 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:views="using:Modal.Views"
+             x:Class="Modal.Views.OnboardingView"
+             x:DataType="vm:OnboardingViewModel"
+             Focusable="True">
+
+  <!--
+    The welcome tour. Left, a column of words: the steps' names along the top (where you are, and a way back), what the
+    step says, then Back and Next. Right, Modal itself, working (with sample instances and screenshots, and Play
+    starting nothing): each step opens the page it's about, and between steps it's yours to use. On the Appearance
+    step it changes as you pick, because the whole window does.
+  -->
+
+  <UserControl.Resources>
+    <!-- A step's facts: a definition list, what each is about on the left (muted), the fact on the right -->
+    <DataTemplate x:Key="Facts" x:DataType="vm:OnboardingStep">
+      <ItemsControl ItemsSource="{Binding Facts}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="16" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:OnboardingFact">
+            <Grid ColumnDefinitions="112,*">
+              <TextBlock Classes="fact-label" Text="{Binding Label}" />
+              <TextBlock Grid.Column="1" Classes="fact-text" Text="{Binding Text}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- ══ The words ══ -->
+    <Style Selector="TextBlock.step-title">
+      <Setter Property="FontSize" Value="32" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LineHeight" Value="39" />
+      <Setter Property="LetterSpacing" Value="-0.6" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+    <Style Selector="TextBlock.step-text">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="LineHeight" Value="24" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.fact-label">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="LineHeight" Value="20" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.fact-text">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="LineHeight" Value="20" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--
+      Where you are: a grey dot per step, filled with Modal's blue up to the one you're on. A done one takes you back
+      to it (its name in a tooltip). The button is bigger than its dot, so it's easy to hit.
+    -->
+    <Style Selector="Button.mark">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="Button.mark:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Button.mark Ellipse">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Fill" Value="{DynamicResource ModalBorderStrongBrush}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Fill" Duration="0:0:0.25" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.mark.done Ellipse, Button.mark.current Ellipse">
+      <Setter Property="Fill" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="Button.mark.done">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.mark.done:pointerover Ellipse">
+      <Setter Property="Fill" Value="{DynamicResource ModalAccentHoverBrush}" />
+    </Style>
+
+    <!-- The Appearance step's two choices: a label, and Settings' own segmented control -->
+    <Style Selector="Grid.choice">
+      <Setter Property="ColumnSpacing" Value="24" />
+      <Setter Property="Margin" Value="0,8" />
+    </Style>
+    <Style Selector="Grid.choice > TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ══ The picture: its region (a panel in Cards, a region of the window in Lines), and Modal in it ══ -->
+    <Style Selector="ui|SquircleBorder#Art">
+      <Setter Property="Margin" Value="0,16,16,16" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="{DynamicResource ModalSidebarBrush}" />
+    </Style>
+    <Style Selector="Window.lines ui|SquircleBorder#Art">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <!-- Modal's window, on the accent's field: a window's edge and a small shadow, its corners rounded -->
+    <Style Selector="ui|SquircleBorder#DemoFrame">
+      <Setter Property="Margin" Value="32,56,32,32" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource ModalWindowBrush}" />
+      <Setter Property="BoxShadow" Value="0 2 6 0 #24000000" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="Layout" ColumnDefinitions="Auto,*">
+
+    <!-- ============================================================ The steps -->
+    <Grid x:Name="Steps" Width="520" RowDefinitions="Auto,*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="16" Margin="64,40,0,0">
+        <ui:ModalLogo Width="48" Height="48" />
+        <TextBlock Text="Modal" FontSize="28" FontWeight="Bold" LetterSpacing="-0.6" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <!-- Where it starts is set by the window's height (see OnSizeChanged), the same on every step, so nothing jumps -->
+      <StackPanel x:Name="Words" Grid.Row="1" Margin="64,120,56,0" VerticalAlignment="Top">
+        <!-- The dots' buttons reach 5 past their dots: pulled left by that, the first dot lines up with the words -->
+        <ItemsControl ItemsSource="{Binding Marks}" Margin="-4,0,0,24">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:OnboardingMark">
+              <Button Classes="mark" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}" ToolTip.Tip="{Binding Name}"
+                      AutomationProperties.Name="{Binding Name}"
+                      Command="{Binding $parent[ItemsControl].((vm:OnboardingViewModel)DataContext).GoToCommand}" CommandParameter="{Binding}">
+                <Ellipse HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Panel Width="400" HorizontalAlignment="Left">
+          <!-- 1 · Instances -->
+          <StackPanel ui:Reveal.IsShown="{Binding IsStep1}" ui:Reveal.Distance="8">
+            <TextBlock Classes="step-title" Text="{Binding Instances.Title}" ui:Reveal.Order="0" />
+            <TextBlock Classes="step-text" Text="{Binding Instances.Text}" ui:Reveal.Order="1" />
+            <ContentControl Content="{Binding Instances}" ContentTemplate="{StaticResource Facts}" Margin="0,32,0,0" ui:Reveal.Order="2" />
+          </StackPanel>
+
+          <!-- 2 · Discover -->
+          <StackPanel ui:Reveal.IsShown="{Binding IsStep2}" ui:Reveal.Distance="8">
+            <TextBlock Classes="step-title" Text="{Binding Discover.Title}" ui:Reveal.Order="0" />
+            <TextBlock Classes="step-text" Text="{Binding Discover.Text}" ui:Reveal.Order="1" />
+            <ContentControl Content="{Binding Discover}" ContentTemplate="{StaticResource Facts}" Margin="0,32,0,0" ui:Reveal.Order="2" />
+          </StackPanel>
+
+          <!-- 3 · How Modal looks: the same choices as Settings › Appearance, put on as they're picked -->
+          <StackPanel ui:Reveal.IsShown="{Binding IsStep3}" ui:Reveal.Distance="8">
+            <TextBlock Classes="step-title" Text="{Binding Appearance.Title}" ui:Reveal.Order="0" />
+            <TextBlock Classes="step-text" Text="{Binding Appearance.Text}" ui:Reveal.Order="1" />
+            <StackPanel Margin="0,24,0,0" ui:Reveal.Order="2">
+              <Grid Classes="choice" ColumnDefinitions="*,Auto">
+                <TextBlock Text="Layout" />
+                <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" />
+              </Grid>
+              <Border Classes="divider" />
+              <Grid Classes="choice" ColumnDefinitions="*,Auto">
+                <TextBlock Text="Theme" />
+                <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- 4 · Signing in -->
+          <StackPanel ui:Reveal.IsShown="{Binding IsSignInStep}" ui:Reveal.Distance="8">
+            <TextBlock Classes="step-title" Text="{Binding SignInTitle}" ui:Reveal.Order="0" />
+            <TextBlock Classes="step-text" Text="{Binding SignInText}" ui:Reveal.Order="1" />
+
+            <!-- What it brings, then the ways to sign in -->
+            <ContentControl Content="{Binding SignIn}" ContentTemplate="{StaticResource Facts}" Margin="0,32,0,0"
+                            IsVisible="{Binding NeedsAccount}" ui:Reveal.Order="2" />
+            <StackPanel Spacing="8" Margin="0,32,0,0" IsVisible="{Binding NeedsAccount}" ui:Reveal.Order="3">
+              <Button Classes="microsoft" Command="{Binding SignInCommand}" HorizontalAlignment="Stretch" MinHeight="48">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <Grid Width="18" Height="18" RowDefinitions="*,1,*" ColumnDefinitions="*,1,*" VerticalAlignment="Center">
+                    <Rectangle Fill="#F25022" />
+                    <Rectangle Grid.Column="2" Fill="#7FBA00" />
+                    <Rectangle Grid.Row="2" Fill="#00A4EF" />
+                    <Rectangle Grid.Row="2" Grid.Column="2" Fill="#FFB900" />
+                  </Grid>
+                  <TextBlock Text="Continue with Microsoft" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                <Button Classes="ghost" Command="{Binding UseDeviceCodeCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Smartphone" Size="16" />
+                    <TextBlock Text="Use another device" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost" Command="{Binding UseBrowserCommand}" IsVisible="{Binding CanUseSystemBrowser}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Globe" Size="16" />
+                    <TextBlock Text="Use my browser" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Signing in, right here -->
+            <ContentControl Content="{Binding Login}" IsVisible="{Binding IsSigningIn}" Margin="-40,4,-40,0" />
+
+            <!-- Already signed in: who, and into Modal -->
+            <StackPanel Spacing="32" Margin="0,32,0,0" IsVisible="{Binding HasAccount}" ui:Reveal.Order="2">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                <controls:SkinHead Width="44" Height="44" SkinUrl="{Binding Account.SkinUrl, FallbackValue={x:Null}}" CornerRadius="11" />
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Account.Username, FallbackValue=''}" FontWeight="SemiBold" FontSize="15" />
+                  <TextBlock Text="Signed in with Microsoft" Classes="muted caption" />
+                </StackPanel>
+              </Grid>
+              <!-- The tour ends on a first real step, not on an empty Home -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="What would you like to do first?" Classes="secondary" Margin="0,0,0,8" />
+                <Button Classes="accent large" Command="{Binding StartWithInstanceCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Plus" />
+                    <TextBlock Text="Create an instance" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="large" Command="{Binding StartWithModpacksCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Package" />
+                    <TextBlock Text="Browse modpacks" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost large" Command="{Binding DoneCommand}" HorizontalAlignment="Stretch" Content="Go to Modal" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </StackPanel>
+
+      <!-- Back, and Next (or, on the last step, skipping): Back's text lines up with the words above -->
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="48,0,56,48">
+        <!-- The arrows are Modal's own, whatever icons are picked: the tour is where they're shown off -->
+        <Button Classes="ghost" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" MinHeight="44" Padding="16,0,16,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:LucideIcon Kind="ArrowLeft" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="Back" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <!-- Every step can be skipped (Esc too): straight to signing in -->
+        <Button Grid.Column="1" Classes="ghost" Command="{Binding SkipTourCommand}" IsVisible="{Binding IsTourStep}" MinHeight="44" Padding="16,0"
+                HorizontalAlignment="Right" Margin="0,0,8,0" ToolTip.Tip="Straight to signing in (Esc)" Content="Skip tour" />
+        <Button Grid.Column="2" Classes="accent large" MinWidth="120" Padding="24,0,16,0" Command="{Binding NextCommand}" IsVisible="{Binding IsTourStep}">
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <TextBlock Text="Next" VerticalAlignment="Center" />
+            <ui:LucideIcon Kind="ArrowRight" Size="16" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding SkipCommand}" IsVisible="{Binding ShowSkip}" MinHeight="44" Padding="16,0"
+                ToolTip.Tip="Sign in later from the bottom of the sidebar" Content="Skip for now" />
+      </Grid>
+    </Grid>
+
+    <!-- ============================================================ The picture: Modal, working -->
+    <ui:SquircleBorder x:Name="Art" Grid.Column="1" ClipToBounds="True">
+      <Panel>
+        <!-- A field of the accent (solid, whatever the theme's accent is): the one place the tour is in colour -->
+        <Border Background="{DynamicResource ModalAccentBrush}" Opacity="0.13" />
+        <Border Classes="vline lines-only" HorizontalAlignment="Left" />
+
+        <!--
+          The tour's own Modal (OnboardingViewModel.Demo): the real interface, laid out at least as wide as Modal's
+          smallest window and scaled down to fit (see FitDemo), so every part of it is there and works.
+        -->
+        <ui:SquircleBorder x:Name="DemoFrame" IsVisible="{Binding Demo, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <LayoutTransformControl x:Name="DemoZoom">
+            <views:LauncherShell DataContext="{Binding Demo}" />
+          </LayoutTransformControl>
+        </ui:SquircleBorder>
+      </Panel>
+    </ui:SquircleBorder>
+  </Grid>
+</UserControl>

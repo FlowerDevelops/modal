@@ -1,0 +1,837 @@
+<!--
+  Lines Mode kit for Modal (the rules: LINES_MODE.md; checked by lines_lint.py).
+
+  The one rule: a frame line always touches something at both ends; a separator line never touches anything.
+    Border.hline / Border.vline   frame lines: split the window into regions, edge to edge, joining other frame lines.
+    Border.divider                separators between hand-placed sections; the container's padding is their inset.
+    LinesRowTheme                 rows of a list: the list draws the separators (inset to the content) and the hover pill.
+
+  The Lines layout is a setting (Settings → Appearance → Layout), shown by the "lines" class on the window. This file
+  holds both the kit and everything Lines does to Modal's pages; the Cards layout lives in AppStyles.axaml, and the
+  bottom of this file turns the kit's row visuals off there.
+
+  Included once in App.axaml, after the theme and before the app's own styles.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Modal.UI.Controls"
+        xmlns:controls="using:Modal.Controls"
+        xmlns:mv="using:Modal.Views"
+        xmlns:mvc="using:Modal.Views.Components"
+        xmlns:mvd="using:Modal.Views.Dialogs"
+        xmlns:mvf="using:Modal.Views.Files"
+        xmlns:mvp="using:Modal.Views.Pages">
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- ── Tokens ─────────────────────────────────────────────── -->
+      <!-- One line colour for frame and separator lines: Modal's border colour, in each theme. -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Lines.LineBrush" Color="#212934" />
+          <SolidColorBrush x:Key="Lines.RowHoverBrush" Color="#0BFFFFFF" />
+          <SolidColorBrush x:Key="Lines.RowSelectedBrush" Color="#14FFFFFF" />
+          <!-- A console's region: a tone apart from the page, enough to be its edge without a line -->
+          <SolidColorBrush x:Key="Lines.ConsoleRegionBrush" Color="#11161D" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Lines.LineBrush" Color="#DCE3EA" />
+          <SolidColorBrush x:Key="Lines.RowHoverBrush" Color="#0A0E1621" />
+          <SolidColorBrush x:Key="Lines.RowSelectedBrush" Color="#120E1621" />
+          <SolidColorBrush x:Key="Lines.ConsoleRegionBrush" Color="#0E141B" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!--
+        A line's thickness: 1, as the window sets it, a whole number of device pixels at any interface size or screen
+        scaling (see LayoutTokens.Follow), so every line draws crisp and as thick as every other. The tab underline: 2.
+      -->
+      <x:Double x:Key="Lines.LineThickness">1</x:Double>
+      <x:Double x:Key="Lines.IndicatorThickness">2</x:Double>
+
+      <!--
+        Horizontal content padding of rows AND horizontal margin of separators: Modal's page inset (32), so a row's
+        content, its separators and the page's own heading all start on the same line. Must be >= Lines.ScrollGutter + 8.
+      -->
+      <x:Double x:Key="Lines.InsetXValue">32</x:Double>
+      <Thickness x:Key="Lines.RowPadding">32,24,32,24</Thickness>
+      <Thickness x:Key="Lines.DividerInset">32,0,32,0</Thickness>
+
+      <!-- Top/bottom padding of a scrollable list's content (so the list visibly ends). -->
+      <Thickness x:Key="Lines.ListPadding">0,8,0,24</Thickness>
+
+      <!-- Hover pill: inset 20 horizontally (12 wider than the content on each side, on purpose), 6 vertically. -->
+      <Thickness x:Key="Lines.HoverInset">24,8,24,8</Thickness>
+      <CornerRadius x:Key="Lines.HoverRadius">12</CornerRadius>
+
+      <!-- Room the overlay scrollbar needs (bar + its right margin). -->
+      <x:Double x:Key="Lines.ScrollGutter">16</x:Double>
+      <!-- Floats the scrollbar: top, right, bottom inset. -->
+      <Thickness x:Key="Lines.ScrollBarMargin">0,8,4,8</Thickness>
+
+      <!--
+        Regions run edge to edge in Lines: a page is inset 32 from the sidebar's line and the window's edge, so a region
+        (a list, Discover's columns, a tab bar's line) steps back out by as much, and its rows put the 32 back inside.
+      -->
+      <Thickness x:Key="Lines.Bleed">-32,0,-32,0</Thickness>
+
+      <!-- ── Row container theme (draws separators; data templates must not) ── -->
+      <ControlTheme x:Key="LinesRowTheme" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="{DynamicResource Lines.RowPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel Background="{TemplateBinding Background}">
+              <!-- Hover / selection pill, sits between separators with a gap. -->
+              <Border Name="PART_Pill"
+                      Margin="{DynamicResource Lines.HoverInset}"
+                      CornerRadius="{DynamicResource Lines.HoverRadius}"
+                      Background="Transparent">
+                <Border.Transitions>
+                  <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.12" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <!-- Separator: inset to the content box, bottom of each row, hidden on the last row. -->
+              <Border Name="PART_Divider"
+                      Height="{DynamicResource Lines.LineThickness}"
+                      VerticalAlignment="Bottom"
+                      Margin="{DynamicResource Lines.DividerInset}"
+                      Background="{DynamicResource Lines.LineBrush}"
+                      UseLayoutRounding="False"
+                      IsHitTestVisible="False" />
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Pill">
+          <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Pill">
+          <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+        </Style>
+        <!--
+          No look for a selected row: Modal's rows act through their buttons and nothing stays picked, but a click (or a
+          right-click, for its menu) still selects the row, which would otherwise keep it lit for good. The row open in
+          Discover's panel is marked by its button instead (.open).
+        -->
+        <!-- No line below the last item (and none where a group ends: see LinesList). -->
+        <Style Selector="^:nth-last-child(1) /template/ Border#PART_Divider">
+          <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.group-end /template/ Border#PART_Divider">
+          <Setter Property="IsVisible" Value="False" />
+        </Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ── Separator between hand-placed sections (filters, settings groups) ──
+       Place only BETWEEN siblings. The container's Padding provides the inset. -->
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="{DynamicResource Lines.LineThickness}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Lines.LineBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- ── Frame lines: edge to edge, must join other frame lines exactly ── -->
+  <Style Selector="Border.hline">
+    <Setter Property="Height" Value="{DynamicResource Lines.LineThickness}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Lines.LineBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.vline">
+    <Setter Property="Width" Value="{DynamicResource Lines.LineThickness}" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Lines.LineBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <!--
+    Every line lands on whole device pixels: its thickness isn't rounded back to a whole DIP, and it's drawn without
+    smoothing (LayoutTokens sets that, as styles can't), so under a fractional zoom it covers exactly the pixels it
+    should instead of smearing over two.
+  -->
+  <Style Selector="Border.divider, Border.hline, Border.vline, ListBoxItem /template/ Border#PART_SegmentLine, ListBoxItem /template/ Border#PART_Underline">
+    <Setter Property="UseLayoutRounding" Value="False" />
+  </Style>
+  <!-- The tab underline (2 thick, sitting on the line under the tabs) snaps the same way -->
+  <Style Selector="ListBoxItem /template/ Border#PART_SegmentLine, ListBoxItem /template/ Border#PART_Underline">
+    <Setter Property="Height" Value="{DynamicResource Lines.IndicatorThickness}" />
+  </Style>
+
+  <!-- ── Lines-mode lists ── -->
+  <Style Selector="ListBox.lines">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="{DynamicResource Lines.ListPadding}" />
+    <Setter Property="ScrollViewer.AllowAutoHide" Value="True" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="controls:LinesList.MarksEnds" Value="True" />
+  </Style>
+
+  <!-- ── Floating scrollbar: inset from top/bottom so it never touches a frame line ── -->
+  <Style Selector="ScrollViewer.lines">
+    <Setter Property="AllowAutoHide" Value="True" />
+  </Style>
+  <Style Selector="ScrollViewer.lines /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="{DynamicResource Lines.ScrollBarMargin}" />
+  </Style>
+  <Style Selector="ListBox.lines /template/ ScrollViewer /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="{DynamicResource Lines.ScrollBarMargin}" />
+  </Style>
+  <!--
+    A scroller whose right edge is a frame line (Discover's filter column, the results beside a project): its bar keeps
+    12 clear of that line, so the two never nearly touch (spec §4). The right inset (32) still covers bar + gap + 8.
+  -->
+  <Style Selector="mvp|DiscoverView ScrollViewer.lines.beside-line /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,8,16,8" />
+  </Style>
+  <Style Selector="mvp|DiscoverView ListBox.lines.beside-line /template/ ScrollViewer /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,8,16,8" />
+  </Style>
+  <!--
+    Cards: those scrollers are boxes whose content keeps 24 on the right; the bar sits in the middle of that gutter (its
+    thumb 10 clear of the cards on one side and of the box's edge on the other), never over the cards.
+  -->
+  <Style Selector="Window:not(.lines) mvp|DiscoverView ScrollViewer.lines.beside-line /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,8,8,8" />
+  </Style>
+  <Style Selector="Window:not(.lines) mvp|DiscoverView ListBox.lines.beside-line /template/ ScrollViewer /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,8,8,8" />
+  </Style>
+
+  <!-- ── Inside rows: no outlined chips/buttons (spec §7) ──
+       Give chips Classes="chip" and they render filled with no outline. -->
+  <Style Selector="mvp|ProjectDetailView Border.chip, mvp|ProjectPanelView Border.chip, mvp|ServerDetailView Border.chip">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- ====================================================================================================== Modal -->
+
+  <!--
+    Which layout an element belongs to. lines-only: a frame line or separator that Cards (boxes with gaps) doesn't need;
+    cards-only: a card grid Lines shows as rows instead.
+  -->
+  <!-- Hiding lines-only in Cards: a style the window carries only while it's in Cards (LayoutTokens.Follow), so in Lines
+       no control keeps a style instance for it. -->
+
+  <Style Selector="Window.lines mvp|LibraryView Border.cards-only, Window.lines mvp|ServersView Border.cards-only, Window.lines mvp|LibraryView Panel.cards-only, Window.lines mvp|ServersView Panel.cards-only, Window.lines mvp|LibraryView StackPanel.cards-only, Window.lines mvp|ServersView StackPanel.cards-only, Window.lines mvp|LibraryView UniformGrid.cards-only, Window.lines mvp|ServersView UniformGrid.cards-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- A region running edge to edge: from the sidebar's line to the window's edge (its rows inset the content again) -->
+  <Style Selector="Window.lines Border.bleed, Window.lines Grid.bleed, Window.lines ListBox.bleed, Window.lines ScrollViewer.bleed">
+    <Setter Property="Margin" Value="{DynamicResource Lines.Bleed}" />
+  </Style>
+
+  <!--
+    Cards keeps its cards: a Lines list there is a plain stack of the cards its items draw. The pill and the separators
+    are off, and so is the rows' padding (the cards make their own gaps). Static lists (groups of things inside a box,
+    like the filters) keep their separators, which are dividers inside a card there too.
+  -->
+  <Style Selector="Window:not(.lines) ListBox.lines">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines > ListBoxItem /template/ Border#PART_Pill">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines:not(.keep-rules) > ListBoxItem /template/ Border#PART_Divider">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- Inside a Cards box (Discover's filter groups): the box's own padding is the inset -->
+  <Style Selector="Window:not(.lines) ListBox.lines.keep-rules > ListBoxItem">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines.keep-rules > ListBoxItem /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <!-- Placeholder cards, and the one at the end while the next page loads, keep the cards' gap -->
+  <Style Selector="Window:not(.lines) ListBox.skeleton-list > ListBoxItem">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="Window:not(.lines) mvp|DiscoverView ContentControl.loading-row">
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+
+  <!-- An instance's content, a server's worlds, add-ons and backups: cards 8 apart, 20 clear of the scroll bar -->
+  <Style Selector="Window:not(.lines) mvp|InstanceDetailView ListBox.content-list, Window:not(.lines) mvp|ServerDetailView ListBox.server-list">
+    <Setter Property="Padding" Value="0,0,24,32" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.server-list > ListBoxItem">
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <!-- A server's players, inside their card -->
+  <Style Selector="Window:not(.lines) ListBox.player-list > ListBoxItem">
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <!-- A server's properties: a box per group, 16 apart -->
+  <Style Selector="Window:not(.lines) mvp|ServerDetailView ListBox.property-groups">
+    <Setter Property="Margin" Value="0,-8" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.property-groups > ListBoxItem">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.content-skeleton > ListBoxItem">
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <!-- A day of screenshots under the last -->
+  <Style Selector="Window:not(.lines) ListBox.shot-days > ListBoxItem">
+    <Setter Property="Padding" Value="0,0,0,24" />
+  </Style>
+  <!-- A config's settings inside their box -->
+  <Style Selector="Window:not(.lines) mvf|FileBrowserView ListBox.settings-list">
+    <Setter Property="Padding" Value="24,8,24,16" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.settings-list > ListBoxItem">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+
+  <!-- While a page scrolls, rows passing under the pointer don't light up -->
+  <Style Selector=":is(TopLevel).scrolling ListBox.lines > ListBoxItem /template/ Border#PART_Pill">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!--
+    List variants. dense: compact rows (an instance's mods, a folder's files). static: groups of things that aren't
+    picked (Discover's filter groups, a day of screenshots): no pill, a selection shows nothing.
+  -->
+  <Style Selector="Window.lines ListBox.lines.dense > ListBoxItem">
+    <Setter Property="Padding" Value="32,16" />
+  </Style>
+  <Style Selector="ListBox.lines.static > ListBoxItem">
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+  <Style Selector="ListBox.lines.static > ListBoxItem /template/ Border#PART_Pill">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+
+  <!--
+    A row whose content is a button (it opens something): the button takes the whole pill, so every point that lights
+    up is also a point that clicks. It steps out of the row's padding by the difference between the padding and the
+    pill's inset (32-20 across; 20-6 down, or 12-6 in a dense list) and pads its content back in.
+  -->
+  <Style Selector="Window.lines ListBox.lines Button.row-host">
+    <Setter Property="Margin" Value="-16,-16" />
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Lines.HoverRadius}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines ListBox.lines.dense Button.row-host">
+    <Setter Property="Margin" Value="-16,-8" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+  <!-- The result open beside the list (Discover's panel): the pill stays, as a selection -->
+  <Style Selector="Window.lines ListBox.lines Button.row-host.open">
+    <Setter Property="Background" Value="{DynamicResource Lines.RowSelectedBrush}" />
+  </Style>
+  <!-- What the row draws as a card in Cards is only content in Lines -->
+  <Style Selector="Window.lines ListBox.lines ui|SquircleBorder.row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <!-- ── The window ── -->
+
+  <!-- The sidebar sits on the window's own colour: its edge line is the only thing between it and the page -->
+  <Style Selector="Window.lines ui|SquircleBorder#Sidebar.sidebar">
+    <Setter Property="Background" Value="{DynamicResource ModalWindowBrush}" />
+  </Style>
+
+  <!-- A page's tab bar: its line runs from the sidebar's line to the window's edge; the tabs stay on the page's inset -->
+  <Style Selector="Window.lines mvp|InstanceDetailView ListBox.tab-bar, Window.lines mvp|ServerDetailView ListBox.tab-bar">
+    <Setter Property="Margin" Value="-32,24,-32,24" />
+    <Setter Property="Padding" Value="32,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|InstanceDetailView ListBox.tab-bar.on-banner">
+    <Setter Property="Margin" Value="-32,16,-32,24" />
+  </Style>
+
+  <!--
+    Segmented choices become underlined labels (no box, no pill); the underline marks the picked one. A page's own tabs
+    (Discover's kinds) also get the frame line under them, edge to edge, the underline sitting exactly on it.
+  -->
+  <!-- The labels' text lines up with what's around them: the frame steps out by the labels' own side padding -->
+  <Style Selector="Window.lines ListBox /template/ ui|SquircleBorder#PART_SegmentFrame">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="-8,0" />
+  </Style>
+  <Style Selector="Window.lines ListBoxItem /template/ ui|SquircleBorder#PART_SegmentBack">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines ListBoxItem /template/ ui|SquircleBorder#PART_SegmentBack > ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Padding" Value="8,8" />
+  </Style>
+  <Style Selector="Window.lines ListBoxItem:selected /template/ Border#PART_SegmentLine">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- The colour picker's tabs the same way: no track or box, the accent line under the picked one, on a frame line -->
+  <Style Selector="Window.lines ColorView /template/ Border#TabBackgroundBorder">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Window.lines ColorView TabItem /template/ Border#PART_LayoutRoot, Window.lines ColorView TabItem:selected /template/ Border#PART_LayoutRoot, Window.lines ColorView TabItem:selected:pointerover /template/ Border#PART_LayoutRoot, Window.lines ColorView TabItem:selected:pressed /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines ColorView TabItem:selected /template/ Border#PART_SelectedPipe">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Height" Value="{DynamicResource Lines.IndicatorThickness}" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="Margin" Value="16,0" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+  </Style>
+  <!-- A page's own tabs read like an instance's tabs: the same height, their line edge to edge -->
+  <Style Selector="Window.lines mvp|DiscoverView ListBox.page-tabs">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="-32,0,-32,16" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ListBox.page-tabs /template/ ui|SquircleBorder#PART_SegmentFrame">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="24,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.page-tabs ListBoxItem /template/ ui|SquircleBorder#PART_SegmentBack > ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Padding" Value="8,8,8,8" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ListBox.page-tabs /template/ Border#PART_SegmentRule">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <!--
+    A switch in a toolbar (Discover's Modrinth / CurseForge): its labels stay centred with the buttons and search box
+    beside them, and it reaches down to the frame line under the toolbar (16 below, and that line's 1), so the
+    underline sits on that line (spec §3) instead of floating under the text.
+  -->
+  <Style Selector="Window.lines mvp|DiscoverView ListBox.toolbar-switch">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="0,0,16,-16" />
+  </Style>
+  <!-- In Cards it's a box like the buttons beside it -->
+  <Style Selector="Window:not(.lines) mvp|DiscoverView ListBox.toolbar-switch">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,16,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.toolbar-switch ListBoxItem /template/ ui|SquircleBorder#PART_SegmentBack > ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Padding" Value="8,0,8,16" />
+  </Style>
+  <!--
+    Discover's Filters: open like the labels beside it (no box, not even hovered or pressed; its icon on the page's
+    inset), set apart by a frame line that runs from the tabs' line above the toolbar to the line under it (16 each way).
+    Like the labels, hovering only brightens it; on, it's in the accent.
+  -->
+  <Style Selector="Window.lines mvp|DiscoverView Button.filters-toggle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="Margin" Value="-8,0,0,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Button.filters-toggle:not(:focus-visible)">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Button.filters-toggle:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Button.filters-toggle.soft">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Border.vline.toolbar-rule">
+    <Setter Property="Margin" Value="24,-16,24,-16" />
+  </Style>
+
+  <!-- ── Pages: their parts ── -->
+  <!--
+    A page's parts (an instance's settings, a server's overview) lose their box and stand on the page, on its inset;
+    the views put a divider (lines-only) between neighbouring parts, never above the first or below the last.
+    (.boxed: a prompt standing on its own, like CurseForge's key, keeps its box.)
+  -->
+  <Style Selector="Window.lines ui|SquircleBorder.section:not(.boxed)">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Window.lines Border.divider.section-rule">
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+  <!-- An instance getting ready: the stage and its bar, open on the page -->
+  <Style Selector="Window.lines mvp|InstanceDetailView ui|SquircleBorder.launch-progress">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,0,24" />
+  </Style>
+  <!--
+    The game's (and a server's) console: a region in its own colour, edge to edge down to the window's bottom. Its colour
+    is its edge, so it gets no line (spec §2.3: one signal per boundary). Its text starts on the page's inset.
+  -->
+  <Style Selector="Window.lines mvp|InstanceDetailView ui|SquircleBorder.console.page-console, Window.lines mvp|ServerDetailView ui|SquircleBorder.console.page-console">
+    <Setter Property="Background" Value="{DynamicResource Lines.ConsoleRegionBrush}" />
+    <Setter Property="Margin" Value="-32,0,-32,0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="24,8,8,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView DockPanel.console-tab">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView Border.console-input">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Margin" Value="-24,0,-8,0" />
+    <Setter Property="Padding" Value="32,8,32,8" />
+  </Style>
+
+  <!-- ── A server's page ── -->
+  <!--
+    The overview: its stats are a strip from the sidebar's line to the window's edge, right under the tab bar's line,
+    divided by frame lines that join that line and the one under the strip. (The scroller steps out to the edges and up
+    to the tab bar's line; its content puts the page's inset back.)
+  -->
+  <Style Selector="Window.lines mvp|ServerDetailView ScrollViewer.overview">
+    <Setter Property="Margin" Value="-32,-24,-32,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView StackPanel.overview-body">
+    <Setter Property="Margin" Value="32,0,32,32" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView Grid.stat-strip">
+    <Setter Property="Margin" Value="-32,0,-32,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView ui|SquircleBorder.stat-tile">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="32,24,32,24" />
+  </Style>
+  <Style Selector="Window.lines mvp|ServerDetailView Grid.overview-columns">
+    <Setter Property="Margin" Value="0,16,0,0" />
+  </Style>
+  <!-- The console's latest lines: a well in the console's colour (its colour is its edge) -->
+  <Style Selector="Window.lines mvp|InstanceDetailView ui|SquircleBorder.console:not(.page-console), Window.lines mvp|ServerDetailView ui|SquircleBorder.console:not(.page-console)">
+    <Setter Property="Background" Value="{DynamicResource Lines.ConsoleRegionBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <!-- Players: who's online beside the lists, a frame line between them from the tab bar's line to the window's bottom -->
+  <Style Selector="Window.lines Grid.players">
+    <Setter Property="Margin" Value="0,-24,0,0" />
+  </Style>
+  <Style Selector="Window.lines Grid.players > ui|SquircleBorder.section">
+    <Setter Property="Padding" Value="0,24,0,0" />
+  </Style>
+  <!-- Properties: the groups open on the page, a separator between each (on the column's own width) -->
+  <Style Selector="Window.lines mvp|ServerDetailView ListBox.property-groups">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,-24,0,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.property-groups > ListBoxItem">
+    <Setter Property="Padding" Value="0,24" />
+  </Style>
+  <Style Selector="Window.lines ListBox.property-groups > ListBoxItem /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+
+  <!-- ── A project (its page, and Discover's panel) ── -->
+  <!-- The page's tabs: their line runs from the sidebar's line to the window's edge -->
+  <Style Selector="Window.lines mvp|ProjectDetailView ListBox.project-tabs">
+    <Setter Property="Margin" Value="-32,0" />
+    <Setter Property="Padding" Value="32,0" />
+  </Style>
+  <!--
+    Its versions: rows in the content's column. The list steps 12 out on each side so the pill (12 wider than the
+    content, as everywhere) isn't cut off; the rows and their separators put the 12 back.
+  -->
+  <Style Selector="Window.lines mvp|ProjectDetailView ListBox.version-list, Window.lines mvp|ProjectPanelView ListBox.version-list">
+    <Setter Property="Margin" Value="-16,0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.version-list > ListBoxItem">
+    <Setter Property="Padding" Value="16,16" />
+  </Style>
+  <Style Selector="Window.lines ListBox.version-list > ListBoxItem /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="16,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.version-list > ListBoxItem /template/ Border#PART_Pill">
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+  <Style Selector="Window.lines mvp|ProjectDetailView ListBox.version-list Button.row-host, Window.lines mvp|ProjectPanelView ListBox.version-list Button.row-host">
+    <Setter Property="Margin" Value="-16,-8" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+  <!-- Gallery pictures: just the picture and its caption; hovered, the caption's ground lights up like a row -->
+  <Style Selector="Window.lines mvp|ProjectDetailView ui|SquircleBorder.gallery-tile, Window.lines mvp|ProjectPanelView ui|SquircleBorder.gallery-tile">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Window.lines Button:pointerover > ui|SquircleBorder.gallery-tile">
+    <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+  </Style>
+
+  <!-- Inside rows, buttons are filled or text-only, never outlined (spec §7); the keyboard's focus ring still shows -->
+  <Style Selector="Window.lines ListBox.lines > ListBoxItem Button:not(:focus-visible)">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <!-- Chips: filled, never outlined (spec §7). A picked one is the accent's tint, its text the accent. -->
+  <Style Selector="Window.lines mvp|ProjectDetailView Button.chip, Window.lines mvp|ProjectPanelView Button.chip, Window.lines mvp|ServerDetailView Button.chip, Window.lines mvp|ProjectDetailView Button.chip:pointerover, Window.lines mvp|ProjectPanelView Button.chip:pointerover, Window.lines mvp|ServerDetailView Button.chip:pointerover, Window.lines mvp|DiscoverView Button.filter-chip, Window.lines mvp|ScreenshotsView Button.filter-chip, Window.lines mvp|DiscoverView Button.filter-chip:pointerover, Window.lines mvp|ScreenshotsView Button.filter-chip:pointerover">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <!-- ── The Files tab ── -->
+  <Style Selector="Window.lines mvf|FileBrowserView ui|SquircleBorder.files-box, Window.lines mvf|FileBrowserView ui|SquircleBorder.settings-box">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvf|FileBrowserView DockPanel.file-editor">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvf|FileBrowserView Grid.file-editor-head">
+    <Setter Property="Margin" Value="0,16,0,16" />
+  </Style>
+  <Style Selector="Window.lines ListBox.settings-list > ListBoxItem">
+    <Setter Property="Padding" Value="32,8" />
+  </Style>
+  <!-- An indented row's separator starts where its content does (20 in per level: see LinesList) -->
+  <Style Selector="Window.lines ListBox.lines > ListBoxItem.depth-1 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="56,0,32,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.lines > ListBoxItem.depth-2 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="72,0,32,0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.lines > ListBoxItem.depth-3 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="96,0,32,0" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines > ListBoxItem.depth-1 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="24,0,0,0" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines > ListBoxItem.depth-2 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="40,0,0,0" />
+  </Style>
+  <Style Selector="Window:not(.lines) ListBox.lines > ListBoxItem.depth-3 /template/ Border#PART_Divider">
+    <Setter Property="Margin" Value="64,0,0,0" />
+  </Style>
+
+  <!-- ── Open tiles (Home's worlds and picks, skins, capes) ── -->
+  <!--
+    Things shown as pictures keep their pictures, but lose the box around them: the content stands on the page, lined up
+    with the headings. Hovered, a soft highlight reaches 16 past the content (the tile steps 16 out of its cell and pads
+    16 back in), the same pill a row gets. Nothing lifts in Lines: there's no box to lift.
+  -->
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.banner-card">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Margin" Value="-16" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.banner-card:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+  </Style>
+  <Style Selector="Window.lines.scrolling mvp|HomeView ui|SquircleBorder.banner-card:pointerover">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines ui|SquircleBorder.lift:pointerover">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <!-- The picture keeps its rounded shape on its own; the text below it is inset from the picture's edges -->
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.banner">
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView DockPanel.banner-body, Window.lines mvp|HomeView StackPanel.banner-body">
+    <Setter Property="Margin" Value="16,-32,16,4" />
+  </Style>
+  <!-- The icon's ring is cut from the page behind it -->
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.banner-icon">
+    <Setter Property="Background" Value="{DynamicResource ModalWindowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalWindowBrush}" />
+  </Style>
+  <!-- Picked from a set of tiles (skins, capes, a new instance's loader): no box; hovered, the pill; picked, the accent's tint -->
+  <Style Selector="Window.lines ListBoxItem /template/ ui|SquircleBorder#PART_ChoiceBack">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Window.lines ListBoxItem:not(:selected) /template/ ui|SquircleBorder#PART_ChoiceBack">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines ListBoxItem:pointerover:not(:selected) /template/ ui|SquircleBorder#PART_ChoiceBack">
+    <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+  </Style>
+  <!-- A screenshot is just its picture -->
+  <Style Selector="Window.lines mvp|ScreenshotsView ui|SquircleBorder.shot">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- ── Home ── -->
+  <!-- The featured instance stands open on the page (over a screenshot it keeps its frame: the picture needs an edge) -->
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.hero:not(.onimage), Window.lines mvp|HomeView ui|SquircleBorder.hero-skeleton, Window.lines mvp|HomeView ui|SquircleBorder.empty-card">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.hero:not(.onimage) Grid.hero-body">
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView ui|SquircleBorder.hero-skeleton">
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView ListBox.recent-list">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView Button.quick">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Margin" Value="-16" />
+  </Style>
+  <Style Selector="Window.lines mvp|HomeView Button.quick:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Lines.RowHoverBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <!--
+    Home's open tiles (quick actions, worlds, picks) and their skeletons: each hover reaches 16 past its content on every
+    side, so 48 between them leaves 16 between two hovers instead of letting them touch.
+  -->
+  <Style Selector="Window.lines mvp|HomeView ui|AdaptiveGrid">
+    <Setter Property="ColumnSpacing" Value="48" />
+    <Setter Property="RowSpacing" Value="48" />
+  </Style>
+
+  <!-- ── Skins ── -->
+  <!-- The preview's column: open, on the page's inset; the library beside it scrolls edge to edge -->
+  <Style Selector="Window.lines mvp|SkinsView ui|SquircleBorder.skins-preview">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="32,24,32,24" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvp|SkinsView ui|SquircleBorder.stage">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines mvp|SkinsView StackPanel.skins-library">
+    <Setter Property="Margin" Value="32,24,32,24" />
+  </Style>
+  <Style Selector="Window.lines mvp|SkinsView ListBox.skin-tiles">
+    <Setter Property="Margin" Value="-16,0" />
+  </Style>
+
+  <!-- ── Settings ── -->
+  <!-- Its sections sit on the dialog's own colour, the frame line beside them the only divide -->
+  <Style Selector="Window.lines mvp|SettingsView ui|SquircleBorder.settings-nav">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <!-- The − value + stepper: bare -->
+  <Style Selector="Window.lines mvp|SettingsView ui|SquircleBorder.stepper">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- ── Discover ── -->
+  <!--
+    Below the toolbar's frame line the page is columns: the filters, the results, and a project beside them, divided by
+    frame lines from that line to the window's bottom. The columns themselves have no box.
+  -->
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.filter-pane">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView VirtualizingStackPanel.results-stack">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Window.lines ListBox.filter-groups > ListBoxItem">
+    <Setter Property="Padding" Value="32,16" />
+  </Style>
+  <!--
+    In a narrow window the filters (and a project) float over the results: then they're a box again (there's nothing
+    else to tell them apart from what's under them), with no column lines.
+  -->
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.filter-pane.floating">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.filter-pane.filters.floating">
+    <Setter Property="Margin" Value="16,16,0,24" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.filter-pane.project-panel.floating">
+    <Setter Property="Margin" Value="0,16,16,24" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.floating Border.column-edge, Window.lines mvp|DiscoverView Border.panel-line.floating">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- The project panel's buttons are backed in the page's colour, so content scrolling under them doesn't show -->
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.project-panel:not(.floating) ui|SquircleBorder.panel-actions">
+    <Setter Property="Background" Value="{DynamicResource ModalWindowBrush}" />
+    <Setter Property="Margin" Value="0,24,32,0" />
+  </Style>
+  <!-- Beside the results the panel is a column: the page's inset inside, its scroll bar floating by the window's edge -->
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.project-panel:not(.floating) ScrollViewer.boxed-20 /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="{DynamicResource Lines.ScrollBarMargin}" />
+  </Style>
+  <!-- Its tabs: the frame line under them runs from the column's line to the window's edge, the labels on the inset -->
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.project-panel:not(.floating) ListBox.panel-tabs">
+    <Setter Property="Margin" Value="-32,0" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.project-panel:not(.floating) ListBox.panel-tabs /template/ ui|SquircleBorder#PART_SegmentFrame">
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="24,0" />
+  </Style>
+  <Style Selector="Window.lines ui|SquircleBorder.project-panel:not(.floating) ListBox.panel-tabs ListBoxItem /template/ ui|SquircleBorder#PART_SegmentBack > ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Padding" Value="8,8,8,8" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView ui|SquircleBorder.project-panel:not(.floating) ListBox.panel-tabs /template/ Border#PART_SegmentRule">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <!--
+    The handles sit on the column lines (straddling them, above the results) and have no pill: the line itself lights up
+    in the accent while it's hovered or dragged, exactly over the frame line (as on the sidebar's edge).
+  -->
+  <Style Selector="Window.lines mvp|DiscoverView Border.resizer.filters-edge">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Margin" Value="0,0,-8,0" />
+    <Setter Property="ZIndex" Value="11" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Border.resizer.panel-edge">
+    <Setter Property="Margin" Value="-8,0,0,0" />
+    <Setter Property="ZIndex" Value="11" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView Border.resizer.panel-edge.floating">
+    <Setter Property="Margin" Value="-4,16,0,24" />
+  </Style>
+  <Style Selector="Window.lines Border.resizer.filters-edge > Border.grip, Window.lines Border.resizer.panel-edge > Border.grip">
+    <Setter Property="Width" Value="2" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.lines Border.resizer.filters-edge:pointerover > Border.grip, Window.lines Border.resizer.filters-edge.dragging > Border.grip,
+                   Window.lines Border.resizer.panel-edge:pointerover > Border.grip, Window.lines Border.resizer.panel-edge.dragging > Border.grip">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+</Styles>

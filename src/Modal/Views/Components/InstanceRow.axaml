@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:art="using:Modal.Controls.InstanceIcons"
+             xmlns:conv="using:Modal.Converters"
+             xmlns:comp="using:Modal.Views.Components"
+             x:Class="Modal.Views.Components.InstanceRow"
+             x:DataType="vm:InstanceViewModel">
+
+  <!--
+    An instance as a row of a Lines list (the Instances page, Home's recent ones): the same things its card shows, on
+    one line. The whole row opens it (the button fills the row's hover pill); Play and Stop handle their own clicks.
+  -->
+  <Button Theme="{StaticResource ModalCardButton}" Classes="row-host" Command="{Binding OpenCommand}">
+    <Button.ContextFlyout>
+      <Flyout FlyoutPresenterClasses="menu" Placement="Pointer">
+        <comp:InstanceMenu />
+      </Flyout>
+    </Button.ContextFlyout>
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="16">
+      <ui:SquircleBorder Classes="tile" Width="40" Height="40" CornerRadius="11" ClipToBounds="True"
+                         Background="{Binding Loader, Converter={x:Static conv:LoaderBrushConverter.Instance}, ConverterParameter=soft}">
+        <art:InstanceIconView Instance="{Binding}" GlyphSize="18" />
+      </ui:SquircleBorder>
+
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding Subtitle}" Classes="secondary caption" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <!-- When it was last played, or how getting ready is going -->
+      <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8" Width="180">
+        <TextBlock Text="{Binding StatusText}" Classes="muted caption" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Classes="thin" IsVisible="{Binding IsPreparing}"
+                     IsIndeterminate="{Binding IsProgressIndeterminate}" Value="{Binding Progress}" />
+      </StackPanel>
+
+      <Panel Grid.Column="3" VerticalAlignment="Center">
+        <Button Classes="quiet icon" Width="34" Height="34" CornerRadius="10" Command="{Binding PlayCommand}"
+                IsVisible="{Binding IsIdle}" ToolTip.Tip="Play">
+          <ui:LucideIcon Kind="Play" Size="16" />
+        </Button>
+        <Button Classes="icon" Width="34" Height="34" CornerRadius="10" Command="{Binding CancelLaunchCommand}"
+                IsVisible="{Binding IsPreparing}" ToolTip.Tip="Cancel">
+          <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="16" />
+        </Button>
+        <Button Classes="danger icon" Width="34" Height="34" CornerRadius="10" Command="{Binding StopCommand}"
+                IsVisible="{Binding IsRunning}" ToolTip.Tip="Stop">
+          <ui:LucideIcon Kind="Square" Size="14" />
+        </Button>
+      </Panel>
+    </Grid>
+  </Button>
+</UserControl>

@@ -1,0 +1,524 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Modal.UI.Controls">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Modal.UI/Themes/ListThemes.axaml" />
+    <ResourceInclude Source="avares://Modal.UI/Themes/ScrollThemes.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!--
+    Modal palette. Every surface, text and accent colour lives here so the dark (default) and light
+    themes stay consistent. The accent is a light blue in both themes; `ModalAccentTextBrush` is a
+    deeper shade for accent-coloured text on light backgrounds.
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="ModalWindowBrush" Color="#0B0E13" />
+      <SolidColorBrush x:Key="ModalSidebarBrush" Color="#0F1319" />
+      <SolidColorBrush x:Key="ModalSurfaceBrush" Color="#141920" />
+      <SolidColorBrush x:Key="ModalSurfaceHoverBrush" Color="#1A2029" />
+      <SolidColorBrush x:Key="ModalSurfacePressedBrush" Color="#1F2630" />
+      <SolidColorBrush x:Key="ModalRaisedBrush" Color="#161C24" />
+      <SolidColorBrush x:Key="ModalInputBrush" Color="#0F141A" />
+      <SolidColorBrush x:Key="ModalBorderBrush" Color="#212934" />
+      <SolidColorBrush x:Key="ModalBorderStrongBrush" Color="#2E3846" />
+      <!-- The edge drawn over a project's icon: see-through, so it reads on any picture -->
+      <SolidColorBrush x:Key="ModalIconEdgeBrush" Color="#2EFFFFFF" />
+      <SolidColorBrush x:Key="ModalSubtleFillBrush" Color="#0DFFFFFF" />
+      <SolidColorBrush x:Key="ModalSubtleFillHoverBrush" Color="#16FFFFFF" />
+      <!-- Quiet (grey) buttons: hovering deepens the grey instead of turning blue -->
+      <SolidColorBrush x:Key="ModalQuietHoverBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="ModalQuietPressedBrush" Color="#1CFFFFFF" />
+      <SolidColorBrush x:Key="ModalTextBrush" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="ModalTextSecondaryBrush" Color="#98A4B3" />
+      <SolidColorBrush x:Key="ModalTextMutedBrush" Color="#7E8B9C" />
+      <SolidColorBrush x:Key="ModalAccentTextBrush" Color="#7DD3FF" />
+      <SolidColorBrush x:Key="ModalAccentSoftBrush" Color="#1F5CC8FF" />
+      <SolidColorBrush x:Key="ModalSelectionBrush" Color="#615CC8FF" />
+      <SolidColorBrush x:Key="ModalAccentSoftHoverBrush" Color="#2E5CC8FF" />
+      <SolidColorBrush x:Key="ModalDangerBrush" Color="#F87171" />
+      <SolidColorBrush x:Key="ModalDangerSoftBrush" Color="#24F87171" />
+      <SolidColorBrush x:Key="ModalSuccessBrush" Color="#4ADE80" />
+      <SolidColorBrush x:Key="ModalSuccessSoftBrush" Color="#244ADE80" />
+      <SolidColorBrush x:Key="ModalWarningBrush" Color="#FBBF24" />
+      <SolidColorBrush x:Key="ModalWarningSoftBrush" Color="#24FBBF24" />
+      <SolidColorBrush x:Key="ModalScrimBrush" Color="#A6000000" />
+      <SolidColorBrush x:Key="ModalConsoleBrush" Color="#090C10" />
+      <SolidColorBrush x:Key="ModalConsoleRaisedBrush" Color="#10151C" />
+      <!--
+        "Nothing" for backgrounds that animate. Plain Transparent is white at zero opacity, so a fade to a dark
+        hover/selected colour passes through a light grey for a frame or two (a visible flash). This is the
+        window colour at zero opacity instead.
+      -->
+      <SolidColorBrush x:Key="ModalClearBrush" Color="#000B0E13" />
+      <SolidColorBrush x:Key="ModalScrollThumbBrush" Color="#33FFFFFF" />
+      <SolidColorBrush x:Key="ModalScrollThumbHoverBrush" Color="#59FFFFFF" />
+      <SolidColorBrush x:Key="ModalScrollTrackBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="ModalSkeletonBrush" Color="#12FFFFFF" />
+      <Color x:Key="ModalSkeletonShineColor">#14FFFFFF</Color>
+      <BoxShadows x:Key="ModalCardShadow">0 0 0 0 #00000000</BoxShadows>
+      <BoxShadows x:Key="ModalCardHoverShadow">0 0 0 0 #00000000</BoxShadows>
+      <BoxShadows x:Key="ModalDialogShadow">0 24 64 -12 #B3000000</BoxShadows>
+
+      <!-- Loader colours (instance tiles and badges) -->
+      <SolidColorBrush x:Key="LoaderVanillaBrush" Color="#4ADE80" />
+      <SolidColorBrush x:Key="LoaderFabricBrush" Color="#E2BE7C" />
+      <SolidColorBrush x:Key="LoaderForgeBrush" Color="#F59E6B" />
+      <SolidColorBrush x:Key="LoaderNeoForgeBrush" Color="#FB923C" />
+      <SolidColorBrush x:Key="LoaderQuiltBrush" Color="#C4A1FF" />
+
+      <!-- Fluent overrides so stock controls match -->
+      <SolidColorBrush x:Key="TextControlBackground" Color="#0F141A" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#121820" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0F141A" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#252E3A" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#33404F" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#5CC8FF" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7E8B9C" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7E8B9C" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#7E8B9C" />
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#0F141A" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#121820" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#121820" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#252E3A" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#33404F" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#5CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#161C24" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#2E3846" />
+      <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#161C24" />
+      <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#2E3846" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#161C24" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#2E3846" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#29323E" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#36414F" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#F2F6FA" />
+      <SolidColorBrush x:Key="SliderTrackFill" Color="#252E3A" />
+      <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#2E3846" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#0F141A" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#3A4757" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#04131D" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#04131D" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#04131D" />
+      <!-- Check boxes and switches (drawn by CheckGlyph and SwitchGlyph) -->
+      <SolidColorBrush x:Key="ModalCheckBoxBrush" Color="#0F141A" />
+      <SolidColorBrush x:Key="ModalCheckOutlineBrush" Color="#4A5668" />
+      <SolidColorBrush x:Key="ModalCheckOutlineHoverBrush" Color="#71829A" />
+      <SolidColorBrush x:Key="ModalSwitchTrackBrush" Color="#2C3542" />
+      <SolidColorBrush x:Key="ModalSwitchTrackHoverBrush" Color="#36414F" />
+      <SolidColorBrush x:Key="ModalSwitchKnobBrush" Color="#EEF2F6" />
+      <!-- Dropdown and list items: Modal's hover/selection colours instead of Fluent's -->
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="#0DFFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#1F5CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#2E5CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#1F5CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#0DFFFFFF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#1F5CC8FF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#2E5CC8FF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#1F5CC8FF" />
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#1F2630" />
+      <SolidColorBrush x:Key="RepeatButtonBackgroundPressed" Color="#1F2630" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="ModalWindowBrush" Color="#F3F6F9" />
+      <SolidColorBrush x:Key="ModalSidebarBrush" Color="#EAEFF4" />
+      <SolidColorBrush x:Key="ModalSurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ModalSurfaceHoverBrush" Color="#F6F9FC" />
+      <SolidColorBrush x:Key="ModalSurfacePressedBrush" Color="#EEF3F8" />
+      <SolidColorBrush x:Key="ModalRaisedBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ModalInputBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ModalBorderBrush" Color="#DCE3EA" />
+      <SolidColorBrush x:Key="ModalBorderStrongBrush" Color="#C6D0DB" />
+      <SolidColorBrush x:Key="ModalIconEdgeBrush" Color="#260E1621" />
+      <SolidColorBrush x:Key="ModalSubtleFillBrush" Color="#0A0E1621" />
+      <SolidColorBrush x:Key="ModalSubtleFillHoverBrush" Color="#120E1621" />
+      <SolidColorBrush x:Key="ModalQuietHoverBrush" Color="#200E1621" />
+      <SolidColorBrush x:Key="ModalQuietPressedBrush" Color="#170E1621" />
+      <SolidColorBrush x:Key="ModalTextBrush" Color="#0E1621" />
+      <SolidColorBrush x:Key="ModalTextSecondaryBrush" Color="#4B5968" />
+      <SolidColorBrush x:Key="ModalTextMutedBrush" Color="#5F6B78" />
+      <SolidColorBrush x:Key="ModalAccentTextBrush" Color="#0A8BD0" />
+      <SolidColorBrush x:Key="ModalAccentSoftBrush" Color="#295CC8FF" />
+      <SolidColorBrush x:Key="ModalSelectionBrush" Color="#665CC8FF" />
+      <SolidColorBrush x:Key="ModalAccentSoftHoverBrush" Color="#3D5CC8FF" />
+      <SolidColorBrush x:Key="ModalDangerBrush" Color="#DC2626" />
+      <SolidColorBrush x:Key="ModalDangerSoftBrush" Color="#1ADC2626" />
+      <SolidColorBrush x:Key="ModalSuccessBrush" Color="#16A34A" />
+      <SolidColorBrush x:Key="ModalSuccessSoftBrush" Color="#1A16A34A" />
+      <SolidColorBrush x:Key="ModalWarningBrush" Color="#D97706" />
+      <SolidColorBrush x:Key="ModalWarningSoftBrush" Color="#1AD97706" />
+      <SolidColorBrush x:Key="ModalScrimBrush" Color="#590E1621" />
+      <SolidColorBrush x:Key="ModalConsoleBrush" Color="#0E141B" />
+      <SolidColorBrush x:Key="ModalConsoleRaisedBrush" Color="#161E28" />
+      <SolidColorBrush x:Key="ModalClearBrush" Color="#00F3F6F9" />
+      <SolidColorBrush x:Key="ModalScrollThumbBrush" Color="#330E1621" />
+      <SolidColorBrush x:Key="ModalScrollThumbHoverBrush" Color="#590E1621" />
+      <SolidColorBrush x:Key="ModalScrollTrackBrush" Color="#0A0E1621" />
+      <SolidColorBrush x:Key="ModalSkeletonBrush" Color="#0F0E1621" />
+      <Color x:Key="ModalSkeletonShineColor">#B3FFFFFF</Color>
+      <BoxShadows x:Key="ModalCardShadow">0 0 0 0 #000E1621</BoxShadows>
+      <BoxShadows x:Key="ModalCardHoverShadow">0 0 0 0 #000E1621</BoxShadows>
+      <BoxShadows x:Key="ModalDialogShadow">0 24 64 -12 #4D0E1621</BoxShadows>
+
+      <SolidColorBrush x:Key="LoaderVanillaBrush" Color="#16A34A" />
+      <SolidColorBrush x:Key="LoaderFabricBrush" Color="#B07F2E" />
+      <SolidColorBrush x:Key="LoaderForgeBrush" Color="#D9612A" />
+      <SolidColorBrush x:Key="LoaderNeoForgeBrush" Color="#E8730F" />
+      <SolidColorBrush x:Key="LoaderQuiltBrush" Color="#8B5CF6" />
+
+      <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#D3DBE4" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#BAC6D2" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#2EB4F5" />
+      <SolidColorBrush x:Key="TextControlForeground" Color="#0E1621" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#0E1621" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#0E1621" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5F6B78" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5F6B78" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5F6B78" />
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#F8FAFC" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#D3DBE4" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#BAC6D2" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#2EB4F5" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D3DBE4" />
+      <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#D3DBE4" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#D3DBE4" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#1F2731" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#1F2731" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#F2F6FA" />
+      <SolidColorBrush x:Key="SliderTrackFill" Color="#DCE3EA" />
+      <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#C6D0DB" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#AEBBC8" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#04131D" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#04131D" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#04131D" />
+      <SolidColorBrush x:Key="ModalCheckBoxBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ModalCheckOutlineBrush" Color="#A3B0BF" />
+      <SolidColorBrush x:Key="ModalCheckOutlineHoverBrush" Color="#7A8A9C" />
+      <SolidColorBrush x:Key="ModalSwitchTrackBrush" Color="#CDD6E0" />
+      <SolidColorBrush x:Key="ModalSwitchTrackHoverBrush" Color="#BDC8D4" />
+      <SolidColorBrush x:Key="ModalSwitchKnobBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#120E1621" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="#0A0E1621" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#295CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#3D5CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#295CC8FF" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#0E1621" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#0E1621" />
+      <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="#0E1621" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#120E1621" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#0A0E1621" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#295CC8FF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#3D5CC8FF" />
+      <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#295CC8FF" />
+      <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#EEF3F8" />
+      <SolidColorBrush x:Key="RepeatButtonBackgroundPressed" Color="#EEF3F8" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Accent: the same light blue in both themes -->
+  <Color x:Key="ModalAccentColor">#5CC8FF</Color>
+  <SolidColorBrush x:Key="ModalAccentBrush" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="ModalAccentHoverBrush" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="ModalAccentPressedBrush" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="ModalOnAccentBrush" Color="#04131D" />
+  <LinearGradientBrush x:Key="ModalAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#9BE1FF" />
+    <GradientStop Offset="1" Color="#38BDF8" />
+  </LinearGradientBrush>
+  <!-- The tick on a switch's white knob: a deeper accent, so it shows on white -->
+  <SolidColorBrush x:Key="ModalSwitchTickBrush" Color="#1E9BE3" />
+
+
+  <!-- Toggle switches without Fluent's reserved caption space -->
+  <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
+
+  <!--
+    Fluent derives hover/pressed shades of switches, checkboxes and sliders from the accent; with a
+    light blue those drift towards white or a different blue. Pin them to Modal's three shades.
+  -->
+  <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#04131D" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#04131D" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#04131D" />
+  <SolidColorBrush x:Key="SliderThumbBackground" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#4FBCF5" />
+  <SolidColorBrush x:Key="SliderTrackValueFill" Color="#5CC8FF" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#7AD3FF" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#4FBCF5" />
+
+  <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+  <x:Double x:Key="ModalIconSize">18</x:Double>
+  <!-- Interface size (zoom); the launcher replaces this at runtime. Popups scale their content with it. -->
+  <ScaleTransform x:Key="ModalUiScaleTransform" ScaleX="1" ScaleY="1" />
+  <!-- Menus' size limits at 100%; they grow with the interface size -->
+  <x:Double x:Key="ModalMenuMaxWidth">420</x:Double>
+  <x:Double x:Key="ModalMenuMaxHeight">560</x:Double>
+
+  <!-- Easing shared by the few animations Modal uses -->
+  <SplineEasing x:Key="ModalEaseOut" X1="0.22" Y1="1" X2="0.36" Y2="1" />
+  <!-- For things moving from one place on screen to another (the sidebar's bar gliding between pages) -->
+  <SplineEasing x:Key="ModalEaseInOut" X1="0.77" Y1="0" X2="0.175" Y2="1" />
+
+  <!-- ===================================================================== Button -->
+  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="RenderTransform" Value="none" />
+    <!-- A disabled button's tooltip says why it's disabled, so it has to show while disabled too -->
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.08" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.08" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.08" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:SquircleBorder Background="{TemplateBinding Background}"
+                           BorderBrush="{TemplateBinding BorderBrush}"
+                           BorderThickness="{TemplateBinding BorderThickness}"
+                           CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            RecognizesAccessKey="True"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </ui:SquircleBorder>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfacePressedBrush}" />
+      <Setter Property="RenderTransform" Value="scale(0.97)" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <!-- Keyboard focus ring (only when navigating with the keyboard) -->
+    <Style Selector="^:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+
+    <!--
+      Every variant below sets its own :pointerover and :pressed colours, so pressing never falls
+      back to the opaque default surface (which flashed grey on transparent buttons).
+    -->
+
+    <!-- Primary action: filled light blue -->
+    <Style Selector="^.accent">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^.accent:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.accent:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentPressedBrush}" />
+    </Style>
+    <Style Selector="^.accent:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+
+    <!--
+      Quiet: the same action repeated on every card or row (Play, Install). Filled blue on all of them made the
+      accent lose its meaning, so these stay neutral: hovering only deepens their grey. Each screen keeps one solid
+      accent button: its main action.
+    -->
+    <Style Selector="^.quiet">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.quiet:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalQuietHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.quiet:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalQuietPressedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+
+    <!-- Soft accent: tinted, for secondary actions that still belong to the accent family -->
+    <Style Selector="^.soft">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.soft:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.soft:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    </Style>
+
+    <!-- Ghost: no chrome until hovered -->
+    <Style Selector="^.ghost">
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="^.ghost:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^.ghost:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    </Style>
+
+    <!-- Square icon-only button -->
+    <Style Selector="^.icon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="^.danger">
+      <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.danger:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalDangerBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="^.danger:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalDangerBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Large call to action -->
+    <Style Selector="^.large">
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="24,8" />
+      <Setter Property="FontSize" Value="14.5" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <!-- Window caption buttons -->
+    <Style Selector="^.caption">
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Width" Value="46" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="^.caption:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^.caption:pressed">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="^.caption.close:pointerover">
+      <Setter Property="Background" Value="#E81123" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="^.caption.close:pressed">
+      <Setter Property="Background" Value="#C50F1F" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+  </ControlTheme>
+
+  <!-- A link-like button used inline in text -->
+  <ControlTheme x:Key="ModalLinkButton" TargetType="Button">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter x:Name="PART_ContentPresenter" Background="Transparent"
+                          Content="{TemplateBinding Content}" Padding="{TemplateBinding Padding}" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ ContentPresenter">
+      <Setter Property="Opacity" Value="0.8" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Makes a whole card clickable without any chrome of its own (the card shows hover itself, e.g. with "lift") -->
+  <ControlTheme x:Key="ModalCardButton" TargetType="Button">
+    <!-- No square focus box: it ignored the card's rounded shape and sat drawn over it (the card shows its own state) -->
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <!-- A hovered card lifts a few pixels out of the button's own bounds: those pixels (its top edge) must still show -->
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Padding="{TemplateBinding Padding}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

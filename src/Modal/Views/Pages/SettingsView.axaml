@@ -1,0 +1,1657 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:comp="using:Modal.Views.Components"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:conv="using:Modal.Converters"
+             xmlns:art="using:Modal.Controls.InstanceIcons"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Pages.SettingsView"
+             x:DataType="pages:SettingsViewModel"
+             Width="900" Height="640">
+
+  <UserControl.Resources>
+    <!--
+      A theme as a little window: its sidebar (the picked page in the accent's tint), a title, and two cards on the
+      surface colour, the first with an accent button. Stretches to whatever it's given.
+    -->
+    <DataTemplate x:Key="ThemePreview" x:DataType="pages:ThemeSwatches">
+      <ui:SquircleBorder Background="{Binding Window}" BorderBrush="{Binding Border}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+        <!-- (The sidebar's edge is its own 1-wide column: the picture's line, not a separator) -->
+        <Grid ColumnDefinitions="0.3*,1,*">
+          <Rectangle Grid.Column="1" Fill="{Binding Border}" />
+          <Border Background="{Binding Sidebar}">
+            <StackPanel Margin="8,8,8,0" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
+                <ui:SquircleBorder Width="8" Height="8" CornerRadius="3" Background="{Binding Accent}" />
+                <Border Width="18" Height="4" CornerRadius="2" Background="{Binding Text}" VerticalAlignment="Center" />
+              </StackPanel>
+              <ui:SquircleBorder Height="9" CornerRadius="3" Background="{Binding AccentSoft}">
+                <Border Width="16" Height="3" CornerRadius="1.5" Background="{Binding Accent}" HorizontalAlignment="Left" Margin="4,0" />
+              </ui:SquircleBorder>
+              <Border Height="3" CornerRadius="1.5" Background="{Binding Secondary}" Margin="4,0,8,0" Opacity="0.7" />
+              <Border Height="3" CornerRadius="1.5" Background="{Binding Secondary}" Margin="4,0,8,0" Opacity="0.7" />
+              <Border Height="3" CornerRadius="1.5" Background="{Binding Secondary}" Margin="4,0,16,0" Opacity="0.7" />
+            </StackPanel>
+          </Border>
+          <StackPanel Grid.Column="2" Margin="8,8,8,0" Spacing="8">
+            <Border Width="44" Height="6" CornerRadius="3" Background="{Binding Text}" HorizontalAlignment="Left" />
+            <ui:SquircleBorder Background="{Binding Surface}" BorderBrush="{Binding Border}" BorderThickness="1" CornerRadius="6" Padding="8">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ui:SquircleBorder Width="15" Height="15" CornerRadius="4" Background="{Binding AccentSoft}" />
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <Border Height="3.5" CornerRadius="1.75" Background="{Binding Text}" Margin="0,0,16,0" />
+                  <Border Height="3" CornerRadius="1.5" Background="{Binding Secondary}" Margin="0,0,4,0" Opacity="0.8" />
+                </StackPanel>
+                <ui:SquircleBorder Grid.Column="2" Width="22" Height="10" CornerRadius="3" Background="{Binding Accent}" />
+              </Grid>
+            </ui:SquircleBorder>
+            <ui:SquircleBorder Background="{Binding Surface}" BorderBrush="{Binding Border}" BorderThickness="1" CornerRadius="6" Padding="8">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ui:SquircleBorder Width="15" Height="15" CornerRadius="4" Background="{Binding SubtleFill}" />
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <Border Height="3.5" CornerRadius="1.75" Background="{Binding Text}" Margin="0,0,24,0" />
+                  <Border Height="3" CornerRadius="1.5" Background="{Binding Secondary}" Margin="0,0,8,0" Opacity="0.8" />
+                </StackPanel>
+                <ui:SquircleBorder Grid.Column="2" Width="22" Height="10" CornerRadius="3" Background="{Binding SubtleFill}" />
+              </Grid>
+            </ui:SquircleBorder>
+          </StackPanel>
+        </Grid>
+      </ui:SquircleBorder>
+    </DataTemplate>
+
+    <!-- A theme in the manager: click the picture to use it; its name and what can be done with it below -->
+    <DataTemplate x:Key="ThemeCard" x:DataType="pages:ThemeCardViewModel">
+      <ui:SquircleBorder Classes="theme-card" Classes.active="{Binding IsActive}" Margin="8">
+        <Grid RowDefinitions="Auto,Auto">
+          <Button Theme="{StaticResource ModalCardButton}" Padding="8,8,8,0" Command="{Binding ApplyCommand}"
+                  ToolTip.Tip="{Binding ApplyTip}">
+            <Panel Height="92">
+              <ContentControl Content="{Binding Swatches}" ContentTemplate="{StaticResource ThemePreview}" IsVisible="{Binding IsSingle}" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsSplit}">
+                <ContentControl Content="{Binding Swatches}" ContentTemplate="{StaticResource ThemePreview}" />
+                <ContentControl Grid.Column="1" Content="{Binding SecondSwatches}" ContentTemplate="{StaticResource ThemePreview}" />
+              </Grid>
+              <!-- In use: a tick in the corner -->
+              <ui:SquircleBorder Classes="in-use" IsVisible="{Binding IsActive}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <ui:LucideIcon Kind="Check" Size="12" StrokeThickness="3" />
+                  <TextBlock Text="In use" />
+                </StackPanel>
+              </ui:SquircleBorder>
+            </Panel>
+          </Button>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="16,8,8,8" MinHeight="34" IsVisible="{Binding ShowActions}">
+            <StackPanel Spacing="0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Description}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <!-- Built in: copy it into a theme of your own -->
+            <Button Grid.Column="1" Classes="ghost icon" Width="30" Height="30" Command="{Binding DuplicateCommand}"
+                    IsVisible="{Binding IsBuiltIn}" controls:Spell.Tip="Customize (as a theme of your own)" VerticalAlignment="Center">
+              <ui:LucideIcon Kind="Paintbrush" Size="15" />
+            </Button>
+            <!-- Your own: edit, and the rest in a menu -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <StackPanel.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsCustom" />
+                  <Binding Path="ShowActions" />
+                </MultiBinding>
+              </StackPanel.IsVisible>
+              <Button Classes="ghost icon" Width="30" Height="30" Command="{Binding EditCommand}" ToolTip.Tip="Edit">
+                <ui:LucideIcon Kind="Pencil" Size="15" />
+              </Button>
+              <Button Classes="ghost icon" Width="30" Height="30" ToolTip.Tip="More">
+                <ui:LucideIcon Kind="Ellipsis" Size="16" />
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="Duplicate" Command="{Binding DuplicateCommand}">
+                      <MenuItem.Icon><ui:LucideIcon Kind="Copy" Size="15" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Export…" Command="{Binding ExportCommand}">
+                      <MenuItem.Icon><ui:LucideIcon Kind="Download" Size="15" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Delete" Command="{Binding AskDeleteCommand}" Classes="danger">
+                      <MenuItem.Icon><ui:LucideIcon Kind="Trash2" Size="15" /></MenuItem.Icon>
+                    </MenuItem>
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- "Delete this theme?" in its place -->
+          <ui:SquircleBorder Grid.Row="1" Classes="confirm" IsVisible="{Binding IsConfirmingDelete}" MinHeight="40">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+              <ui:LucideIcon Kind="Trash2" Size="15" Foreground="{DynamicResource ModalDangerBrush}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+
+              <Button Grid.Column="1" Classes="ghost" Content="Keep" Padding="8,4" MinHeight="28" Command="{Binding KeepItCommand}" />
+              <Button Grid.Column="2" Classes="danger" Content="Delete" Padding="8,4" MinHeight="28" Command="{Binding DeleteCommand}" />
+            </Grid>
+          </ui:SquircleBorder>
+        </Grid>
+      </ui:SquircleBorder>
+    </DataTemplate>
+
+    <ItemsPanelTemplate x:Key="ThemeGrid">
+      <UniformGrid Columns="3" />
+    </ItemsPanelTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- Seasonal events' arrow: down while the list is closed, turned up while it's open -->
+    <Style Selector="ui|LucideIcon.seasonal-arrow">
+      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ui|LucideIcon.seasonal-arrow.open">
+      <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.theme-card">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+          <BrushTransition Property="RingBrush" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ui|SquircleBorder.theme-card:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.theme-card.active, ui|SquircleBorder.theme-card.active:pointerover">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <!-- Advanced › Icons: a family as a card like the themes', its icons on top, ringed in the accent when in use -->
+    <Style Selector="ui|SquircleBorder.icon-choice">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16,16" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+          <BrushTransition Property="RingBrush" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ui|SquircleBorder.icon-choice:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.icon-choice.selected, ui|SquircleBorder.icon-choice.selected:pointerover">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <!-- Languages: a row per language, the one in use edged in the accent, with a check badge -->
+    <Style Selector="ui|SquircleBorder.language-choice">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="16,16,24,16" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+          <BrushTransition Property="RingBrush" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pointerover ui|SquircleBorder.language-choice">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.language-choice.selected, Button:pointerover ui|SquircleBorder.language-choice.selected">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.language-check">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.language-check ui|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+    </Style>
+
+    <!-- Discord: the status as a profile would show it (a box of its own in both layouts: it's a picture of something) -->
+    <Style Selector="ui|SquircleBorder.presence-preview">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.presence-button">
+      <Setter Property="Background" Value="{DynamicResource ModalRaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,8" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.in-use">
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,4,8,4" />
+      <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.in-use ui|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.in-use TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.confirm">
+      <Setter Property="Margin" Value="8" />
+      <Setter Property="Padding" Value="8,4,4,4" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+    </Style>
+    <!-- Section labels in Themes -->
+    <Style Selector="TextBlock.group">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- A colour's swatch: big enough to read, outlined so a colour close to the background still shows -->
+    <Style Selector="Button.color-swatch">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <Style Selector="Button.color-swatch.big">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <!-- One colour's quick picks: round dots -->
+    <Style Selector="Button.quick-color">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="Button.quick-color:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="Button.color-swatch:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBox.hex">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Width" Value="108" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.hex.invalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalDangerBrush}" />
+    </Style>
+    <!-- A preset to start from: its colours as a small tile, and its name -->
+    <Style Selector="Button.preset">
+      <Setter Property="Padding" Value="8,4,16,4" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <!-- ============================================================ Modules -->
+    <!-- A module's picture: a glyph on a colour of its own (from its id) -->
+    <Style Selector="ui|SquircleBorder.module-icon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-icon > ui|LucideIcon">
+      <Setter Property="Size" Value="18" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Where a file can be dropped: a dashed edge, lit while one is over Settings -->
+    <Style Selector="ui|SquircleBorder.module-drop">
+      <Setter Property="Padding" Value="16,16" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-drop.over">
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    </Style>
+    <!-- What a module may do, each with its switch: a box of rows with a line between them -->
+    <Style Selector="ui|SquircleBorder.module-permissions">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="StackPanel.permission-item:nth-child(1) Border.permission-rule">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-list, ui|SquircleBorder.module-dev">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-list">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-dev">
+      <Setter Property="Padding" Value="16,16" />
+    </Style>
+    <!-- Rows: a line between them, none above the first -->
+    <Style Selector="StackPanel.module-row:nth-child(1) Border.module-rule">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-drop">
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+          <BrushTransition Property="Background" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.module-more ui|LucideIcon">
+      <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="{StaticResource ModalEaseOut}" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel.module-row.open Button.module-more ui|LucideIcon">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="Window.reduce-motion Button.module-more ui|LucideIcon">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="StackPanel.module-row.dimmed ui|SquircleBorder.module-icon">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="TextBlock.module-status">
+      <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.module-log">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.badge.dev">
+      <Setter Property="Background" Value="{DynamicResource ModalWarningSoftBrush}" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.badge.dev > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+    </Style>
+    <Style Selector="Button.danger-text">
+      <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- A dialog: the sections down the left, the picked one on the right. Its height follows the window (code-behind). -->
+  <Grid ColumnDefinitions="228,*">
+
+    <!-- ============================================================ Sections -->
+    <ui:SquircleBorder Classes="settings-nav">
+      <DockPanel Margin="16,24,16,16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="8,0,0,16">
+          <ui:SquircleBorder Classes="tile" Width="32" Height="32" CornerRadius="10" Background="{DynamicResource ModalAccentSoftBrush}">
+            <ui:LucideIcon Kind="Settings" Size="17" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <TextBlock Text="Settings" Classes="h2" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Wraps rather than being cut off where a language says it at length -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="8,0,0,0">
+          <ui:LucideIcon Kind="Check" Size="13" Classes="muted" VerticalAlignment="Top" Margin="0,4,0,0" />
+          <TextBlock Grid.Column="1" Text="Changes save automatically" Classes="muted caption wrap" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- The accent bar gliding from one section to the next is drawn on the canvas over the rows (NavIndicator), as in the sidebar -->
+        <Panel>
+          <ListBox x:Name="SectionList" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection}"
+                   ItemContainerTheme="{StaticResource ModalNavItem}" ui:NavIndicator.Slides="True" ui:NavIndicator.Layer="{Binding #SectionGlide}"
+                   Background="Transparent" BorderThickness="0" Padding="0" Margin="-8,0,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:SettingsSection">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <ui:LucideIcon Kind="{Binding Icon}" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Canvas x:Name="SectionGlide" Margin="-8,0,0,0" IsHitTestVisible="False" />
+        </Panel>
+      </DockPanel>
+    </ui:SquircleBorder>
+    <!-- The sections' edge: a frame line down the dialog -->
+    <Border Classes="vline" HorizontalAlignment="Right" />
+
+    <!-- ============================================================ The picked section -->
+    <DockPanel Grid.Column="1">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="32,24,16,16">
+        <!-- In the theme editor: back to the themes -->
+        <Button Classes="ghost icon" Width="34" Height="34" Margin="-8,0,8,0" VerticalAlignment="Center"
+                Command="{Binding BackToThemesCommand}" IsVisible="{Binding IsThemeEditor}" ToolTip.Tip="Back to themes (without saving)">
+          <ui:LucideIcon Kind="ArrowLeft" />
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding HeaderTitle}" Classes="h2" />
+          <TextBlock Text="{Binding HeaderSubtitle}" Classes="secondary caption" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="ghost icon" VerticalAlignment="Top" Command="{Binding DismissCommand}" ToolTip.Tip="Close (Esc)">
+          <ui:LucideIcon Kind="X" />
+        </Button>
+      </Grid>
+      <!-- Under the title: a frame line across the section, from the sections' edge to the dialog's -->
+      <Border DockPanel.Dock="Top" Classes="hline" />
+
+      <!-- The theme editor's buttons stay put under it while its colours scroll -->
+      <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsThemeEditor}">
+        <Border Classes="hline" />
+        <Grid DataContext="{Binding ThemesPage.Editor}" x:DataType="pages:ThemeEditorViewModel"
+              ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8" Margin="24,16,24,16">
+          <Button Classes="ghost" Command="{Binding AskDeleteCommand}" IsVisible="{Binding ShowDelete}" ToolTip.Tip="Delete this theme">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Trash2" Size="16" />
+              <TextBlock Text="Delete" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <ui:SquircleBorder Classes="confirm" Margin="0" IsVisible="{Binding IsConfirmingDelete}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Delete this theme?" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <Button Classes="ghost" Content="Keep" Padding="8,4" MinHeight="30" Command="{Binding KeepItCommand}" />
+              <Button Classes="danger" Content="Delete" Padding="8,4" MinHeight="30" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Button Grid.Column="1" Classes="ghost" Command="{Binding ExportCommand}" ToolTip.Tip="Save it as a .modaltheme file to share">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Download" Size="16" />
+              <TextBlock Text="Export" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
+          <Button Grid.Column="4" Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" />
+          <Button Grid.Column="5" Classes="accent" Command="{Binding SaveAndApplyCommand}" IsEnabled="{Binding CanSave}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Check" />
+              <TextBlock Text="Save and use" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </StackPanel>
+
+      <ScrollViewer x:Name="SectionScroller" Classes="lines">
+        <Panel Margin="32,24,32,24">
+
+          <!-- Appearance -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsAppearance}">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Theme" FontWeight="SemiBold" />
+                <TextBlock Text="Dark is the default. System follows your Windows setting." Classes="secondary caption wrap" />
+              </StackPanel>
+              <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+            </Grid>
+            <!-- One of your own is on: say which, and where to change it -->
+            <ui:SquircleBorder Classes="notice" IsVisible="{Binding HasCustomTheme}" Margin="0,-8,0,0">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <ui:LucideIcon Kind="Palette" Size="16" Classes="accent" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap">
+                  <Run Text="Using your theme" /> <Run Text="{Binding CustomThemeName}" FontWeight="SemiBold" /><Run Text=". Pick one above to go back to a built-in look." />
+                </TextBlock>
+                <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenThemesCommand}" Padding="8,4" MinHeight="30">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="Themes" VerticalAlignment="Center" />
+                    <ui:LucideIcon Kind="ChevronRight" Size="14" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </ui:SquircleBorder>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Layout" FontWeight="SemiBold" />
+                <TextBlock Text="Cards puts each part of a page in its own box. Lines keeps pages open, divided by thin lines." Classes="secondary caption wrap" />
+              </StackPanel>
+              <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" />
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Interface size" FontWeight="SemiBold" />
+                <TextBlock Text="Scales everything in Modal. Ctrl + scroll works too." Classes="secondary caption wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ui:SquircleBorder Classes="badge" IsVisible="{Binding IsUiScaleAutomatic}" ToolTip.Tip="Picked for your screen">
+                  <TextBlock Text="Auto" />
+                </ui:SquircleBorder>
+                <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding ResetUiScaleCommand}"
+                        IsVisible="{Binding !IsUiScaleAutomatic}" ToolTip.Tip="{Binding UiScaleResetTip}">
+                  <ui:LucideIcon Kind="RotateCcw" Size="16" />
+                </Button>
+                <!-- Stepper (a slider would rescale under the pointer while dragging) -->
+                <ui:SquircleBorder Classes="stepper">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="ghost icon" Width="30" Height="30" CornerRadius="7" Command="{Binding ShrinkUiCommand}"
+                            IsEnabled="{Binding CanShrinkUi}" ToolTip.Tip="Smaller (Ctrl + −)">
+                      <ui:LucideIcon Kind="Minus" Size="16" />
+                    </Button>
+                    <TextBlock Text="{Binding UiScaleText}" MinWidth="52" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Classes="ghost icon" Width="30" Height="30" CornerRadius="7" Command="{Binding GrowUiCommand}"
+                            IsEnabled="{Binding CanGrowUi}" ToolTip.Tip="Bigger (Ctrl + +)">
+                      <ui:LucideIcon Kind="Plus" Size="16" />
+                    </Button>
+                  </StackPanel>
+                </ui:SquircleBorder>
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" />
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Reduce motion" FontWeight="SemiBold" />
+                <TextBlock Text="Turns off page transitions, dialog animations and smooth scrolling." Classes="secondary caption wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="GPU acceleration" FontWeight="SemiBold" />
+                <TextBlock Text="Keeps scrolling and animations smooth. Turning it off saves about 80 MB of memory. Applies after a restart."
+                           Classes="secondary caption wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding GpuAcceleration}" />
+            </Grid>
+            <Border Classes="divider" />
+            <!-- Seasonal events: all of them on or off; the arrow opens the list, to turn them on or off one by one -->
+            <StackPanel Spacing="16">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Seasonal events" FontWeight="SemiBold" />
+                  <TextBlock Text="Modal dresses up for times of the year, like Halloween. Open the list to choose which." Classes="secondary caption wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" VerticalAlignment="Center" Command="{Binding ToggleSeasonalCommand}"
+                        ToolTip.Tip="Choose which events">
+                  <ui:LucideIcon Kind="ChevronDown" Size="16" Classes="seasonal-arrow" Classes.open="{Binding IsSeasonalOpen}" />
+                </Button>
+                <ToggleSwitch Grid.Column="2" IsChecked="{Binding SeasonalEvents}" />
+              </Grid>
+              <ui:SquircleBorder Classes="notice" IsVisible="{Binding IsSeasonalOpen}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <controls:HalloweenArt Kind="Pumpkin" Width="30" Height="30" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="Halloween" FontWeight="SemiBold" />
+                    <TextBlock Text="31 October: pumpkin colours, a moon and bats, and a different game while you're offline." Classes="secondary caption wrap" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="2" IsChecked="{Binding HalloweenEvent}" IsEnabled="{Binding SeasonalEvents}" VerticalAlignment="Center" />
+                </Grid>
+              </ui:SquircleBorder>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Themes: the manager, or the editor in its place -->
+          <Panel IsVisible="{Binding IsThemes}">
+          <Panel DataContext="{Binding ThemesPage}" x:DataType="pages:ThemesViewModel">
+
+            <!-- ── The manager ── -->
+            <StackPanel Spacing="24" IsVisible="{Binding IsManaging}">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Classes="secondary caption wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Text="Click a theme to use it. Make your own from any of them, or bring one in from a .modaltheme file." />
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding ImportCommand}" ToolTip.Tip="Add themes from .modaltheme files">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Upload" Size="16" />
+                    <TextBlock Text="Import" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="accent" Command="{Binding CreateCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Plus" />
+                    <TextBlock Text="New theme" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+
+              <StackPanel Spacing="8">
+                <TextBlock Text="Built in" Classes="group" />
+                <ItemsControl ItemsSource="{Binding BuiltIn}" ItemTemplate="{StaticResource ThemeCard}" ItemsPanel="{StaticResource ThemeGrid}"
+                              Margin="-8" />
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Your themes" Classes="group" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding CustomCountText}" Classes="muted caption" VerticalAlignment="Center" IsVisible="{Binding HasCustom}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Custom}" ItemTemplate="{StaticResource ThemeCard}" ItemsPanel="{StaticResource ThemeGrid}"
+                              Margin="-8" IsVisible="{Binding HasCustom}" />
+                <!-- None yet -->
+                <ui:SquircleBorder IsVisible="{Binding HasNoCustom}" CornerRadius="14" Padding="24,24"
+                                   Background="{DynamicResource ModalSubtleFillBrush}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="44" Height="44" CornerRadius="13" Background="{DynamicResource ModalAccentSoftBrush}">
+                      <ui:LucideIcon Kind="SwatchBook" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Text="No themes of your own yet" FontWeight="SemiBold" />
+                      <TextBlock controls:Spell.Text="Start from a preset or the look you're using, then change any colour." Classes="secondary caption wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="soft" Command="{Binding CreateCommand}" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ui:LucideIcon Kind="WandSparkles" Size="16" />
+                        <TextBlock Text="Make one" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </ui:SquircleBorder>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- ── The editor ── -->
+            <Panel IsVisible="{Binding IsEditing}">
+            <StackPanel Spacing="24" DataContext="{Binding Editor}" x:DataType="pages:ThemeEditorViewModel">
+              <!-- The preview, and whether all of Modal shows it too -->
+              <ui:SquircleBorder CornerRadius="16" Padding="16" Background="{DynamicResource ModalSubtleFillBrush}">
+                <StackPanel Spacing="16">
+                  <ContentControl Content="{Binding Swatches}" ContentTemplate="{StaticResource ThemePreview}" Height="176" />
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <ui:LucideIcon Kind="Contrast" Size="15" Classes="muted" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding TextContrastText}" Classes="muted caption" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="Preview on all of Modal" Classes="secondary caption" FontWeight="Medium" VerticalAlignment="Center" />
+                    <ToggleSwitch Grid.Column="3" IsChecked="{Binding PreviewOnModal}" VerticalAlignment="Center" />
+                  </Grid>
+                </StackPanel>
+              </ui:SquircleBorder>
+
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Name" FontWeight="SemiBold" />
+                  <TextBlock Text="How it's listed, and the file name when you export it." Classes="secondary caption wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <TextBox Text="{Binding Name}" Width="240" MaxLength="60" PlaceholderText="My theme" />
+                  <TextBlock Text="{Binding NameError}" Classes="danger caption" IsVisible="{Binding HasNameError}" />
+                </StackPanel>
+              </Grid>
+
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Base" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding BaseDescription}" Classes="secondary caption wrap" />
+                </StackPanel>
+                <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Bases}" SelectedItem="{Binding SelectedBase}"
+                         VerticalAlignment="Center" />
+              </Grid>
+
+              <!-- Font: Modal's own, one of twelve fitted to it (each name set in itself), or a font file from this PC -->
+              <StackPanel Spacing="16">
+                <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="Font" FontWeight="SemiBold" />
+                    <TextBlock Text="Modal's own, one of twelve made to fit Modal, or a font file from your PC." Classes="secondary caption wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding FontOptions}" SelectedItem="{Binding SelectedFont}" Width="232">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pages:ThemeFontOption">
+                          <TextBlock Text="{Binding Name}" FontFamily="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Command="{Binding ChooseFontFileCommand}" ToolTip.Tip="Use a font file (.ttf or .otf) from your PC">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ui:LucideIcon Kind="FolderOpen" />
+                        <TextBlock Text="From a file" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding FontError}" Classes="danger caption wrap" IsVisible="{Binding HasFontError}" />
+                <!-- A file font: fitted like the twelve, and nudged up or down by hand if its letters still sit off -->
+                <Grid Classes="setting" ColumnDefinitions="*,Auto" IsVisible="{Binding IsFileFont}">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="Offset" FontWeight="SemiBold" />
+                    <TextBlock Text="Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here."
+                               Classes="secondary caption wrap" />
+                  </StackPanel>
+                  <ui:SquircleBorder Grid.Column="1" Classes="stepper" CornerRadius="12" Padding="4" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding RaiseFontCommand}" ToolTip.Tip="Higher">
+                        <ui:LucideIcon Kind="ChevronUp" />
+                      </Button>
+                      <TextBlock Text="{Binding FontOffsetText}" MinWidth="40" TextAlignment="Center" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding LowerFontCommand}" ToolTip.Tip="Lower">
+                        <ui:LucideIcon Kind="ChevronDown" />
+                      </Button>
+                    </StackPanel>
+                  </ui:SquircleBorder>
+                </Grid>
+              </StackPanel>
+
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock controls:Spell.Text="Colours" FontWeight="SemiBold" />
+                  <TextBlock controls:Spell.Text="Pick one colour and Modal matches everything to it, or pick every colour yourself."
+                             Classes="secondary caption wrap" />
+                </StackPanel>
+                <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}"
+                         VerticalAlignment="Center" />
+              </Grid>
+
+              <!-- ── One colour ── -->
+              <StackPanel Spacing="16" IsVisible="{Binding IsSimple}">
+                <ui:SquircleBorder CornerRadius="14" Padding="16" BorderThickness="1" BorderBrush="{DynamicResource ModalBorderBrush}">
+                  <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" DataContext="{Binding Seed}" x:DataType="pages:ThemeColorViewModel">
+                      <Button Classes="color-swatch big" Background="{Binding Brush}" controls:Spell.Tip="Pick a colour">
+                        <Button.Flyout>
+                          <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="menu">
+                            <StackPanel Spacing="8" Width="300" Margin="8">
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                              <ColorView Color="{Binding Color}" IsAlphaEnabled="False" IsAlphaVisible="False" />
+                            </StackPanel>
+                          </Flyout>
+                        </Button.Flyout>
+                      </Button>
+                      <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="14" />
+                        <TextBlock Text="{Binding Description}" Classes="secondary caption" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <TextBox Grid.Column="2" Classes="hex" Classes.invalid="{Binding !IsHexValid}" Text="{Binding Hex}" MaxLength="9" />
+                    </Grid>
+                    <!-- A click away: a few colours -->
+                    <ItemsControl ItemsSource="{Binding QuickColors}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="pages:ThemeQuickColor">
+                          <Button Classes="quick-color" Background="{Binding Brush}" ToolTip.Tip="{Binding Hex}"
+                                  Command="{Binding $parent[ItemsControl].((pages:ThemeEditorViewModel)DataContext).UseQuickColorCommand}"
+                                  CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </ui:SquircleBorder>
+                <!-- What it made: the seven colours, side by side -->
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Made from it" Classes="secondary caption" FontWeight="Medium" />
+                  <ItemsControl ItemsSource="{Binding Colors}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="pages:ThemeColorViewModel">
+                        <StackPanel Spacing="4" Margin="0,0,8,0" ToolTip.Tip="{Binding Hex}">
+                          <ui:SquircleBorder Height="30" CornerRadius="8" Background="{Binding Brush}"
+                                             BorderBrush="{DynamicResource ModalBorderStrongBrush}" BorderThickness="1" />
+                          <TextBlock Text="{Binding Label}" Classes="muted caption" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- ── Every colour ── -->
+              <StackPanel Spacing="24" IsVisible="{Binding IsAdvanced}">
+              <StackPanel Spacing="8">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Start from" FontWeight="SemiBold" />
+                  <TextBlock controls:Spell.Text="Fills in every colour at once. Change any of them after." Classes="secondary caption wrap" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Presets}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:ThemePresetChoice">
+                      <Button Classes="preset" Command="{Binding $parent[ItemsControl].((pages:ThemeEditorViewModel)DataContext).UsePresetCommand}"
+                              CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <!-- Its background, a surface card, and the accent -->
+                          <ui:SquircleBorder Width="26" Height="20" CornerRadius="6" Background="{Binding Background}" ClipToBounds="True"
+                                             BorderBrush="{DynamicResource ModalBorderBrush}" BorderThickness="1">
+                            <Grid>
+                              <Border Background="{Binding Surface}" Width="12" Height="8" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                              <Border Background="{Binding Accent}" Width="6" Height="6" CornerRadius="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" />
+                            </Grid>
+                          </ui:SquircleBorder>
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <Border Classes="divider" />
+
+              <StackPanel Spacing="16">
+                <StackPanel Spacing="4">
+                  <TextBlock controls:Spell.Text="Each colour" FontWeight="SemiBold" />
+                  <TextBlock Text="Click a swatch to pick, or type a hex code. Hover, pressed and soft shades are worked out from these."
+                             Classes="secondary caption wrap" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Colors}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:ThemeColorViewModel">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <Button Classes="color-swatch" Background="{Binding Brush}" controls:Spell.Tip="Pick a colour">
+                          <Button.Flyout>
+                            <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="menu">
+                              <StackPanel Spacing="8" Width="300" Margin="8">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                <ColorView Color="{Binding Color}" IsAlphaEnabled="False" IsAlphaVisible="False" />
+                              </StackPanel>
+                            </Flyout>
+                          </Button.Flyout>
+                        </Button>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13.5" />
+                          <TextBlock Text="{Binding Description}" Classes="secondary caption" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBox Grid.Column="2" Classes="hex" Classes.invalid="{Binding !IsHexValid}" Text="{Binding Hex}" MaxLength="9" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              </StackPanel>
+
+              <!-- Hard to read: say so (it can still be saved) -->
+              <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding HasContrastWarning}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                  <ui:LucideIcon Kind="TriangleAlert" Size="16" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Top" Margin="0,0,0,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding ContrastWarning}" Classes="wrap" FontSize="13" />
+                </Grid>
+              </ui:SquircleBorder>
+            </StackPanel>
+            </Panel>
+          </Panel>
+          </Panel>
+
+          <!-- Discover -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsDiscover}">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Open projects beside the results" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary caption wrap"
+                           Text="A project opens in a panel on the right, so the list stays in view. Off: projects open as a full page." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding DiscoverProjectPanel}" />
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Tidy project names" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary caption wrap"
+                           Text="Leaves out the loaders a name lists and an abbreviation of itself: Sodium (Fabric) shows as Sodium, Just Enough Items (JEI) as Just Enough Items. Searching still finds them by the full name." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding TidyProjectNames}" />
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Skip badge rows in the panel" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary caption wrap"
+                           Text="When a description opens with two or more linked badges before any text, the panel beside the results leaves them out. The full page still shows them." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding TrimDescriptionBadges}" />
+            </Grid>
+          </StackPanel>
+
+          <!-- Recommendations -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsRecommendations}">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock controls:Spell.Text="Personalized picks" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary caption wrap"
+                           Text="Home learns from what you install, open and search, and works out its picks on this PC. What it learns stays in a file here and is never sent anywhere. Off: popular picks for your versions." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding PersonalizedRecommendations}" />
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Banner pictures" FontWeight="SemiBold" />
+                <TextBlock Classes="secondary caption wrap"
+                           controls:Spell.Text="Shows each pick's banner. They load from Modrinth for the cards you see, so its image server can tell what you were shown. Off: cards use the project's icon colours." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding RecommendationBanners}" />
+            </Grid>
+            <Border Classes="divider" />
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock controls:Spell.Text="Forget what Modal learned" FontWeight="SemiBold" />
+                <TextBlock Text="Deletes your viewing, install and search history used for recommendations." Classes="secondary caption wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="Forget" Command="{Binding ForgetTasteCommand}" IsEnabled="{Binding PersonalizedRecommendations}" />
+            </Grid>
+          </StackPanel>
+
+          <!-- Game -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsGame}">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Memory" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding SystemMemoryText}" Classes="secondary caption" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding MemoryText}" FontWeight="SemiBold" Classes="accent" VerticalAlignment="Center" />
+              </Grid>
+              <Slider Minimum="1024" Maximum="{Binding MaxMemoryMb}" Value="{Binding MemoryMb}"
+                      SmallChange="256" LargeChange="1024" TickFrequency="512" IsSnapToTickEnabled="True" />
+            </StackPanel>
+
+            <Border Classes="divider" />
+
+            <StackPanel Spacing="8">
+              <TextBlock Text="Java" FontWeight="SemiBold" />
+              <TextBlock Text="Modal downloads the right Java for each Minecraft version. Only set this if you need a specific one."
+                         Classes="secondary caption wrap" />
+              <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4,0,0">
+                <TextBox Text="{Binding JavaPath}" PlaceholderText="Automatic (recommended)" />
+                <Button Grid.Column="1" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseJavaCommand}" />
+                <Button Grid.Column="2" Margin="8,0,0,0" Classes="ghost icon" Command="{Binding ClearJavaPathCommand}" ToolTip.Tip="Use automatic Java">
+                  <ui:LucideIcon Kind="RotateCcw" />
+                </Button>
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+              <TextBlock Text="Extra JVM arguments" FontWeight="SemiBold" />
+              <TextBox Text="{Binding JvmArguments}" PlaceholderText="Applied to every instance unless it sets its own"
+                       FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" />
+            </StackPanel>
+
+            <Border Classes="divider" />
+
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Custom window size" FontWeight="SemiBold" />
+                <TextBlock Text="Default size of the game window." Classes="secondary caption" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseCustomResolution}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding UseCustomResolution}">
+              <NumericUpDown Value="{Binding WindowWidth}" Minimum="640" Maximum="7680" Increment="10" Width="140" FormatString="0" />
+              <ui:LucideIcon Kind="X" Size="14" Classes="muted" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding WindowHeight}" Minimum="480" Maximum="4320" Increment="10" Width="140" FormatString="0" />
+            </StackPanel>
+
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock controls:Spell.Text="Minimize while playing" FontWeight="SemiBold" />
+                <TextBlock Text="Modal steps out of the way and comes back when the game closes." Classes="secondary caption wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding MinimizeOnLaunch}" />
+            </Grid>
+
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Show snapshots" FontWeight="SemiBold" />
+                <TextBlock Text="Offer development snapshots when creating instances." Classes="secondary caption wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowSnapshots}" />
+            </Grid>
+          </StackPanel>
+
+          <!-- Sync: each thing that can be shared, with where it comes from (an instance, or for folders all of them combined) -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsSync}">
+            <TextBlock Text="Make an instance first: there's nothing to sync with yet." Classes="muted caption wrap" IsVisible="{Binding HasNoInstancesToSync}" />
+
+            <ItemsControl ItemsSource="{Binding SyncOptions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="pages:SyncOptionViewModel">
+                  <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource ModalAccentSoftBrush}"
+                                       VerticalAlignment="Center">
+                      <ui:LucideIcon Kind="{Binding Icon}" Size="17" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Description}" Classes="secondary caption wrap" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" Width="240"
+                              VerticalAlignment="Center">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pages:SyncSourceOption">
+                          <StackPanel Spacing="0">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <ui:LucideIcon Kind="RefreshCw" Size="15" Classes="muted" VerticalAlignment="Top" Margin="0,0,0,0" />
+              <TextBlock Grid.Column="1" Classes="muted caption wrap"
+                         Text="Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost." />
+            </Grid>
+          </StackPanel>
+
+          <!--
+            Modules: a file to add (dropped anywhere on Settings, or chosen), which first shows what it would be able to do;
+            the ones added, each opening to what it may do, its options and its activity; developer mode.
+          -->
+          <!-- A module's own tab: what it draws, in its own words -->
+          <StackPanel IsVisible="{Binding IsModuleSection}" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:SquircleBorder Width="20" Height="20" CornerRadius="6" Background="{Binding SelectedModule.Tint}">
+                <ui:LucideIcon Kind="{Binding SelectedModule.Icon}" Size="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <TextBlock Text="{Binding ModuleNote}" Classes="muted caption" VerticalAlignment="Center" />
+              <comp:VerifiedBadge IsVisible="{Binding SelectedModule.IsVerified}" VerticalAlignment="Center" />
+            </StackPanel>
+            <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding ShowsModuleGate}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ui:LucideIcon Kind="Globe" Size="16" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="wrap" FontSize="12.5" VerticalAlignment="Center" Text="{Binding ModuleGateText}" />
+                <Button Grid.Column="2" Content="I understand" Command="{Binding AgreeModuleNetworkCommand}" />
+              </Grid>
+            </ui:SquircleBorder>
+            <controls:ModuleUiView Node="{Binding SelectedModule.SettingsNode}" Module="{Binding SelectedModule}" Surface="settings" />
+          </StackPanel>
+
+          <Panel IsVisible="{Binding IsModules}">
+          <StackPanel x:Name="ModulesSection" Spacing="16" DataContext="{Binding Modules}" x:DataType="pages:ModulesViewModel">
+
+            <!-- Add one: drop it anywhere on Settings, or choose it (what it asks for then pops up in the middle) -->
+            <ui:SquircleBorder Classes="module-drop" Classes.over="{Binding IsDropTarget}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <ui:SquircleBorder Classes="tile" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource ModalAccentSoftBrush}">
+                  <ui:LucideIcon Kind="Upload" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </ui:SquircleBorder>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Add a module" FontWeight="SemiBold" />
+                  <TextBlock Text="Drop a .modalmodule file anywhere here, or choose one." Classes="secondary caption wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="Choose file…" Command="{Binding ChooseFileCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </ui:SquircleBorder>
+
+            <!-- The ones added -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasItems}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Added" Classes="overline" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding OnCount}" Classes="muted caption" VerticalAlignment="Center" />
+              </Grid>
+              <ui:SquircleBorder Classes="module-list">
+                <ItemsControl ItemsSource="{Binding Items}" controls:Reveal.Stagger="True">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModuleViewModel">
+                      <StackPanel Classes="module-row" Classes.dimmed="{Binding IsDimmed}" Classes.open="{Binding IsExpanded}">
+                        <Border Classes="divider module-rule" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="16" Margin="16,16,16,16">
+                          <ui:SquircleBorder Classes="module-icon" Background="{Binding Tint}" VerticalAlignment="Center">
+                            <ui:LucideIcon Kind="{Binding Icon}" />
+                          </ui:SquircleBorder>
+                          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <ui:SquircleBorder Classes="badge"><TextBlock Text="{Binding Version}" /></ui:SquircleBorder>
+                              <comp:VerifiedBadge IsVisible="{Binding IsVerified}" VerticalAlignment="Center" />
+                              <ui:SquircleBorder Classes="badge dev" IsVisible="{Binding IsDev}"><TextBlock Text="Developer" /></ui:SquircleBorder>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding StatusText}" Classes="caption module-status" IsVisible="{Binding HasStatus}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Description}" Classes="secondary caption" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                       ToolTip.Tip="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                          </StackPanel>
+                          <Button Grid.Column="2" Classes="ghost icon module-more" Width="32" Height="32" VerticalAlignment="Center"
+                                  Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Details">
+                            <ui:LucideIcon Kind="ChevronRight" Size="16" />
+                          </Button>
+                          <ToggleSwitch Grid.Column="3" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanToggle}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Opened: what it may do, its options, what it's been doing -->
+                        <controls:Unfold IsOpen="{Binding IsExpanded}">
+                        <StackPanel Classes="module-detail" Spacing="16" Margin="64,0,16,16">
+                          <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding !IsSupported}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                              <ui:LucideIcon Kind="TriangleAlert" Size="16" VerticalAlignment="Top" />
+                              <TextBlock Grid.Column="1" Text="{Binding UnsupportedText}" Classes="wrap" FontSize="12.5" />
+                            </Grid>
+                          </ui:SquircleBorder>
+                          <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding HasError}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                              <ui:LucideIcon Kind="TriangleAlert" Size="16" VerticalAlignment="Top" />
+                              <TextBlock Grid.Column="1" Text="{Binding Error}" Classes="wrap" FontSize="12.5" />
+                              <Button Grid.Column="2" Classes="ghost" Content="Start again" Padding="8,4" MinHeight="30" VerticalAlignment="Center"
+                                      Command="{Binding RetryCommand}" IsVisible="{Binding IsOn}" />
+                            </Grid>
+                          </ui:SquircleBorder>
+                          <StackPanel Spacing="8">
+                            <TextBlock Text="Allowed to" Classes="overline" />
+                            <TextBlock Text="Nothing beyond its own options and log." Classes="secondary caption wrap" IsVisible="{Binding !HasPermissions}" />
+                            <!-- Each with its switch: turning one off starts it again without it -->
+                            <ui:SquircleBorder Classes="module-permissions" IsVisible="{Binding HasPermissions}">
+                              <ItemsControl ItemsSource="{Binding Permissions}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:ModulePermissionViewModel">
+                                    <StackPanel Classes="permission-item">
+                                      <Border Classes="divider permission-rule" />
+                                      <comp:ModulePermissionRow />
+                                    </StackPanel>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </ui:SquircleBorder>
+                          </StackPanel>
+                          <StackPanel Spacing="8" IsVisible="{Binding HasOptions}">
+                              <TextBlock Text="Options" Classes="overline" />
+                              <ItemsControl ItemsSource="{Binding Options}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:ModuleOptionViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                      <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsVisible="{Binding IsChoice}"
+                                                MinWidth="120" MaxWidth="200" VerticalAlignment="Center" />
+                                      <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsChecked}" IsVisible="{Binding IsToggle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+
+                          <StackPanel Spacing="8" IsVisible="{Binding HasLog}">
+                            <TextBlock Text="Recent activity" Classes="overline" />
+                            <ui:SquircleBorder Classes="module-log">
+                              <ScrollViewer Classes="lines" MaxHeight="150" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Log}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                      <SelectableTextBlock Text="{Binding}" Classes="mono" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </ScrollViewer>
+                            </ui:SquircleBorder>
+                          </StackPanel>
+
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <TextBlock Text="{Binding Byline}" Classes="muted caption mono" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Byline}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                              <Button Classes="ghost" Padding="8,4" MinHeight="30" Command="{Binding SendTestCommand}" IsVisible="{Binding IsDev}"
+                                      ToolTip.Tip="A game stopping after 42 minutes, for this module only">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <ui:LucideIcon Kind="Play" Size="14" />
+                                  <TextBlock Text="Test event" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                              <Button Classes="ghost" Padding="8,4" MinHeight="30" Command="{Binding ReloadCommand}" IsVisible="{Binding IsDev}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <ui:LucideIcon Kind="RotateCw" Size="14" />
+                                  <TextBlock Text="Reload" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                              <Button Classes="ghost danger-text" Padding="8,4" MinHeight="30" Command="{Binding AskRemoveCommand}" IsVisible="{Binding !IsConfirmingRemove}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <ui:LucideIcon Kind="Trash2" Size="14" />
+                                  <TextBlock Text="Remove" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                              <ui:SquircleBorder Classes="confirm" Margin="0" IsVisible="{Binding IsConfirmingRemove}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <TextBlock Text="Remove it and its data?" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                  <Button Classes="ghost" Content="Keep" Padding="8,4" MinHeight="30" Command="{Binding KeepItCommand}" />
+                                  <Button Classes="danger" Content="Remove" Padding="8,4" MinHeight="30" Command="{Binding RemoveCommand}" />
+                                </StackPanel>
+                              </ui:SquircleBorder>
+                            </StackPanel>
+                          </Grid>
+                        </StackPanel>
+                        </controls:Unfold>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ui:SquircleBorder>
+            </StackPanel>
+
+            <!-- Making modules -->
+            <ui:SquircleBorder Classes="module-dev">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                  <ui:SquircleBorder Classes="tile" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource ModalWarningSoftBrush}">
+                    <ui:LucideIcon Kind="SquareTerminal" Foreground="{DynamicResource ModalWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </ui:SquircleBorder>
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="Developer mode" FontWeight="SemiBold" />
+                    <TextBlock Text="Load a module straight from its folder while you write it. It starts again each time you save." Classes="secondary caption wrap" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="2" IsChecked="{Binding DeveloperMode}" VerticalAlignment="Center" />
+                </Grid>
+                <controls:Unfold IsOpen="{Binding DeveloperMode}">
+                <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="56,16,0,0">
+                  <Button Command="{Binding LoadFolderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <ui:LucideIcon Kind="FolderOpen" Size="16" />
+                      <TextBlock Text="Load a folder…" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="ghost" Command="{Binding CreateExampleCommand}" ToolTip.Tip="A small working module, with a README on how modules work">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <ui:LucideIcon Kind="FolderPlus" Size="16" />
+                      <TextBlock Text="Make an example…" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+                </controls:Unfold>
+              </StackPanel>
+            </ui:SquircleBorder>
+          </StackPanel>
+          </Panel>
+
+          <!-- Discord: the switch, then (on) where it stands, a preview, what it says, a button, the app it shows as -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsDiscordSection}">
+            <StackPanel Spacing="8">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Show what you're playing" FontWeight="SemiBold" />
+                  <TextBlock Text="Your Discord profile shows the game you're in and for how long. Modal only tells the Discord app on this PC; Discord shares it with others."
+                             Classes="secondary caption wrap" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding DiscordEnabled}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding DiscordStatusIsGood}">
+                <ui:LucideIcon Kind="Check" Size="15" Classes="accent" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding DiscordStatusText}" Classes="caption" VerticalAlignment="Center" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding DiscordStatusIsProblem}">
+                <ui:LucideIcon Kind="Info" Size="15" Classes="muted" VerticalAlignment="Top" Margin="0,0,0,0" />
+                <TextBlock Grid.Column="1" Text="{Binding DiscordStatusText}" Classes="secondary caption wrap" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="16" IsVisible="{Binding DiscordEnabled}">
+              <!-- Preview: the status as it would look, with the instance played last -->
+              <StackPanel Spacing="8">
+                <ui:SquircleBorder Classes="presence-preview">
+                  <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                      <Panel Width="60" Height="60" VerticalAlignment="Top">
+                        <ui:ModalLogo />
+                      </Panel>
+                      <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PreviewTitle}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding PreviewDetails}" Classes="caption" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasPreviewDetails}" />
+                        <TextBlock Text="{Binding PreviewState}" Classes="caption" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasPreviewState}" />
+                        <TextBlock Text="12:34 elapsed" Classes="secondary caption" IsVisible="{Binding DiscordShowElapsed}" />
+                      </StackPanel>
+                    </Grid>
+                    <ui:SquircleBorder Classes="presence-button" IsVisible="{Binding HasPreviewButton}">
+                      <TextBlock Text="{Binding PreviewButton}" FontWeight="SemiBold" FontSize="12.5" HorizontalAlignment="Center" />
+                    </ui:SquircleBorder>
+                  </StackPanel>
+                </ui:SquircleBorder>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                  <TextBlock Text="{Binding PreviewInstanceNote}" Classes="secondary caption wrap" VerticalAlignment="Center" />
+                  <CheckBox Grid.Column="1" Content="As if on a server" IsChecked="{Binding PreviewOnServer}" />
+                </Grid>
+              </StackPanel>
+
+              <Border Classes="divider" />
+
+              <!-- What it says -->
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="What it says" FontWeight="SemiBold" />
+                    <TextBlock Classes="secondary caption wrap"
+                               Text="Words in braces are filled in while you play. A part in square brackets only shows when its words are known, like [ · on {server}]." />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost" VerticalAlignment="Top" Command="{Binding ResetDiscordLinesCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <ui:LucideIcon Kind="RotateCcw" />
+                      <TextBlock Text="Reset" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                  <TextBlock Text="First line" Classes="secondary" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding DiscordDetails}" MaxLength="200" PlaceholderText="Nothing" />
+                  <TextBlock Grid.Row="1" Text="Second line" Classes="secondary" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DiscordState}" MaxLength="200" PlaceholderText="Nothing" />
+                </Grid>
+                <TextBlock Text="{Binding DiscordWords}" Classes="mono secondary caption" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Time played" FontWeight="SemiBold" />
+                  <TextBlock Text="How long the game has been running." Classes="secondary caption" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding DiscordShowElapsed}" />
+              </Grid>
+
+              <StackPanel Spacing="8">
+                <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="While Modal is open" FontWeight="SemiBold" />
+                    <TextBlock Text="A line of its own when you're in Modal but not playing. Off, nothing shows until a game starts." Classes="secondary caption wrap" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding DiscordShowWhileIdle}" />
+                </Grid>
+                <TextBox Text="{Binding DiscordIdleText}" MaxLength="128" PlaceholderText="Picking what to play" IsVisible="{Binding DiscordShowWhileIdle}" />
+              </StackPanel>
+
+              <Border Classes="divider" />
+
+              <!-- A button for others -->
+              <StackPanel Spacing="8">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="A button" FontWeight="SemiBold" />
+                  <TextBlock Text="Others can click it: your server's website, a modpack's page. Discord doesn't show your own buttons to you."
+                             Classes="secondary caption wrap" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,2*" ColumnSpacing="8">
+                  <TextBox Text="{Binding DiscordButtonLabel}" MaxLength="40" PlaceholderText="Label, like Join us" />
+                  <TextBox Grid.Column="1" Text="{Binding DiscordButtonUrl}" PlaceholderText="https://" />
+                </Grid>
+                <TextBlock Text="{Binding DiscordButtonProblem}" Classes="danger caption wrap" IsVisible="{Binding HasDiscordButtonProblem}" />
+              </StackPanel>
+
+              <!-- Another application: its name is the "Playing …" title -->
+              <StackPanel Spacing="8">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Show as another app" FontWeight="SemiBold" />
+                  <TextBlock Text="The title says Playing Modal. For another, make an application on Discord's developer site, name it (Minecraft, say) and paste its Application ID here."
+                             Classes="secondary caption wrap" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox Text="{Binding DiscordApplicationId}" PlaceholderText="Modal's own" Classes="mono" />
+                  <Button Grid.Column="1" Classes="ghost" Command="{Binding OpenDiscordDeveloperPortalCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Developer site" VerticalAlignment="Center" />
+                      <ui:LucideIcon Kind="ExternalLink" Size="14" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Languages: each a flag, its name, its region; the one in use edged in the accent with a check -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsLanguages}">
+            <TextBlock Classes="secondary caption wrap"
+                       Text="UK English spells Modal's words the British way. The other languages cover Modal's main screens so far, and some only Home and Instances; the rest is still in English. Projects' pages stay as their authors wrote them." />
+            <TextBox Text="{Binding LanguageSearch}" PlaceholderText="Search languages" Padding="8,8,16,8">
+              <TextBox.InnerLeftContent>
+                <ui:LucideIcon Kind="Search" Size="16" Classes="muted" Margin="8,0,0,0" VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+            <TextBlock Classes="secondary caption wrap" IsVisible="{Binding NoLanguageMatches}"
+                       Text="No language by that name yet." />
+            <ItemsControl ItemsSource="{Binding ShownLanguages}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="pages:LanguageChoice">
+                  <Button Theme="{StaticResource ModalCardButton}" HorizontalAlignment="Stretch" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((pages:SettingsViewModel)DataContext).PickLanguageCommand}">
+                    <ui:SquircleBorder Classes="language-choice" Classes.selected="{Binding IsSelected}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <controls:FlagTile Width="60" Height="60" Country="{Binding Country}" Edge="{DynamicResource ModalIconEdgeBrush}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                          <TextBlock Text="{Binding Name}" FontSize="23" FontWeight="Bold" LetterSpacing="-0.4" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Region}" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <ui:SquircleBorder Classes="badge" IsVisible="{Binding IsPartial}" VerticalAlignment="Center">
+                              <TextBlock Text="Home and Instances only" />
+                            </ui:SquircleBorder>
+                          </StackPanel>
+                        </StackPanel>
+                        <ui:SquircleBorder Grid.Column="2" Classes="language-check" VerticalAlignment="Center" IsVisible="{Binding IsSelected}">
+                          <ui:LucideIcon Kind="Check" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </ui:SquircleBorder>
+                      </Grid>
+                    </ui:SquircleBorder>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Mod platforms -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsPlatforms}">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Modrinth" FontWeight="SemiBold" />
+                <TextBlock Text="Ready to use, no setup needed." Classes="secondary caption" />
+              </StackPanel>
+              <ui:SquircleBorder Grid.Column="1" Classes="badge accent">
+                <TextBlock Text="Connected" />
+              </ui:SquircleBorder>
+            </Grid>
+
+            <Border Classes="divider" />
+
+            <StackPanel Spacing="8">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="CurseForge" FontWeight="SemiBold" />
+                  <TextBlock Classes="secondary caption wrap" Text="CurseForge needs a free personal API key for now. Thanks for adding one!" />
+                </StackPanel>
+                <ui:SquircleBorder Grid.Column="1" Classes="badge accent" IsVisible="{Binding HasCurseForgeKey}">
+                  <TextBlock Text="Connected" />
+                </ui:SquircleBorder>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasCurseForgeKey}">
+                <TextBlock Text="{Binding CurseForgeKeyPreview}" Classes="mono secondary" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding RemoveCurseForgeKeyCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Trash2" />
+                    <TextBlock Text="Remove key" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+
+              <StackPanel Spacing="8" IsVisible="{Binding !HasCurseForgeKey}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Text="{Binding CurseForgeKeyInput}" PasswordChar="•" PlaceholderText="Paste your CurseForge API key" />
+                  <Button Grid.Column="1" Classes="accent" Margin="8,0,0,0" MinWidth="100" Command="{Binding SaveCurseForgeKeyCommand}">
+                    <Panel>
+                      <TextBlock Text="Connect" IsVisible="{Binding !IsValidatingKey}" VerticalAlignment="Center" />
+                      <ui:LucideIcon Kind="LoaderCircle" Classes="spin" IsVisible="{Binding IsValidatingKey}" />
+                    </Panel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="ghost" Margin="4,0,0,0" Command="{Binding OpenCurseForgeConsoleCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Get a key" VerticalAlignment="Center" />
+                      <ui:LucideIcon Kind="ExternalLink" Size="14" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <TextBlock Text="{Binding KeyError}" Classes="danger caption wrap" IsVisible="{Binding KeyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- About -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsAbout}">
+            <Grid ColumnDefinitions="Auto,*">
+              <ui:ModalLogo Width="52" Height="52" />
+              <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="4">
+                <TextBlock FontWeight="SemiBold" FontSize="15">
+                  <Run Text="Modal " /><Run Text="{Binding Version}" />
+                </TextBlock>
+                <TextBlock Text="A Minecraft launcher" Classes="secondary caption" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" />
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Data folder" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding DataFolder}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Grid.Column="1" Command="{Binding OpenDataFolderCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="FolderOpen" />
+                  <TextBlock Text="Open" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Welcome tour" FontWeight="SemiBold" />
+                <TextBlock Text="How Modal works in three steps, and signing in." Classes="secondary caption wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Command="{Binding ShowWelcomeTourCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Sparkles" />
+                  <TextBlock Text="Show again" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Grid Classes="setting" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Usage log" FontWeight="SemiBold" />
+                <TextBlock Text="Writes down which screens you use and what you click, to find problems later. It stays on this PC: nothing is sent anywhere."
+                           Classes="secondary caption wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding OpenUsageLogCommand}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="FolderOpen" />
+                  <TextBlock Text="Open" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <ToggleSwitch Grid.Column="2" IsChecked="{Binding KeepUsageLog}" VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="divider" />
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <TextBlock Text="Credits" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding ToggleLicenseTextsCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="FileText" />
+                    <Panel>
+                      <TextBlock Text="Show license texts" VerticalAlignment="Center" IsVisible="{Binding !ShowLicenseTexts}" />
+                      <TextBlock Text="Hide license texts" VerticalAlignment="Center" IsVisible="{Binding ShowLicenseTexts}" />
+                    </Panel>
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="“animate” skill by Emil Kowalski" />
+                <TextBlock Classes="muted caption wrap" Text="MIT License. Copyright (c) 2026 Emil Kowalski." />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="“impeccable” skill by Paul Bakaus (pbakaus)" />
+                <WrapPanel>
+                  <TextBlock Classes="muted caption" Text="Apache License 2.0. Copyright 2025 Paul Bakaus. " VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://github.com/pbakaus/impeccable">
+                    <TextBlock Classes="caption" Text="github.com/pbakaus/impeccable" TextDecorations="Underline" />
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="“unslop” skill by Damir Sokolovsky (@heydamir)" />
+                <WrapPanel>
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://heydamir.design/unslop">
+                    <TextBlock Classes="caption" Text="heydamir.design/unslop" TextDecorations="Underline" />
+                  </Button>
+                  <TextBlock Classes="muted caption" Text=". Licensed under " VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://creativecommons.org/licenses/by/4.0/">
+                    <TextBlock Classes="caption" Text="CC BY 4.0" TextDecorations="Underline" />
+                  </Button>
+                  <TextBlock Classes="muted caption" Text=". Not modified." VerticalAlignment="Center" />
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="Onest typeface by Dmitri Voloshin and Andrey Kudryavtsev" />
+                <WrapPanel>
+                  <TextBlock Classes="muted caption" Text="SIL Open Font License 1.1. Copyright 2021 The Onest Project Authors. " VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://github.com/simpals/onest">
+                    <TextBlock Classes="caption" Text="github.com/simpals/onest" TextDecorations="Underline" />
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="Theme fonts: Atkinson Hyperlegible Next, DM Sans, Figtree, Inter, Manrope, Nunito, Outfit, Plus Jakarta Sans, Rubik, Sora, Space Grotesk and Work Sans" />
+                <TextBlock Classes="muted caption wrap" Text="SIL Open Font License 1.1, each by its own authors. Resized to fit Modal; full licences under Show license texts." />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="“Performized” icon by Bloci Studios, on the empty Instances page" />
+                <WrapPanel>
+                  <TextBlock Classes="muted caption" Text="MIT License. Copyright (c) Bloci Studios. " VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://modrinth.com/modpack/performized">
+                    <TextBlock Classes="caption" Text="modrinth.com/modpack/performized" TextDecorations="Underline" />
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="secondary caption wrap" Text="“Mellow” shaders by TheCMK, used for the installer’s picture" />
+                <WrapPanel>
+                  <TextBlock Classes="muted caption" Text="MIT License. Copyright (c) 2026 TheCMK. " VerticalAlignment="Center" />
+                  <Button Theme="{StaticResource ModalLinkButton}" VerticalAlignment="Center" Command="{Binding OpenCreditLinkCommand}" CommandParameter="https://modrinth.com/shader/mellow">
+                    <TextBlock Classes="caption" Text="modrinth.com/shader/mellow" TextDecorations="Underline" />
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <Border CornerRadius="10" Padding="16,16" IsVisible="{Binding ShowLicenseTexts}"
+                      Background="{DynamicResource ModalSubtleFillBrush}">
+                <SelectableTextBlock Text="{Binding LicenseTexts}" TextWrapping="Wrap" FontSize="11.5"
+                                     FontFamily="Cascadia Mono, Consolas, Menlo, monospace"
+                                     Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+              </Border>
+            </StackPanel>
+            <TextBlock Classes="muted caption wrap"
+                       Text="Icons by Lucide (ISC). Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB." />
+          </StackPanel>
+        </Panel>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Modal.Installer</RootNamespace>
+    <AssemblyName>ModalSetup</AssemblyName>
+    <ApplicationIcon>..\Modal\Assets\modal.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- Set by build/build.ps1: the zipped, published launcher that gets installed. -->
+    <PayloadPath Condition="'$(PayloadPath)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\payload.zip</PayloadPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\Modal\Assets\modal.ico" Link="Assets\modal.ico" />
+    <!-- The side panel's picture: a Minecraft scene rendered with the Mellow shaders (credited in the panel) -->
+    <AvaloniaResource Include="Assets\side-scene.jpg" />
+    <EmbeddedResource Include="$(PayloadPath)" LogicalName="payload.zip" Condition="Exists('$(PayloadPath)')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modal.Core\Modal.Core.csproj" />
+    <ProjectReference Include="..\Modal.UI\Modal.UI.csproj" />
+  </ItemGroup>
+
+</Project>

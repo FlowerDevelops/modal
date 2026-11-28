@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:dialogs="using:Modal.ViewModels.Dialogs"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:art="using:Modal.Controls.InstanceIcons"
+             xmlns:conv="using:Modal.Converters"
+             x:Class="Modal.Views.Dialogs.InstallTargetView"
+             x:DataType="dialogs:InstallTargetViewModel"
+             Width="480">
+
+  <StackPanel Margin="32,24,32,24" Spacing="24">
+    <Grid ColumnDefinitions="Auto,*">
+      <ui:SquircleBorder Classes="tile" Width="44" Height="44" VerticalAlignment="Top" Background="{DynamicResource ModalAccentSoftBrush}">
+        <ui:LucideIcon Kind="{Binding Icon}" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="8">
+        <TextBlock Text="{Binding Title}" Classes="h2" TextWrapping="Wrap" MaxLines="2" />
+        <TextBlock Text="{Binding Message}" Classes="secondary wrap" FontSize="13" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Instance -->
+    <StackPanel Spacing="8" IsVisible="{Binding HasInstances}">
+      <TextBlock Text="Instance" Classes="secondary caption" FontWeight="Medium" />
+      <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding SelectedInstance}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:InstanceViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:SquircleBorder Classes="tile" Width="24" Height="24" CornerRadius="6" ClipToBounds="True"
+                                 Background="{Binding Loader, Converter={x:Static conv:LoaderBrushConverter.Instance}, ConverterParameter=soft}">
+                <art:InstanceIconView Instance="{Binding}" GlyphSize="14" />
+              </ui:SquircleBorder>
+              <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Subtitle}" Classes="muted caption" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+
+    <!-- World (data packs) -->
+    <StackPanel Spacing="8" IsVisible="{Binding HasWorlds}">
+      <TextBlock Text="World" Classes="secondary caption" FontWeight="Medium" />
+      <ComboBox ItemsSource="{Binding Worlds}" SelectedItem="{Binding SelectedWorld}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+    <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding HasNoWorlds}">
+      <Grid ColumnDefinitions="Auto,*">
+        <ui:LucideIcon Kind="Globe" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Top" />
+        <TextBlock Grid.Column="1" Margin="16,0,0,0" Classes="wrap" FontSize="13"
+                   Text="This instance has no worlds yet. Play it once and create a world, then add the data pack." />
+      </Grid>
+    </ui:SquircleBorder>
+
+    <!-- No instances -->
+    <ui:SquircleBorder Classes="notice" IsVisible="{Binding !HasInstances}">
+      <Grid ColumnDefinitions="Auto,*">
+        <ui:LucideIcon Kind="Info" Classes="accent" VerticalAlignment="Top" />
+        <TextBlock Grid.Column="1" Margin="16,0,0,0" Classes="wrap" FontSize="13" Text="{Binding EmptyText}" />
+      </Grid>
+    </ui:SquircleBorder>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Classes="accent" Command="{Binding NewInstanceCommand}" IsVisible="{Binding !HasInstances}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Plus" />
+          <TextBlock Text="New instance" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Classes="accent" Command="{Binding ConfirmCommand}" IsVisible="{Binding HasInstances}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="{Binding Icon}" />
+          <TextBlock Text="{Binding ConfirmText}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="using:Modal.ViewModels.Dialogs"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Dialogs.ModpackChangesView"
+             x:DataType="dialogs:ModpackChangesViewModel"
+             Width="620">
+
+  <UserControl.Resources>
+    <!-- A project in the changes: its icon, name (and kind, if it isn't a mod), and its file before and after -->
+    <DataTemplate x:Key="ChangeRow" x:DataType="dialogs:ModpackChangeRow">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,4">
+        <ui:SquircleBorder Classes="tile" Width="30" Height="30" CornerRadius="9" ClipToBounds="True" VerticalAlignment="Top"
+                           Background="{DynamicResource ModalSubtleFillHoverBrush}">
+          <Panel>
+            <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" />
+            <ui:LucideIcon Kind="Puzzle" Size="15" Classes="muted" IsVisible="{Binding HasNoIcon}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ui:SquircleBorder Classes="icon-edge" CornerRadius="{Binding $parent[ui:SquircleBorder].CornerRadius}" />
+          </Panel>
+        </ui:SquircleBorder>
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="400" />
+            <ui:SquircleBorder Classes="badge" IsVisible="{Binding HasKind}">
+              <TextBlock Text="{Binding Kind}" />
+            </ui:SquircleBorder>
+          </StackPanel>
+          <TextBlock Text="{Binding Files}" Classes="muted caption" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11.5"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilesTip}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <!-- What a version of the pack changes, against the one installed: Minecraft and the loader, then project by project -->
+  <DockPanel Margin="32,24,32,24">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,16">
+      <TextBlock Text="{Binding Title}" Classes="h2" TextWrapping="Wrap" MaxLines="2" />
+      <TextBlock Text="{Binding ComparedWith}" Classes="secondary caption" IsVisible="{Binding ShowChanges}" />
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,0">
+      <Button Classes="ghost" Command="{Binding BackCommand}" Padding="16,0,16,0" MinHeight="38">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="ArrowLeft" Size="15" />
+          <TextBlock Text="Versions" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Classes="accent" Command="{Binding InstallCommand}" IsVisible="{Binding !IsInstalledVersion}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Download" />
+          <TextBlock Text="{Binding InstallText}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Panel>
+      <StackPanel Spacing="8" IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,32">
+        <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="22" HorizontalAlignment="Center" />
+        <TextBlock Text="Reading both versions of the pack" Classes="secondary caption" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding HasError}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <ui:LucideIcon Kind="WifiOff" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Text="{Binding Error}" Classes="wrap" FontSize="13" />
+        </Grid>
+      </ui:SquircleBorder>
+
+      <ui:SquircleBorder Classes="notice" IsVisible="{Binding UnknownInstalled}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <ui:LucideIcon Kind="Info" Classes="accent" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Classes="wrap" FontSize="13"
+                     Text="Modal doesn't know which version of the pack this instance has (it came from a file), so it can't compare. Installing still keeps what you've added." />
+        </Grid>
+      </ui:SquircleBorder>
+
+      <ScrollViewer MaxHeight="460" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ShowChanges}">
+        <StackPanel Spacing="24">
+          <!-- The game and loader, when they change -->
+          <StackPanel Spacing="8">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="HasGameChange" />
+                <Binding Path="HasLoaderChange" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" IsVisible="{Binding HasGameChange}">
+              <ui:LucideIcon Kind="Gamepad2" Size="15" Classes="muted" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding GameChange}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GameChangeNote}" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding HasLoaderChange}">
+              <ui:LucideIcon Kind="Layers" Size="15" Classes="muted" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding LoaderChange}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+
+          <TextBlock Text="These versions ship the same files." Classes="secondary" IsVisible="{Binding NothingChanges}" />
+
+          <StackPanel Spacing="8" IsVisible="{Binding HasUpdated}">
+            <TextBlock Text="{Binding UpdatedTitle}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Updated}" ItemTemplate="{StaticResource ChangeRow}" />
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding HasAdded}">
+            <TextBlock Text="{Binding AddedTitle}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Added}" ItemTemplate="{StaticResource ChangeRow}" />
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding HasRemoved}">
+            <TextBlock Text="{Binding RemovedTitle}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Removed}" ItemTemplate="{StaticResource ChangeRow}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

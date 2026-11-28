@@ -1,0 +1,1400 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Modal.UI.Controls"
+        xmlns:conv="using:Avalonia.Controls.Converters"
+        xmlns:controls="using:Modal.Controls"
+        xmlns:mv="using:Modal.Views"
+        xmlns:mvc="using:Modal.Views.Components"
+        xmlns:mvd="using:Modal.Views.Dialogs"
+        xmlns:mvf="using:Modal.Views.Files"
+        xmlns:mvp="using:Modal.Views.Pages">
+
+  <!--
+    App-specific styles. Motion is deliberately limited to: page transitions, the dialog pop-in,
+    toast slide-in, card hover lift, the sidebar's bar gliding to the page opened (NavIndicator) and its rows giving
+    when pressed, and the spinner while work is running.
+  -->
+
+  <!-- The font (the theme's, see FontService): every window, menu and tooltip, and through them all their text -->
+  <Style Selector=":is(TopLevel)">
+    <Setter Property="FontFamily" Value="{DynamicResource ModalFontFamily}" />
+  </Style>
+  <!-- Virtualized lists fill what's visible at any interface size (see ViewportFix) -->
+  <Style Selector="VirtualizingStackPanel">
+    <Setter Property="controls:ViewportFix.IsEnabled" Value="True" />
+  </Style>
+  <!--
+    A short list inside a page that scrolls (its own scrolling off): every row is made. Virtualized, it made only the
+    rows it took to be in view, and inside the page's scroller (under the interface size especially) it took too few:
+    Home showed three of six recent instances, and one after scrolling down to them.
+  -->
+  <Style Selector="ListBox.in-page">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
+  <!--
+    Plain item lists don't clip: their cards lift a few pixels on hover, and the first row's top edge would be cut off.
+    (Scrolling lists still clip at their ScrollViewer; skeleton lists that need clipping set it themselves.)
+  -->
+  <Style Selector="ItemsControl">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
+
+  <!--
+    Lists in a rounded box ("boxed"): their content keeps 12 above the first item and 20 on the right, and the scroll bar
+    runs from the first item's top to the last one's bottom (the bar's track sits 2 inside it), its thumb centred in
+    those 20 (the bar is 12 wide with the thumb in its middle: 4 + 6 = 10).
+  -->
+  <Style Selector="mvp|DiscoverView ScrollViewer.boxed /template/ ScrollBar#PART_VerticalScrollBar, mvp|DiscoverView ListBox.boxed /template/ ScrollViewer /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,8,4,8" />
+  </Style>
+  <!-- The project panel's content keeps 20 all round -->
+  <Style Selector="mvp|ProjectPanelView ScrollViewer.boxed-20 /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Margin" Value="0,16,4,16" />
+  </Style>
+
+  <!-- A field whose value was turned down (a key CurseForge refused): its edge in the danger colour, focused or not -->
+  <Style Selector="mvp|DiscoverView TextBox.invalid, mvp|SettingsView TextBox.invalid, mvp|DiscoverView TextBox.invalid:focus, mvp|SettingsView TextBox.invalid:focus, mvp|DiscoverView TextBox.invalid:pointerover, mvp|SettingsView TextBox.invalid:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalDangerBrush}" />
+  </Style>
+
+  <!-- The version picker beside Play: a quiet box with the version in use; in its menu, versions not here yet are grey -->
+  <Style Selector="mvp|InstanceDetailView Button.version-picker">
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.version-choice.missing">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- A modpack's version in its Update list: a row of its own, the installed one edged in the accent -->
+  <Style Selector="mvd|ModpackVersionsView ui|SquircleBorder.version-row">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,8,16,8" />
+  </Style>
+  <Style Selector="mvd|ModpackVersionsView Button:pointerover ui|SquircleBorder.version-row">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+  </Style>
+  <Style Selector="mvd|ModpackVersionsView ui|SquircleBorder.version-row.installed, mvd|ModpackVersionsView Button:pointerover ui|SquircleBorder.version-row.installed">
+    <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+
+  <!-- A project's icon in Discover: an edge drawn over the picture (inside the tile, so it follows its corners) -->
+  <Style Selector="ui|SquircleBorder.icon-edge">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalIconEdgeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Discover's CurseForge key prompt: lined up with the page's title (Lines' region starts at the sidebar's edge) -->
+  <Style Selector="mvp|DiscoverView StackPanel.key-prompt">
+    <Setter Property="MaxWidth" Value="560" />
+    <Setter Property="Margin" Value="0,40,0,32" />
+  </Style>
+  <Style Selector="Window.lines mvp|DiscoverView StackPanel.key-prompt">
+    <Setter Property="MaxWidth" Value="592" />
+    <Setter Property="Margin" Value="32,40,32,32" />
+  </Style>
+
+  <!-- ===================================================================== Sidebar buttons -->
+  <Style Selector="ui|SquircleBorder#Sidebar Button.nav">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="MinHeight" Value="0" />
+    <!-- Like the pages above it: regular weight (buttons are otherwise semibold) -->
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar Button.nav:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar Button.nav.active">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <!-- Pressed: gives a little, like the pages above it (the usual 0.97 is a lot on a row the sidebar's width) -->
+  <Style Selector="ui|SquircleBorder#Sidebar Button.nav:pressed, ui|SquircleBorder#Sidebar Button.account:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.98)" />
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar Button.nav.active:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+
+  <!--
+    The sidebar, full or compact (dragged narrow): compact shows icons only, centred, with each name as a tooltip
+    (tooltips only there: next to the names they'd only repeat them). The activity card becomes a single icon.
+  -->
+  <!-- Its own colour in Cards (Lines puts it on the window's, with only its edge line between) -->
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar">
+    <Setter Property="Background" Value="{DynamicResource ModalSidebarBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar Panel.compact-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar.compact Panel.compact-only">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar.compact Panel.full-only, ui|SquircleBorder#Sidebar.sidebar.compact StackPanel.full-only, ui|SquircleBorder#Sidebar.sidebar.compact TextBlock.full-only, ui|SquircleBorder#Sidebar.sidebar.compact ui|LucideIcon.full-only">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!--
+    The logo and name: starting exactly where the page icons below start (the list's 8, the marker's gutter of 8 and a
+    row's 16). Compact (below, later in the file so it wins) shows the logo alone, centred over the icons.
+  -->
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar StackPanel.brand">
+    <Setter Property="Margin" Value="32,4,0,0" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar.compact StackPanel.brand">
+    <Setter Property="Margin" Value="0,4,0,0" />
+    <Setter Property="Spacing" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar.compact Button.nav">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar.compact StackPanel.navitem">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <!--
+    The narrow sidebar names its rows with one tip of its own that slides from row to row (SidebarTip, in the shell):
+    their own tooltips stay off, wide or narrow.
+  -->
+  <Style Selector="ui|SquircleBorder#Sidebar.sidebar Button.navtip, ui|SquircleBorder#Sidebar.sidebar Panel.navtip">
+    <Setter Property="ToolTip.ServiceEnabled" Value="False" />
+  </Style>
+
+  <Style Selector="ui|SquircleBorder#Sidebar Button.account">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="ui|SquircleBorder#Sidebar Button.account:pointerover, ui|SquircleBorder#Sidebar Button.account.active">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+  </Style>
+
+  <!-- Large card-like action buttons on the home page -->
+  <Style Selector="mvp|HomeView Button.quick">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+  <Style Selector="mvp|HomeView Button.quick:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.99)" />
+  </Style>
+
+  <!-- ===================================================================== Creators -->
+  <!-- A project's creator next to its title: as prominent as the title, lighting up when it links to a profile -->
+  <Style Selector="mvp|DiscoverView Button.creator">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.creator:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <!-- Overlapping avatars: each gets a ring in the card's colour so the stack reads as separate faces -->
+  <Style Selector="ui|SquircleBorder.avatar">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+
+  <!-- ===================================================================== Filter chips -->
+  <!-- Small toggles (a project's Minecraft versions, platforms and release channels) -->
+  <Style Selector="mvp|ProjectDetailView Button.chip, mvp|ProjectPanelView Button.chip, mvp|ServerDetailView Button.chip">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="mvp|ProjectDetailView Button.chip:pointerover, mvp|ProjectPanelView Button.chip:pointerover, mvp|ServerDetailView Button.chip:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="mvp|ProjectDetailView Button.chip:pressed, mvp|ProjectPanelView Button.chip:pressed, mvp|ServerDetailView Button.chip:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.95)" />
+  </Style>
+  <Style Selector="mvp|ProjectDetailView Button.chip.selected, mvp|ProjectPanelView Button.chip.selected, mvp|ServerDetailView Button.chip.selected, mvp|ProjectDetailView Button.chip.selected:pointerover, mvp|ProjectPanelView Button.chip.selected:pointerover, mvp|ServerDetailView Button.chip.selected:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <!-- Shown for information only (e.g. a project's single platform) -->
+  <Style Selector="mvp|ProjectDetailView Button.chip.static, mvp|ProjectPanelView Button.chip.static, mvp|ServerDetailView Button.chip.static">
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- ===================================================================== Pickers and menus -->
+  <!-- A button that shows the current choice and opens a menu (Discover's instance picker) -->
+  <Style Selector="mvp|DiscoverView Button.picker">
+    <Setter Property="Padding" Value="8,8,16,8" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- A full-width row inside a popup menu -->
+  <Style Selector="Button.menu-row">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="8,8" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="Button.menu-row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+  </Style>
+  <Style Selector="Button.menu-row:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Button.menu-row.current, Button.menu-row.current:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+
+  <!-- A split button's menu half: its chevron turns up while the menu is open -->
+  <Style Selector="Button.split-menu > ui|LucideIcon">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+  <Style Selector="Button.split-menu:flyout-open > ui|LucideIcon">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+
+  <!-- A menu's choice of one (Add content's platforms): a ring, filled in the accent for the one picked -->
+  <Style Selector="Panel.radio">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Panel.radio > Ellipse.ring">
+    <Setter Property="Stroke" Value="{DynamicResource ModalBorderStrongBrush}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+  </Style>
+  <Style Selector="Panel.radio > Ellipse.dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Panel.radio.on > Ellipse.ring">
+    <Setter Property="Stroke" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <Style Selector="Panel.radio.on > Ellipse.dot">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Popup menus: raised card with a soft shadow -->
+  <Style Selector="FlyoutPresenter.menu">
+    <Setter Property="Background" Value="{DynamicResource ModalRaisedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="8" />
+    <!-- 420 × 560 at 100%, grown with the interface size (UiScale) -->
+    <Setter Property="MaxWidth" Value="{DynamicResource ModalMenuMaxWidth}" />
+    <Setter Property="MaxHeight" Value="{DynamicResource ModalMenuMaxHeight}" />
+    <!-- A row too long for the menu is cut short, never scrolled sideways -->
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+
+  <!-- ===================================================================== Skin editor -->
+  <Style Selector="Button.tool">
+    <Setter Property="Height" Value="38" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Button.tool:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="Button.tool:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+  </Style>
+  <Style Selector="Button.tool.active, Button.tool.active:pointerover, Button.tool.active:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+
+  <!-- The colour picker's swatch (Fluent's, with squircle corners on the left to match the button) -->
+  <Style Selector="ColorPicker">
+    <Style.Resources>
+      <conv:CornerRadiusFilterConverter x:Key="ModalLeftCorners" Filter="TopLeft, BottomLeft" />
+      <conv:ToBrushConverter x:Key="ModalToBrush" />
+    </Style.Resources>
+    <Setter Property="Content">
+      <Template>
+        <Panel>
+          <ui:SquircleBorder Background="{DynamicResource ColorControlCheckeredBackgroundBrush}"
+                             CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource ModalLeftCorners}}"
+                             Margin="0,0,0,0" />
+          <ui:SquircleBorder Background="{TemplateBinding HsvColor, Converter={StaticResource ModalToBrush}}"
+                             CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource ModalLeftCorners}}"
+                             Margin="0,0,0,0" />
+        </Panel>
+      </Template>
+    </Setter>
+  </Style>
+
+  <!--
+    The colour picker's tabs (spectrum, palette, sliders) as Modal's own segmented choice rather than Fluent's grey strip
+    with a pipe: a soft track with the picked one raised (Cards), or labels with the accent line under the picked one
+    (Lines, in LinesMode.axaml). Every selector goes through the window's layout class: Fluent's template sets these
+    parts itself, and only a style with a condition outranks that.
+  -->
+  <!-- Its tabs as wide as the picker (Fluent fixes them at 350, wider than Modal's flyouts, so they'd hang off the edges) -->
+  <Style Selector="Window.lines ColorView /template/ TabControl#PART_TabControl, Window:not(.lines) ColorView /template/ TabControl#PART_TabControl">
+    <Setter Property="Width" Value="NaN" />
+  </Style>
+  <Style Selector="Window.lines ColorView TabItem, Window:not(.lines) ColorView TabItem">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="Window.lines ColorView TabItem:pointerover, Window:not(.lines) ColorView TabItem:pointerover, Window.lines ColorView TabItem:selected, Window:not(.lines) ColorView TabItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="Window:not(.lines) ColorView /template/ Border#TabBackgroundBorder">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="Window:not(.lines) ColorView TabItem /template/ Border#PART_LayoutRoot, Window:not(.lines) ColorView TabItem:pointerover /template/ Border#PART_LayoutRoot, Window:not(.lines) ColorView TabItem:pressed /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Margin" Value="4" />
+  </Style>
+  <Style Selector="Window:not(.lines) ColorView TabItem:selected /template/ Border#PART_LayoutRoot, Window:not(.lines) ColorView TabItem:selected:pointerover /template/ Border#PART_LayoutRoot, Window:not(.lines) ColorView TabItem:selected:pressed /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+  </Style>
+  <Style Selector="Window:not(.lines) ColorView TabItem /template/ Border#PART_SelectedPipe, Window:not(.lines) ColorView TabItem:selected /template/ Border#PART_SelectedPipe">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="mvp|SkinEditorView Button.swatch">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+  </Style>
+  <Style Selector="mvp|SkinEditorView Button.swatch:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="mvp|SkinEditorView Button.swatch:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.92)" />
+  </Style>
+
+  <!-- ===================================================================== Dialog layer -->
+  <Style Selector="Panel#DialogLayer">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#DialogLayer.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+  <Style Selector="Panel#DialogLayer > ui|SquircleBorder#DialogCard">
+    <Setter Property="RenderTransform" Value="translateY(10px) scale(0.97)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.24" Easing="{StaticResource ModalEaseOut}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#DialogLayer.open > ui|SquircleBorder#DialogCard">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <!-- The welcome tour: there from the start; when it's over it fades away, growing very slightly, onto Modal -->
+  <Style Selector="Panel#OnboardingLayer">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="RenderTransform" Value="scale(1.02)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.4" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="{StaticResource ModalEaseOut}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#OnboardingLayer.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Window.reduce-motion Panel#OnboardingLayer">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Window.reduce-motion ui|Skeleton">
+    <Setter Property="IsAnimated" Value="False" />
+  </Style>
+  <!-- Navigation lists: the open page's bar only fades in (no growing), and rows don't give when pressed -->
+  <Style Selector="Window.reduce-motion ListBoxItem /template/ ui|SquircleBorder#PART_Indicator">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Window.reduce-motion ListBoxItem:pressed /template/ Panel#PART_Lift, Window.reduce-motion ListBoxItem.held /template/ Panel#PART_Lift, Window.reduce-motion ui|SquircleBorder#Sidebar Button.nav:pressed, Window.reduce-motion ui|SquircleBorder#Sidebar Button.account:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Window.reduce-motion Panel#DialogLayer, Window.reduce-motion Panel#DialogLayer > ui|SquircleBorder#DialogCard">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+
+  <!-- ===================================================================== Image viewer -->
+  <Style Selector="Panel#LightboxLayer">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#LightboxLayer.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+  <Style Selector="Window.reduce-motion Panel#LightboxLayer">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <!-- The backdrop goes fully black and the controls step aside while a picture is zoomed in -->
+  <Style Selector="Panel#LightboxLayer > ui|SquircleBorder#LightboxScrim">
+    <Setter Property="Background" Value="#F0060809" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.25" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#LightboxLayer.zoomed > ui|SquircleBorder#LightboxScrim">
+    <Setter Property="Background" Value="#FF000000" />
+  </Style>
+  <Style Selector="Panel#LightboxLayer > Grid#LightboxChrome">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#LightboxLayer.zoomed > Grid#LightboxChrome">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <Style Selector="Panel#LightboxLayer Panel.filmstrip">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Panel#LightboxLayer Button:pointerover > Panel.filmstrip">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+  <Style Selector="Panel#LightboxLayer Panel.filmstrip.current">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Panel#LightboxLayer Panel.filmstrip > ui|SquircleBorder.ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+  </Style>
+  <Style Selector="Panel#LightboxLayer Panel.filmstrip.current > ui|SquircleBorder.ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+
+  <!-- ===================================================================== Toasts -->
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast">
+    <!-- Floating: a shadow gives it depth, so no border on top of that -->
+    <Setter Property="Background" Value="{DynamicResource ModalRaisedBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ModalDialogShadow}" />
+    <!-- Arrives sliding in from the right and settling to size; leaves the same way (ToastService times the removal) -->
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="translateX(36px) scale(0.94)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="{StaticResource ModalEaseOut}" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.34" Easing="{StaticResource ModalEaseOut}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.shown">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.leaving">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="translateX(36px) scale(0.96)" />
+  </Style>
+  <Style Selector=":is(Window).reduce-motion ItemsControl#ToastList ui|SquircleBorder.toast">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast ui|LucideIcon.toast-icon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.success ui|LucideIcon.toast-icon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalSuccessBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.warning ui|LucideIcon.toast-icon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.error ui|LucideIcon.toast-icon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+  </Style>
+  <!-- The icon sits on a soft tile of its own colour, the way Modal tones semantic colours elsewhere -->
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast ui|SquircleBorder.toast-badge">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.success ui|SquircleBorder.toast-badge">
+    <Setter Property="Background" Value="{DynamicResource ModalSuccessSoftBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.warning ui|SquircleBorder.toast-badge">
+    <Setter Property="Background" Value="{DynamicResource ModalWarningSoftBrush}" />
+  </Style>
+  <Style Selector="ItemsControl#ToastList ui|SquircleBorder.toast.error ui|SquircleBorder.toast-badge">
+    <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+  </Style>
+
+  <!-- ===================================================================== Pages -->
+  <!--
+    Pages that scroll as a whole (a ScrollViewer around a StackPanel.page) keep their bottom margin inside
+    the scrolled content. Pages with their own scrolling lists (DockPanel.page) must reach the window's bottom
+    edge: a bottom margin there leaves an empty strip under the list that looks like the content is cut off.
+    Those lists add the spacing as padding inside the scrolled area instead.
+  -->
+  <Style Selector="StackPanel.page, Grid.page">
+    <Setter Property="Margin" Value="32,4,32,32" />
+  </Style>
+  <Style Selector="DockPanel.page">
+    <Setter Property="Margin" Value="32,4,32,0" />
+  </Style>
+
+  <!-- Rounded square holding an instance or mod icon -->
+  <Style Selector="ui|SquircleBorder.tile">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+
+  <!-- Section card used on settings-style pages -->
+  <Style Selector="ui|SquircleBorder.section">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="24,24" />
+  </Style>
+
+  <!-- (The Lines layout, Settings → Appearance, is all in LinesMode.axaml: these are the Cards layout's.) -->
+  <Style Selector="mvp|ProjectDetailView ui|SquircleBorder.section.roomy">
+    <Setter Property="Padding" Value="24" />
+  </Style>
+  <Style Selector="mvf|FileBrowserView ui|SquircleBorder.section.snug, mvp|ServerDetailView ui|SquircleBorder.section.snug">
+    <Setter Property="Padding" Value="16,16" />
+  </Style>
+  <!--
+    A list item (an instance's mods and packs, Discover's results) as a card. .row-host is the button around it, and
+    makes the gap between cards. (In Lines the list's row theme draws the row instead: see LinesMode.axaml.)
+  -->
+  <Style Selector="ui|SquircleBorder.row">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="Button.row-host">
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.row-host.tight">
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+
+  <!-- An instance's content list (its Cards spacing is in LinesMode.axaml, after the kit's own) and its toolbar -->
+  <Style Selector="mvp|InstanceDetailView ListBox.content-skeleton">
+    <Setter Property="Margin" Value="0,0,24,0" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.list-toolbar, mvp|ServerDetailView Grid.list-toolbar">
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+  <!-- Discover's Filters button, before the platform switch -->
+  <Style Selector="mvp|DiscoverView Button.filters-toggle">
+    <Setter Property="Margin" Value="0,0,16,0" />
+  </Style>
+  <!-- A server's overview: its stats as small cards, then the console and the side column; its players: two cards -->
+  <Style Selector="mvp|ServerDetailView StackPanel.overview-body">
+    <Setter Property="Margin" Value="0,0,16,32" />
+  </Style>
+  <Style Selector="mvp|ServerDetailView ui|SquircleBorder.stat-tile">
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="Grid.players">
+    <Setter Property="Margin" Value="0,0,16,32" />
+  </Style>
+  <!-- An instance getting ready to launch: a card with the stage and a progress bar -->
+  <Style Selector="mvp|InstanceDetailView ui|SquircleBorder.launch-progress">
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+
+  <!-- The Files tab: a folder's rows in a box, and the file open in place of them -->
+  <Style Selector="mvf|FileBrowserView ui|SquircleBorder.files-box">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="0,0,16,32" />
+  </Style>
+  <Style Selector="mvf|FileBrowserView Button.file-row">
+    <Setter Property="Padding" Value="8,8" />
+  </Style>
+  <Style Selector="mvf|FileBrowserView DockPanel.file-editor">
+    <Setter Property="Margin" Value="0,0,16,32" />
+  </Style>
+  <Style Selector="mvf|FileBrowserView Grid.file-editor-head">
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+  <Style Selector="mvf|FileBrowserView ui|SquircleBorder.settings-box">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <!-- A page's own tabs (Discover's kinds): a segmented control in Cards -->
+  <Style Selector="mvp|DiscoverView ListBox.page-tabs">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,0,0,16" />
+  </Style>
+  <!-- Nine kinds side by side: the grid's smaller step, so they all fit at the window's smallest width -->
+  <Style Selector="mvp|DiscoverView ListBox.page-tabs ListBoxItem">
+    <Setter Property="Padding" Value="8,8" />
+  </Style>
+  <!-- An instance's or server's tabs -->
+  <Style Selector="mvp|InstanceDetailView ListBox.tab-bar, mvp|ServerDetailView ListBox.tab-bar">
+    <Setter Property="Margin" Value="0,24" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView ListBox.tab-bar.on-banner">
+    <Setter Property="Margin" Value="0,16,0,24" />
+  </Style>
+
+  <!-- Settings: its sections down the left, in the sidebar's colour (Lines: the dialog's own, with only its edge line) -->
+  <Style Selector="mvp|SettingsView ui|SquircleBorder.settings-nav">
+    <Setter Property="Background" Value="{DynamicResource ModalSidebarBrush}" />
+  </Style>
+
+  <!-- A − value + stepper (Settings' interface size) -->
+  <Style Selector="mvp|SettingsView ui|SquircleBorder.stepper">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <!-- A settings row (ColumnDefinitions="*,Auto"): label + description left, control right -->
+  <!-- A setting: its name and description, then its control, never closer than 24 to the text -->
+  <Style Selector="mvp|InstanceDetailView Grid.setting, mvp|ServerDetailView Grid.setting, mvp|SettingsView Grid.setting">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="ColumnSpacing" Value="24" />
+  </Style>
+
+  <!-- Game console -->
+  <Style Selector="mvp|InstanceDetailView ui|SquircleBorder.console, mvp|ServerDetailView ui|SquircleBorder.console">
+    <Setter Property="Background" Value="{DynamicResource ModalConsoleBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <!-- A whole tab's console (a game's log, a server's): 28 off the window's bottom in Cards -->
+  <Style Selector="mvp|InstanceDetailView ui|SquircleBorder.page-console, mvp|ServerDetailView ui|SquircleBorder.page-console">
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView ui|SquircleBorder.logs-console, mvp|ServerDetailView DockPanel.console-tab">
+    <Setter Property="Margin" Value="0,0,0,32" />
+  </Style>
+  <!-- The command line under a server's output -->
+  <Style Selector="mvp|ServerDetailView Border.console-input">
+    <Setter Property="Background" Value="{DynamicResource ModalConsoleRaisedBrush}" />
+    <Setter Property="CornerRadius" Value="0,0,10,10" />
+    <Setter Property="Padding" Value="16,8,8,8" />
+  </Style>
+  <Style Selector="SelectableTextBlock.log">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#C9D4DF" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Padding" Value="0,0" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView SelectableTextBlock.log.warn, mvp|ServerDetailView SelectableTextBlock.log.warn">
+    <Setter Property="Foreground" Value="#FBBF24" />
+  </Style>
+  <Style Selector="SelectableTextBlock.log.error">
+    <Setter Property="Foreground" Value="#F87171" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView SelectableTextBlock.log.debug, mvp|ServerDetailView SelectableTextBlock.log.debug">
+    <Setter Property="Foreground" Value="#8C98A6" />
+  </Style>
+
+  <!-- Microsoft sign-in button: neutral surface with the four-square logo -->
+  <Style Selector="mvd|LoginView Button.microsoft, mv|OnboardingView Button.microsoft">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- The big sign-in code -->
+  <Style Selector="TextBlock.code">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="6" />
+  </Style>
+
+  <!-- ===================================================================== Screenshots and banners -->
+  <!-- A screenshot thumbnail to pick: a ring shows the picked one -->
+  <Style Selector="mvd|BannerEditorView ui|SquircleBorder.thumb, mvd|InstanceBannerView ui|SquircleBorder.thumb">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Opacity" Value="0.82" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvd|BannerEditorView Button:pointerover ui|SquircleBorder.thumb, mvd|InstanceBannerView Button:pointerover ui|SquircleBorder.thumb">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="mvd|BannerEditorView ui|SquircleBorder.thumb.selected, mvd|InstanceBannerView ui|SquircleBorder.thumb.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!--
+    An instance's icon and banner in its settings, shown as they are and changed by clicking them: hovering darkens the
+    picture and says what a click does, a picture dragged over one rings it in the accent, and so does keyboard focus.
+  -->
+  <Style Selector="mvp|InstanceDetailView Button.look">
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.98)" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look ui|SquircleBorder.look-banner">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look StackPanel.look-empty">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look.empty:pointerover ui|SquircleBorder.look-banner">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look.empty:pointerover StackPanel.look-empty">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look ui|SquircleBorder.look-scrim">
+    <Setter Property="Background" Value="#80000000" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look:pointerover ui|SquircleBorder.look-scrim">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- With no banner yet, its own words say what a click does: nothing goes over them -->
+  <Style Selector="mvp|InstanceDetailView Button.look.empty:pointerover ui|SquircleBorder.look-scrim">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look.drop ui|SquircleBorder.look-scrim">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look TextBlock.drop-label">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look.drop TextBlock.drop-label">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look.drop TextBlock.hover-label">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look ui|SquircleBorder.look-ring">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.look:focus-visible ui|SquircleBorder.look-ring, mvp|InstanceDetailView Button.look.drop ui|SquircleBorder.look-ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.look Button.small">
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <!-- A screenshot's actions show when it's hovered -->
+  <Style Selector="mvp|ScreenshotsView Panel.shot-actions">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|ScreenshotsView ui|SquircleBorder.shot:pointerover Panel.shot-actions">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- Round dark-glass buttons over a picture -->
+  <Style Selector="mvp|ScreenshotsView Button.glass, mvp|InstanceDetailView Button.glass">
+    <Setter Property="Background" Value="#B30B0E13" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="mvp|ScreenshotsView Button.glass:pointerover, mvp|InstanceDetailView Button.glass:pointerover">
+    <Setter Property="Background" Value="#E60B0E13" />
+    <Setter Property="BorderBrush" Value="#40FFFFFF" />
+  </Style>
+  <Style Selector="mvp|ScreenshotsView Button.glass ui|LucideIcon, mvp|InstanceDetailView Button.glass ui|LucideIcon">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Size" Value="16" />
+  </Style>
+
+  <!-- A row's update button once there's a newer version -->
+  <Style Selector="mvp|InstanceDetailView Button.row-update.has-update">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.row-update.has-update:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.row-update.has-update:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentPressedBrush}" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.row-update.has-update ui|LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+  </Style>
+
+  <!-- An instance's header on its banner: light text whatever the theme, and buttons the picture shows through -->
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner">
+    <Setter Property="Margin" Value="0,24,0,0" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner TextBlock.h1">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner TextBlock.status">
+    <Setter Property="Foreground" Value="#D9FFFFFF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner ui|SquircleBorder.tile">
+    <Setter Property="BorderBrush" Value="#24FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner ui|SquircleBorder.badge">
+    <Setter Property="Background" Value="#8C0B0E13" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner ui|SquircleBorder.badge > TextBlock">
+    <Setter Property="Foreground" Value="#F2FFFFFF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Grid.hero-head.on-banner ui|SquircleBorder.badge.accent > TextBlock">
+    <Setter Property="Foreground" Value="#7DD3FF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.on-banner:not(.accent):not(.danger)">
+    <Setter Property="Background" Value="#800B0E13" />
+    <Setter Property="BorderBrush" Value="#2EFFFFFF" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.on-banner:not(.accent):not(.danger):pointerover">
+    <Setter Property="Background" Value="#B30B0E13" />
+    <Setter Property="BorderBrush" Value="#4DFFFFFF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.on-banner:not(.accent):not(.danger):pressed">
+    <Setter Property="Background" Value="#CC0B0E13" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.on-banner:not(.accent):not(.danger) ui|LucideIcon">
+    <Setter Property="Foreground" Value="#E6FFFFFF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.accent.on-banner">
+    <Setter Property="Background" Value="#D95CC8FF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.accent.on-banner:pointerover">
+    <Setter Property="Background" Value="#F27AD3FF" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.accent.on-banner:pressed">
+    <Setter Property="Background" Value="#F24FBCF5" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView Button.back.on-banner">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Margin" Value="-8,0,16,0" />
+  </Style>
+
+  <!-- ===================================================================== Discover filters -->
+  <!-- The panel beside the results -->
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.filter-pane">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+
+  <!-- The handle that resizes the filter panel: a faint pill that brightens when hovered or dragged -->
+  <Style Selector="Border.resizer">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Cursor" Value="SizeWestEast" />
+  </Style>
+  <Style Selector="Border.resizer > Border.grip">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.resizer:pointerover > Border.grip, Border.resizer.dragging > Border.grip">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <!--
+    The sidebar's edge: no pill, the edge itself is the handle, lit in the accent while hovered or dragged (it straddles
+    the sidebar's line, the lit stripe exactly over it).
+  -->
+  <Style Selector="Border.resizer.sidebar-edge > Border.grip">
+    <Setter Property="Width" Value="2" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+  </Style>
+  <Style Selector="Border.resizer.sidebar-edge:pointerover > Border.grip, Border.resizer.sidebar-edge.dragging > Border.grip">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <!-- Discover's filters handle: in the 20 gap right of the panel -->
+  <Style Selector="mvp|DiscoverView Border.resizer.filters-edge">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Margin" Value="0,0,4,32" />
+  </Style>
+  <!--
+    Discover's project panel handle: in the 20 gap left of a docked panel. A floating panel's gap shows the results
+    underneath, so there the handle moves onto the panel's own edge, gripless (the cursor still says it drags).
+  -->
+  <Style Selector="mvp|DiscoverView Border.resizer.panel-edge">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Margin" Value="4,0,0,32" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Border.resizer.panel-edge.floating">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Margin" Value="24,0,0,32" />
+  </Style>
+  <Style Selector="Border.resizer.panel-edge.floating > Border.grip">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- The result shown in Discover's project panel: outlined in the accent, hovered or not -->
+  <Style Selector="ui|SquircleBorder.card.open, ui|SquircleBorder.card.open:pointerover">
+    <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+  </Style>
+
+  <!-- In a narrow window the panel floats over the results -->
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.filter-pane.floating">
+    <Setter Property="BoxShadow" Value="{DynamicResource ModalDialogShadow}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="ZIndex" Value="10" />
+  </Style>
+
+  <!-- Discover's columns in Cards: boxes 20 apart, 28 off the window's bottom (the filters' own spacing too) -->
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.filter-pane.filters">
+    <Setter Property="Margin" Value="0,0,24,32" />
+  </Style>
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.filter-pane.results-pane">
+    <Setter Property="Margin" Value="0,0,0,32" />
+  </Style>
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.filter-pane.project-panel">
+    <Setter Property="Margin" Value="24,0,0,32" />
+  </Style>
+  <Style Selector="Grid.filters-head">
+    <Setter Property="Margin" Value="16,16,8,16" />
+  </Style>
+  <Style Selector="StackPanel.filters-body">
+    <Setter Property="Margin" Value="16,16,16,16" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.divider.group-rule">
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+  <Style Selector="mvp|DiscoverView VirtualizingStackPanel.results-stack">
+    <Setter Property="Margin" Value="16,8,24,8" />
+  </Style>
+  <Style Selector="mvp|DiscoverView ListBox.skeleton-list">
+    <Setter Property="Margin" Value="16,8,24,0" />
+  </Style>
+  <!-- (How Cards spaces the rows of the kit's lists is in LinesMode.axaml, after the kit's own Cards rules.) -->
+  <Style Selector="StackPanel.skeleton-rows">
+    <Setter Property="Spacing" Value="16" />
+  </Style>
+  <Style Selector="mvp|InstanceDetailView StackPanel.skeleton-rows.tight">
+    <Setter Property="Spacing" Value="8" />
+  </Style>
+  <Style Selector="StackPanel.skeleton-rows.loading">
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+  <!-- The project panel's buttons, backed in its own colour so content scrolling under them doesn't show through -->
+  <Style Selector="mvp|DiscoverView ui|SquircleBorder.panel-actions">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="Margin" Value="0,16,16,0" />
+  </Style>
+
+  <!-- Skins: the preview, a box beside the library -->
+  <Style Selector="mvp|SkinsView ui|SquircleBorder.skins-preview">
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Margin" Value="0,0,0,32" />
+  </Style>
+  <Style Selector="mvp|SkinsView ui|SquircleBorder.stage">
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+  </Style>
+  <Style Selector="mvp|SkinsView StackPanel.skins-library">
+    <Setter Property="Margin" Value="0,0,24,32" />
+  </Style>
+
+  <!-- ===================================================================== Tiles -->
+  <!-- Instances, servers, worlds and picks as cards (Lines shows the first two as rows, the others open) -->
+  <Style Selector="ui|SquircleBorder.tile-card">
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.tile-card.server">
+    <Setter Property="Padding" Value="16,16" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <!-- (Home's worlds and picks, led by a picture: see below) -->
+  <Style Selector="mvp|HomeView ui|SquircleBorder.banner-card">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="mvp|LibraryView Panel.tiles-body, mvp|ServersView Panel.tiles-body">
+    <Setter Property="Margin" Value="0,8,0,32" />
+  </Style>
+
+  <!-- Cards led by a picture (Home's worlds and picks); the icon's ring is cut from the card behind it -->
+  <Style Selector="mvp|HomeView DockPanel.banner-body, mvp|HomeView StackPanel.banner-body">
+    <Setter Property="Margin" Value="16,-32,16,16" />
+  </Style>
+  <Style Selector="mvp|HomeView ui|SquircleBorder.banner-icon">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalSurfaceBrush}" />
+  </Style>
+
+  <!-- Home's featured instance, its placeholder, and the empty state -->
+  <Style Selector="mvp|HomeView Grid.hero-body">
+    <Setter Property="Margin" Value="24" />
+  </Style>
+  <Style Selector="mvp|HomeView ui|SquircleBorder.hero-skeleton">
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="mvp|HomeView ui|SquircleBorder.empty-card">
+    <Setter Property="Padding" Value="40" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+
+  <!-- Covers a page while files are dragged over it: says where to let go -->
+  <Style Selector="ui|SquircleBorder.drop-zone">
+    <!-- Solid: what's under it (an empty list's own words) would read through its message -->
+    <Setter Property="Background" Value="{DynamicResource ModalWindowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- A choice: quiet until picked, then in the accent's colours -->
+  <Style Selector="mvp|DiscoverView Button.filter-chip, mvp|ScreenshotsView Button.filter-chip">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="Padding" Value="8,4,8,4" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-chip:pointerover, mvp|ScreenshotsView Button.filter-chip:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-chip:pressed, mvp|ScreenshotsView Button.filter-chip:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.95)" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-chip.selected, mvp|ScreenshotsView Button.filter-chip.selected, mvp|DiscoverView Button.filter-chip.selected:pointerover, mvp|ScreenshotsView Button.filter-chip.selected:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <!-- Picked to be left out (disclosures): red and crossed out, so it never reads as "only these" -->
+  <Style Selector="mvp|DiscoverView Button.filter-chip.excluded, mvp|DiscoverView Button.filter-chip.excluded:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalDangerSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalDangerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalDangerBrush}" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-chip.excluded TextBlock">
+    <Setter Property="TextDecorations" Value="Strikethrough" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-chip ui|LucideIcon, mvp|ScreenshotsView Button.filter-chip ui|LucideIcon">
+    <Setter Property="Size" Value="14" />
+    <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+  </Style>
+
+  <!-- A section's header: the whole row folds the section -->
+  <Style Selector="mvp|DiscoverView Button.filter-header">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Padding" Value="0,8" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <!-- Hover shows in the header's icons (no background box, which the panel's edges would cut) -->
+  <Style Selector="mvp|DiscoverView Button.filter-header:pointerover, mvp|DiscoverView Button.filter-header:pressed">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-header ui|LucideIcon">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="{StaticResource ModalEaseOut}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-header:pointerover ui|LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-header ui|LucideIcon.chevron">
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+    <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="{StaticResource ModalEaseOut}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.filter-header.open ui|LucideIcon.chevron">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+
+  <!-- A count next to a title (how many are picked) -->
+  <Style Selector="ui|SquircleBorder.count">
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="MinWidth" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ModalAccentBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.count > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalOnAccentBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Picked filters above the results; clicking one removes it -->
+  <Style Selector="mvp|DiscoverView Button.active-filter">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    <Setter Property="Padding" Value="8,4,8,4" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.active-filter:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+  </Style>
+  <Style Selector="mvp|DiscoverView Button.active-filter ui|LucideIcon">
+    <Setter Property="Size" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+  </Style>
+
+  <!-- ===================================================================== Servers -->
+  <!-- State pill: a dot and "Running" / "Stopped" / … -->
+  <Style Selector="ui|SquircleBorder.state">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,4,8,4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.state TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.state Ellipse.dot">
+    <Setter Property="Width" Value="7" />
+    <Setter Property="Height" Value="7" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Fill" Value="{DynamicResource ModalTextMutedBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.state.running">
+    <Setter Property="Background" Value="{DynamicResource ModalSuccessSoftBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.state.running TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ModalSuccessBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.state.running Ellipse.dot">
+    <Setter Property="Fill" Value="{DynamicResource ModalSuccessBrush}" />
+  </Style>
+  <Style Selector="mvc|ServerCard ui|SquircleBorder.state.busy, mvp|ServerDetailView ui|SquircleBorder.state.busy, mvp|ServersView ui|SquircleBorder.state.busy">
+    <Setter Property="Background" Value="{DynamicResource ModalWarningSoftBrush}" />
+  </Style>
+  <Style Selector="mvc|ServerCard ui|SquircleBorder.state.busy TextBlock, mvp|ServerDetailView ui|SquircleBorder.state.busy TextBlock, mvp|ServersView ui|SquircleBorder.state.busy TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ModalWarningBrush}" />
+  </Style>
+  <Style Selector="mvc|ServerCard ui|SquircleBorder.state.busy Ellipse.dot, mvp|ServerDetailView ui|SquircleBorder.state.busy Ellipse.dot, mvp|ServersView ui|SquircleBorder.state.busy Ellipse.dot">
+    <Setter Property="Fill" Value="{DynamicResource ModalWarningBrush}" />
+    <Style.Animations>
+      <Animation Duration="0:0:1.1" IterationCount="Infinite" PlaybackDirection="Alternate">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="0.25" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Window.reduce-motion mvc|ServerCard ui|SquircleBorder.state.busy Ellipse.dot, Window.reduce-motion mvp|ServerDetailView ui|SquircleBorder.state.busy Ellipse.dot, Window.reduce-motion mvp|ServersView ui|SquircleBorder.state.busy Ellipse.dot">
+    <Style.Animations />
+  </Style>
+
+  <!-- A big number on a server's overview -->
+  <Style Selector="mvp|ServerDetailView TextBlock.stat">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- Quick console commands -->
+  <Style Selector="mvp|ServerDetailView Button.chip.command">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+
+  <!-- The console's command line: a borderless input inside the console -->
+  <Style Selector="mvp|ServerDetailView TextBox.command">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="#E7EDF3" />
+    <Setter Property="CaretBrush" Value="#7DD3FF" />
+    <Setter Property="PlaceholderForeground" Value="#8C98A6" />
+    <Setter Property="Background" Value="#00000000" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="4,8" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="mvp|ServerDetailView TextBox.command:pointerover /template/ Border#PART_BorderElement, mvp|ServerDetailView TextBox.command:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#00000000" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- A player's letter avatar -->
+  <Style Selector="mvp|ServerDetailView ui|SquircleBorder.face">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ui|SquircleBorder.face > TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

@@ -1,0 +1,447 @@
+# Modal's texts in Hungarian (Hungary): English <TAB> Hungarian (Services/Translation.cs). So far the sidebar, Home and the
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+Home	Kezdőlap
+Instances	Példányok
+Discover	Felfedezés
+Skins	Skinek
+Screenshots	Képernyőképek
+My servers	Szervereim
+Settings	Beállítások
+Sign in	Bejelentkezés
+Not signed in	Nincs bejelentkezve
+Welcome to Modal	Üdv a Modalban
+Good morning	Jó reggelt
+Good afternoon	Szép napot
+Good evening	Jó estét
+Good morning, {0}	Jó reggelt, {0}
+Good afternoon, {0}	Szép napot, {0}
+Good evening, {0}	Jó estét, {0}
+Pick up where you left off, or start something new.	Folytasd, ahol abbahagytad, vagy kezdj bele valami újba.
+Happy Halloween	Boldog Halloweent
+Happy Halloween, {0}	Boldog Halloweent, {0}
+Sync	Szinkronizálás
+Worlds and settings shared between instances	Példányok között megosztott világok és beállítások
+Sync with	Szinkronizálás ezzel
+The instance that holds what's shared. The others use its worlds, settings and packs.	Az a példány, amely a megosztott dolgokat tárolja. A többi az ő világait, beállításait és csomagjait használja.
+Don't sync	Nincs szinkronizálás
+Each instance keeps its own	Minden példány a sajátját tartja meg
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Semmi sincs megosztva: minden példány megtartja a saját világait, beállításait és csomagjait.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Minden más példány a(z) {0} másolatát használja abból, ami lent be van kapcsolva. Amit bármelyikükben játék közben változtatsz, visszakerül hozzá.
+Make an instance first: there's nothing to sync with yet.	Előbb hozz létre egy példányt: még nincs mivel szinkronizálni.
+What's shared	Mi van megosztva
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Minden példány ugyanazokat a világokat játssza. Egy újabb Minecraftban megnyitott világ frissül, és utána a régebbi verziók már nem tudják megnyitni.
+Game settings	Játékbeállítások
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Grafika, hang, irányítás és hogy mely forráscsomagok vannak bekapcsolva (a Minecraft options.txt fájlja).
+Servers	Szerverek
+Your list of multiplayer servers.	A többjátékos szervereid listája.
+Command history	Parancselőzmények
+Commands you've typed in chat, to bring back with the up arrow.	A chatbe beírt parancsaid, amelyeket a felfelé nyíllal hozhatsz vissza.
+Creative hotbars	Kreatív gyorssávok
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Kreatív módban mentett gyorssávok (C és egy szám), amelyeket az X és a szám tölt vissza.
+Resource packs	Forráscsomagok
+Every resource pack you've added, in every instance.	Minden hozzáadott forráscsomag, minden példányban.
+Shader packs	Shadercsomagok
+Every shader pack you've added, for instances with a shader mod.	Minden hozzáadott shadercsomag, a shadermoddal rendelkező példányokhoz.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	A szinkronizálás a példány indulásakor történik, és amit a játék megváltoztatott, a bezárásakor kerül vissza. A példány meglévő világai és csomagjai a megosztottak közé kerülnek, így semmi sem vész el.
+Sync now uses {0}, which keeps the shared worlds and settings.	A szinkronizálás mostantól ezt használja: {0}, ez őrzi meg a megosztott világokat és beállításokat.
+Syncing	Szinkronizálás
+Modules	Modulok
+Add-ons that run safely inside Modal	Bővítmények, amelyek biztonságosan futnak a Modalon belül
+It will be able to	Ezt teheti majd
+It asks for nothing: it can only use its own options and log.	Semmit sem kér: csak a saját beállításait és naplóját használhatja.
+Nothing else: no files, no internet, nothing outside Modal.	Semmi mást: se fájlokat, se internetet, semmit a Modalon kívül.
+Add a module	Modul hozzáadása
+Drop a .modalmodule file anywhere here, or choose one.	Dobj ide bárhová egy .modalmodule fájlt, vagy válassz egyet.
+Choose file…	Fájl kiválasztása…
+Added	Hozzáadva
+Developer	Fejlesztői
+Details	Részletek
+Start again	Újraindítás
+Allowed to	Ezt teheti
+Nothing beyond its own options and log.	Semmi mást, csak a saját beállításait és naplóját.
+Options	Beállítások
+It has none.	Nincs neki.
+Recent activity	Legutóbbi tevékenység
+A game stopping after 42 minutes, for this module only	Egy 42 perc után véget érő játék, csak ennek a modulnak
+Test event	Tesztesemény
+Reload	Újratöltés
+Remove	Eltávolítás
+Remove it and its data?	Eltávolítod az adataival együtt?
+Keep	Megtartás
+Developer mode	Fejlesztői mód
+Load a module straight from its folder while you write it. It starts again each time you save.	Tölts be egy modult egyenesen a mappájából, amíg írod. Minden mentéskor újraindul.
+Load a folder…	Mappa betöltése…
+A small working module, with a README on how modules work	Egy kis működő modul, egy README-vel arról, hogyan működnek a modulok
+Make an example…	Példa készítése…
+From your modules	A moduljaidtól
+{0} of {1} on	{0} / {1} bekapcsolva
+Replaces {0}	Ezt cseréli: {0}
+Allow and add	Engedélyezés és hozzáadás
+Add, turned off	Hozzáadás kikapcsolva
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Egy újabb Modalhoz készült (modul API {0}). Hozzáadható, de kikapcsolva marad, amíg a Modal nem tudja futtatni.
+It asks for something modules can't do yet, so it would stay off.	Olyasmit kér, amire a modulok még nem képesek, ezért kikapcsolva maradna.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Egy újabb Modalhoz készült (modul API {0}). Kikapcsolva marad, amíg a Modal nem tudja futtatni.
+It asks for something modules can't do yet, so it stays off.	Olyasmit kér, amire a modulok még nem képesek, ezért kikapcsolva marad.
+Needs a newer Modal	Újabb Modal kell hozzá
+Stopped after an error	Hiba után leállt
+{0} · by {1}	{0} · készítette: {1}
+Unknown author	Ismeretlen szerző
+Know when a game starts and stops	Tudni, mikor indul és áll le egy játék
+Which instance, its Minecraft version, how long you played and whether it crashed.	Melyik példány, a Minecraft-verziója, mennyit játszottál, és összeomlott-e.
+Show notifications	Értesítések megjelenítése
+Small notes in the corner, with its name on them.	Kis üzenetek a sarokban, a nevével.
+Keep a little data of its own	Egy kevés saját adat tárolása
+Up to 64 KB, only its own. Deleted with the module.	Legfeljebb 64 KB, csak a sajátja. A modullal együtt törlődik.
+Add a card to Home	Kártya hozzáadása a Kezdőlaphoz
+One card with its own text. No buttons or links.	Egy kártya saját szöveggel. Gombok és linkek nélkül.
+Use the internet	Az internet használata
+Read and write files	Fájlok olvasása és írása
+Not something modules can do yet.	Ezt a modulok még nem tudják.
+Couldn't add that module	Nem sikerült hozzáadni a modult
+{0} updated to {1}	{0} frissítve erre: {1}
+{0} added	{0} hozzáadva
+It's on. Turn it off here any time.	Be van kapcsolva. Itt bármikor kikapcsolhatod.
+It stays off until Modal can run it.	Kikapcsolva marad, amíg a Modal nem tudja futtatni.
+{0} removed	{0} eltávolítva
+{0} unloaded	{0} már nincs betöltve
+Its folder is still there.	A mappája még megvan.
+The data it kept went with it.	A tárolt adatai is törlődtek vele.
+Couldn't load that folder	Nem sikerült betölteni a mappát
+Example module made	Példamodul elkészült
+It's in {0}, with a README on how modules work.	Itt van: {0}, egy README-vel arról, hogyan működnek a modulok.
+Couldn't make the example	Nem sikerült elkészíteni a példát
+Modal couldn't read the file: {0}	A Modal nem tudta beolvasni a fájlt: {0}
+That's a {0} file. Modal only adds .modalmodule files.	Ez egy {0} fájl. A Modal csak .modalmodule fájlokat ad hozzá.
+{0} is damaged, or isn't really a module.	{0} sérült, vagy nem is igazán modul.
+That file is far bigger than a module could be.	Ez a fájl sokkal nagyobb, mint amekkora egy modul lehet.
+There's no module.json inside, so it isn't a module.	Nincs benne module.json, tehát nem modul.
+That file isn't there any more.	Ez a fájl már nincs meg.
+It ran for longer than {0} seconds at once, so it was stopped.	Egyszerre több mint {0} másodpercig futott, ezért leállt.
+It kept running without a pause, so it was stopped.	Szünet nélkül futott tovább, ezért leállt.
+It used more than {0} MB of memory, so it was stopped.	Több mint {0} MB memóriát használt, ezért leállt.
+It called itself too many times over, so it was stopped.	Túl sokszor hívta meg önmagát, ezért leállt.
+Modules only do what you allow	A modulok csak azt teszik, amit engedsz
+Search modules	Modulok keresése
+1 module	1 modul
+{0} modules	{0} modul
+by {0} · {1}	készítette: {0} · {1}
+Asks for nothing	Semmit sem kér
+1 permission	1 engedély
+{0} permissions	{0} engedély
+Add	Hozzáadás
+Update	Frissítés
+See what it may do, then allow it	Nézd meg, mit tehet, aztán engedélyezd
+Settings › Modules: turn it on or off, and its options	Beállítások › Modulok: be- vagy kikapcsolás és a beállításai
+Make your own	Készíts sajátot
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	Egy modul egy module.json és egy kis JavaScript. A fejlesztői mód készít egy működő példát kiindulásnak, és minden mentéskor újratölti.
+Shared as a .modalmodule file	.modalmodule fájlként osztható meg
+Start	Kezdés
+Achievements	Mérföldkövek
+Playtime	Játékidő
+Show pop-ups	Felugró ablakok megjelenítése
+Add a page to the sidebar	Oldal hozzáadása az oldalsávhoz
+"{0}", with its own text and buttons.	„{0}”, saját szöveggel és gombokkal.
+A page with its own text and buttons.	Egy oldal saját szöveggel és gombokkal.
+Add a tab to Discover	Lap hozzáadása a Felfedezéshez
+"{0}", with results it finds itself.	„{0}”, saját maga által talált találatokkal.
+A tab with results it finds itself.	Egy lap saját maga által talált találatokkal.
+Connect to the internet	Csatlakozás az internethez
+Only {0}. Those sites see your IP address and what it sends them.	Csak ehhez: {0}. Ezek az oldalak látják az IP-címedet és amit küld nekik.
+The sites it reaches see your IP address and what it sends them.	Az elért oldalak látják az IP-címedet és amit küld nekik.
+See your instances	A példányaid megtekintése
+Their names, versions, loaders, mods and memory.	A nevük, verziójuk, betöltőjük, modjaik és memóriájuk.
+Read and edit instance files	Példányfájlok olvasása és szerkesztése
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Szöveges fájlok, mint a konfigok és beállítások. Soha nem modok vagy programok, de egy rossz módosítás elronthat egy példányt.
+Start games and change memory	Játékok indítása és a memória módosítása
+It can start an instance and set how much memory it gets. Never Java arguments.	Elindíthat egy példányt és beállíthatja, mennyi memóriát kap. Java-argumentumokat soha.
+Not something modules can do.	Ezt a modulok nem tudják.
+by {0} · v{1}	készítette: {0} · v{1}
+Updates {0}	Frissíti: {0}
+This module is asking for the following permissions.	Ez a modul a következő engedélyeket kéri.
+Deny	Elutasítás
+Allow all	Mind engedélyezése
+Allow selected	Kiválasztottak engedélyezése
+Add without them	Hozzáadás nélkülük
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	A sárgák messzebbre érnek: a példányaidig vagy az internetig. Kapcsold ki őket, ha nem bízol a készítőben.
+Nothing else: no programs, nothing on your PC outside Modal.	Semmi más: semmilyen program, semmi a gépeden a Modalon kívül.
+From {0}	Feladó: {0}
+A page from {0}, not part of Modal	Egy oldal ettől: {0}, nem a Modal része
+Before it goes online	Mielőtt internetre kapcsolódik
+I understand, continue	Értem, folytatás
+Not now	Most nem
+Waiting for the module	Várakozás a modulra
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	A(z) {0} innen származik: {1}, nem a Modaltól. Közvetlenül erről a gépről csatlakozik ehhez: {2}, így látják az IP-címedet és amit ott keresel. A Modal nem ellenőrzi, mit küldenek vissza.
+Results come from {0}, not Modal	A találatok innen jönnek: {0}, nem a Modaltól
+Before you use this tab	Mielőtt használod ezt a lapot
+Manage modules	Modulok kezelése
+Nothing found	Nincs találat
+It couldn't search	Nem tudott keresni
+1 result	1 találat
+{0} results	{0} találat
+It's on. Turn it off in Settings › Modules any time.	Be van kapcsolva. Bármikor kikapcsolhatod a Beállítások › Modulok alatt.
+{0} is starting {1}	{0} elindítja ezt: {1}
+{0} gave {1} {2} GB of memory	{0} {2} GB memóriát adott ennek: {1}
+Play here	Lejátszás itt
+Watch again	Újranézés
+Pause	Szünet
+Mute	Némítás
+Unmute	Némítás feloldása
+Captions	Feliratok
+Playback speed	Lejátszási sebesség
+Watch on YouTube	Megnézés a YouTube-on
+Full screen	Teljes képernyő
+Exit full screen	Kilépés a teljes képernyőből
+Normal	Normál
+This video can't play in Modal	Ez a videó nem játszható le a Modalban
+It didn't load. YouTube may be unreachable.	Nem töltődött be. Lehet, hogy a YouTube nem érhető el.
+This video is unavailable	Ez a videó nem érhető el
+Export instance	Példány exportálása
+Copy image	Kép másolása
+Save as…	Mentés másként…
+Set as the instance's banner	Beállítás a példány bannereként
+Set as a world's banner	Beállítás egy világ bannereként
+Copied the screenshot	Képernyőkép másolva
+Saved the screenshot	Képernyőkép mentve
+Couldn't copy the screenshot	Nem sikerült másolni a képernyőképet
+The file couldn't be read.	A fájlt nem sikerült beolvasni.
+Save screenshot	Képernyőkép mentése
+Couldn't save the screenshot	Nem sikerült menteni a képernyőképet
+Modal couldn't write the file there.	A Modal nem tudta oda menteni a fájlt.
+Exported {0}	{0} exportálva
+Couldn't export {0}	Nem sikerült exportálni: {0}
+Export {0}	{0} exportálása
+{0:n} files link to Modrinth; the rest is in the pack.	{0} fájl a Modrinthra mutat, a többi a csomagban van.
+1 file links to Modrinth; the rest is in the pack.	1 fájl a Modrinthra mutat, a többi a csomagban van.
+No versions yet	Még nincsenek verziók
+This project hasn't published any versions.	Ez a projekt még nem adott ki egy verziót sem.
+The instance Play joins with, and Add to instance adds to.	A példány, amellyel a Játék csatlakozik, és amelyhez a „Hozzáadás példányhoz” hozzáad.
+Play asks which instance	A Játék megkérdezi, melyik példány
+Join with an instance	Csatlakozás egy példánnyal
+Verified plays in the last two weeks, counted by Modrinth	Ellenőrzött játékok az elmúlt két hétben, a Modrinth számolja
+{0} plays	{0} játék
+{0} servers on Modrinth	{0} szerver a Modrinthon
+1 server on Modrinth	1 szerver a Modrinthon
+Open on Modrinth	Megnyitás a Modrinthon
+{0} needs a modpack	{0} modcsomagot igényel
+It's played with {0}. Modal installs that as a new instance, then joins.	Ezzel játszható: {0}. A Modal új példányként telepíti, majd csatlakozik.
+Install and play	Telepítés és játék
+Couldn't install {0}	Nem sikerült telepíteni: {0}
+Modrinth no longer has that modpack.	A Modrinthon már nincs meg ez a modcsomag.
+Modrinth's last check got no answer.	A Modrinth legutóbbi ellenőrzése nem kapott választ.
+Needs	Igényel
+Nothing extra	Semmi extra
+A modpack	Egy modcsomag
+Players online now	Most online játékosok
+Most played	Legtöbbet játszott
+Most players	Legtöbb játékos
+Newest	Legújabb
+Recently updated	Nemrég frissített
+Features	Funkciók
+Community	Közösség
+Rules	Szabályok
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	A csomag fájljait valami használja, valószínűleg a Minecraft. Zárd be a játékot, és próbáld újra. Semmi sem változott.
+This file is in use, most likely by Minecraft. Close the game and try again.	Ezt a fájlt valami használja, valószínűleg a Minecraft. Zárd be a játékot, és próbáld újra.
+Update to {0}	Frissítés erre: {0}
+No update available	Nincs elérhető frissítés
+Checking for updates	Frissítések keresése
+Updated {0} to {1}	{0} frissítve erre: {1}
+Couldn't update {0}	Nem sikerült frissíteni: {0}
+Updating the pack's files	A csomag fájljainak frissítése
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	A Modal közepén. Legfeljebb 3 percenként, korlát nélkül, ha a modul egyik gombjára kattintasz. Mindig bezárhatod őket.
+Default instance icons	Alapértelmezett példányikonok
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	Azoknak a példányoknak, amelyeknek nincs saját képük vagy ikonjuk. Minden példány ugyanazt tartja meg, akkor is, ha átnevezed.
+Block	Blokk
+One block, in each loader's own material	Egy blokk, minden betöltő saját anyagából
+Items	Tárgyak
+Pixel-art tools and treasures, placed by hand	Pixelart szerszámok és kincsek, kézzel elhelyezve
+Landscapes	Tájak
+Little scenes in flat colour, like travel posters	Kis jelenetek sík színekkel, mint az utazási plakátok
+Patterns	Minták
+Bold shapes, like an old paperback cover	Erőteljes formák, mint egy régi zsebkönyv borítója
+Use default icon	Alapértelmezett ikon használata
+This module is verified by Modal.	Ezt a modult a Modal ellenőrizte.
+This module comes with Modal.	Ez a modul a Modal része.
+A page from {0}, a module made by Modal	Oldal innen: {0}, a Modal saját modulja
+Everything here comes from this module, not from Modal.	Minden itt ettől a modultól származik, nem a Modaltól.
+Manage instances	Példányok kezelése
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Modok hozzáadása Modrinthról és CurseForge-ról, modok és modcsomagok frissítése, példányok átnevezése, ikonjuk és a játékablak méretének módosítása.
+Add instances	Példányok hozzáadása
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Modcsomagok hozzáadása Modrinthról és CurseForge-ról a Példányok oldalhoz. A Modal minden alkalommal megkérdez, és megmutatja a méretet.
+Delete instances	Példányok törlése
+Modal asks you each time. A deleted instance can't be brought back.	A Modal minden alkalommal megkérdez. A törölt példány nem állítható vissza.
+Access logs	Naplók elérése
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	A példányaid naplói és összeomlási jelentései, a régebbiek is. Tartalmazhatják a felhasználóneved és mappaneveket.
+Access console	Konzol elérése
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Amit a szervereid konzolja ír, a játékosok nevével és címével együtt. Nem tud beléjük írni.
+Add and manage instances from files	Példányok hozzáadása és kezelése fájlokból
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	JAR-fájlok és példányok hozzáadása bárhonnan, a Java-argumentumok és a Java módosítása. Ezekkel programok futhatnak a gépeden. A Modal minden alkalommal megkérdez.
+Edit the sidebar	Az oldalsáv szerkesztése
+Change what the sidebar says: names of its pages, and a line of its own.	Az oldalsáv szövegének módosítása: az oldalak neve és egy saját sor.
+Add a tab to Settings	Lap hozzáadása a Beállításokhoz
+"{0}", with its own settings.	„{0}”, saját beállításokkal.
+A tab with its own settings.	Egy lap saját beállításokkal.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	A piros engedéllyel programok futhatnak a gépeden, a Modal védelmén kívül. A Modal minden használatkor megkérdez, de csak akkor hagyd bekapcsolva, ha teljesen megbízol a készítőben.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	Ezzel programok futhatnak a gépeden, a Modal védelmén kívül. Csak akkor engedélyezd, ha teljesen megbízol a modul készítőjében.
+Asked by {0}	Kérte: {0}
+Add {0}?	Hozzáadod: {0}?
+It would be added to your Instances page as a new instance, from Modrinth.	Új példányként kerülne a Példányok oldalra, a Modrinthról.
+It would be added to your Instances page as a new instance, from CurseForge.	Új példányként kerülne a Példányok oldalra, a CurseForge-ról.
+Runs on	Ezen fut
+Mods and files	Modok és fájlok
+Download size	Letöltési méret
+Free on this PC	Szabad hely a gépen
+Add it	Hozzáadás
+Instance	Példány
+Add this file to {0}?	Hozzáadod ezt a fájlt ehhez: {0}?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	A fájl nem a Modrinthról vagy a CurseForge-ról származik. A Modal nem ellenőrizte.
+Into	Ide
+File	Fájl
+From	Innen
+Size	Méret
+Replaces	Lecseréli
+The file already there.	A már ott lévő fájlt.
+Add file	Fájl hozzáadása
+Remove this file from {0}?	Eltávolítod ezt a fájlt innen: {0}?
+It's deleted from the instance. This can't be undone.	Törlődik a példányból. Nem vonható vissza.
+Remove file	Fájl eltávolítása
+Add the instance {0}?	Hozzáadod a(z) {0} példányt?
+A new instance on your Instances page.	Új példány a Példányok oldalon.
+Name	Név
+Add instance	Példány hozzáadása
+Add this modpack?	Hozzáadod ezt a modcsomagot?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	A modcsomag nem a Modrinthról vagy a CurseForge-ról származik. A Modal nem ellenőrizte sem ezt, sem amit letöltene.
+Add modpack	Modcsomag hozzáadása
+Change {0}'s Java arguments?	Módosítod a(z) {0} Java-argumentumait?
+These are passed to Java every time this instance starts.	A példány minden indításakor átadódnak a Javának.
+Now	Most
+The default	Alapértelmezett
+Change to	Erre
+Change them	Módosítás
+Change {0}'s Java?	Módosítod a(z) {0} Javáját?
+This program runs the game every time this instance starts.	Ez a program futtatja a játékot a példány minden indításakor.
+Chosen by Modal	A Modal választja
+Change it	Módosítás
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Ez a modul eléri ezeket: {0}. Ezek az oldalak látják az IP-címedet, és a Modal nem ellenőrzi, mit küldenek.
+I understand	Értem
+{0} added {1} to {2}	{0} hozzáadta: {1} ide: {2}
+{0} updated {1}	{0} frissítette: {1}
+{0} renamed {1}	{0} átnevezte: {1}
+It's now {0}.	Az új neve: {0}.
+{0} deleted {1}	{0} törölte: {1}
+{0} added a file to {1}	{0} fájlt adott ehhez: {1}
+{0} added an instance	{0} hozzáadott egy példányt
+{0} asked to add {1}	{0} hozzá akarta adni: {1}
+Turned down: {0}	Elutasítva: {0}
+News	Hírek
+Minecraft versions	Minecraft-verziók
+Limits	Korlátok
+Crashes	Összeomlások
+Stability	Stabilitás
+Backups	Biztonsági mentések
+Seasonal events	Szezonális események
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	A Modal az év bizonyos időszakaiban beöltözik, például Halloweenkor. Nyisd le a listát, és válaszd ki, melyeket.
+Choose which events	Események kiválasztása
+Halloween	Halloween
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	Október 31.: tökszínek, hold és denevérek, és egy másik játék, amíg nincs internet.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Vezesd át a szellemet a temetőn, amíg visszajön a kapcsolat. Az egymás után elkapott cukorkák többet érnek, az arany tök pedig ötöt.
+Click or press Space to float	Kattints vagy nyomd meg a Szóközt a lebegéshez
+Boo! Click or press Space to haunt again	Bú! Kattints vagy nyomd meg a Szóközt, és kísérts újra
+There's no place like home.	Mindenütt jó, de legjobb otthon.
+Boo! There's no place like home.	Bú! Mindenütt jó, de legjobb otthon.
+Something spooky tonight?	Valami hátborzongató ma éjjelre?
+Pick up where you left off, if you dare.	Folytasd, ahol abbahagytad, ha mered.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	Remek éjszaka valami hátborzongatóhoz: horrormodok, kísértetjárta pályák és sötét shaderek.
+Find spooky mods	Hátborzongató modok keresése
+Recent instances	Legutóbbi példányok
+Recommended for you	Neked ajánljuk
+New picks	Új ajánlatok
+Show different picks	Más ajánlatok
+Not interested	Nem érdekel
+That's everything for now. New picks shows a different set.	Egyelőre ennyi. Az Új ajánlatok másik válogatást mutat.
+View all	Összes
+Worlds	Világok
+Sign in to play	Jelentkezz be a játékhoz
+Manage	Kezelés
+Play	Játék
+Open	Megnyitás
+Install	Telepítés
+Installed	Telepítve
+Installing…	Telepítés…
+Mod	Mod
+Modpack	Modcsomag
+Resource pack	Forráscsomag
+Shader	Shader
+Data pack	Adatcsomag
+World	Világ
+just now	épp most
+today	ma
+yesterday	tegnap
+Today	Ma
+Yesterday	Tegnap
+1 minute ago	1 perce
+{0:n} minutes ago	{0} perce
+1 hour ago	1 órája
+{0:n} hours ago	{0} órája
+{0:n} days ago	{0} napja
+a week ago	egy hete
+{0:n} weeks ago	{0} hete
+a month ago	egy hónapja
+{0:n} months ago	{0} hónapja
+a year ago	egy éve
+{0:n} years ago	{0} éve
+on {0}	{0}
+Played {0:t}	Játszva: {0}
+Never played	Még nem játszottál vele
+No playtime yet	Még nincs játékidő
+{0:n} min played	{0} perc játékidő
+{0:n} h played	{0} óra játékidő
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Példányok keresése
+Import	Importálás
+New instance	Új példány
+No instances yet	Még nincs példányod
+No instances match your search	Egy példány sem felel meg a keresésnek
+Create your first instance	Hozd létre az első példányodat
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	A példány egy külön Minecraft-telepítés saját verzióval, modbetöltővel, modokkal és világokkal.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Hozz létre egyet, és válassz Minecraft-verziót és modbetöltőt. A Javáról és a letöltésekről a Modal gondoskodik.
+Import a modpack	Modcsomag importálása
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Modrinth-modcsomag (.mrpack) telepítése erről a gépről. Ide is húzhatod az oldalra.
+Or drop a .mrpack file here.	Vagy húzz ide egy .mrpack fájlt.
+Drop to import	Engedd el az importáláshoz
+Each modpack becomes a new instance.	Minden modcsomagból új példány lesz.
+Only Modrinth modpacks (.mrpack) can be imported here	Ide csak Modrinth-modcsomagokat (.mrpack) lehet importálni
+Instance duplicated	Példány megkettőzve
+Delete instance	Példány törlése
+Delete {0}?	Törlöd: {0}?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	Ez véglegesen törli a példányt a világaival, modjaival és beállításaival együtt. Nem vonható vissza.
+Duplicate	Megkettőzés
+Open folder	Mappa megnyitása
+Running	Fut
+Starting	Indul
+Stop	Leállítás
+Cancel	Mégse
+Delete	Törlés
+Add content	Tartalom hozzáadása
+Credits	Köszönetnyilvánítás
+Show license texts	Licencszövegek megjelenítése
+Hide license texts	Licencszövegek elrejtése
+From a file	Fájlból
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	A Modal saját betűtípusa, a Modalhoz igazított tizenkettő egyike, vagy egy betűtípusfájl a gépedről.
+Offset	Eltolás
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	A Modal a betűtípusod méretét igazítja. Ha a betűk az ikonok mellett még mindig túl magasan vagy alacsonyan ülnek, itt mozgathatod őket.
+Higher	Feljebb
+Lower	Lejjebb
+Skip tour	Bemutató kihagyása
+Straight to signing in (Esc)	Egyenesen a bejelentkezéshez (Esc)
+What would you like to do first?	Mivel kezdenéd?
+Create an instance	Példány létrehozása
+Browse modpacks	Modpackek böngészése
+Go to Modal	Tovább a Modalba
+Lines or cards	Vonalak vagy kártyák
+All instances (combined)	Minden példány (összevonva)
+Every instance adds to the same ones	Minden példány ugyanahhoz ad hozzá
+Couldn't sync the instances	Nem sikerült szinkronizálni a példányokat
+Servers are in beta	A szerverek bétában vannak
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	A szerver futtatása a Modalból új, és valószínűleg lesznek vele gondok. Készíts biztonsági mentést a fontos világaidról.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	A világok és csomagok azonnal megosztódnak, amint választasz. A beállítások, a szerverek és a többi egy példány indulásakor másolódik, és amit a játék megváltoztatott, bezáráskor visszakerül. Ami egy példánynak már megvolt, a megosztott mappába kerül, így semmi sem vész el.

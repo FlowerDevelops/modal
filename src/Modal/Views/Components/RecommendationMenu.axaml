@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Components.RecommendationMenu"
+             x:DataType="pages:RecommendationCardViewModel">
+
+  <!-- A pick's right-click menu: Install (in blue), then like it or say it's not for you -->
+  <StackPanel Width="200" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+    <Button Classes="menu-row" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}" ToolTip.Tip="{Binding InstallTip}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Download" Size="16" Foreground="{DynamicResource ModalAccentTextBrush}" />
+        <TextBlock Text="Install" FontWeight="SemiBold" Foreground="{DynamicResource ModalAccentTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding ToggleLikeCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Heart" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="{Binding LikeText}" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding DismissCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="EyeOff" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Not interested" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Components.ServerCard"
+             x:DataType="vm:ServerViewModel">
+
+  <!-- A server as a card (My servers in the Cards layout; Lines shows it as a row). The whole card opens the server. -->
+  <Button Theme="{StaticResource ModalCardButton}" Command="{Binding OpenCommand}">
+    <ui:SquircleBorder Classes="card lift tile-card server">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <ui:SquircleBorder Classes="tile" Width="48" Height="48" CornerRadius="14" Background="{Binding SoftBrush}">
+            <ui:LucideIcon Kind="{Binding Icon}" Size="22" Foreground="{Binding AccentBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding VersionText}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <ui:SquircleBorder Grid.Column="2" Classes="state" Classes.running="{Binding IsRunning}" Classes.busy="{Binding IsBusy}"
+                             VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Classes="dot" />
+              <TextBlock Text="{Binding StateText}" />
+            </StackPanel>
+          </ui:SquircleBorder>
+        </Grid>
+  
+        <Border Classes="divider" />
+  
+        <!-- Players, address, then when it last ran: one line, leaving out what doesn't fit beside the button -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <ui:OneLinePanel Spacing="16" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="Players online">
+              <ui:LucideIcon Kind="Users" Size="14" Classes="muted" />
+              <TextBlock Text="{Binding PlayerCountText}" Classes="secondary caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="Address on this PC">
+              <ui:LucideIcon Kind="Network" Size="14" Classes="muted" />
+              <TextBlock Text="{Binding Address}" Classes="secondary caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsOnline}">
+              <ui:LucideIcon Kind="Clock" Size="14" Classes="muted" />
+              <TextBlock Text="{Binding LastStartedText}" Classes="muted caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsOnline}" ToolTip.Tip="Uptime">
+              <ui:LucideIcon Kind="Timer" Size="14" Classes="muted" />
+              <TextBlock Text="{Binding UptimeText}" Classes="secondary caption" VerticalAlignment="Center" />
+            </StackPanel>
+          </ui:OneLinePanel>
+          <Panel Grid.Column="1">
+            <Button Classes="soft" Padding="16,8" MinHeight="32" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Play" Size="15" />
+                <TextBlock Text="Start" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="danger" Padding="16,8" MinHeight="32" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Square" Size="14" />
+                <TextBlock Text="Stop" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Margin="0,0,8,0" IsVisible="{Binding IsBusy}" />
+          </Panel>
+        </Grid>
+      </StackPanel>
+    </ui:SquircleBorder>
+  </Button>
+</UserControl>

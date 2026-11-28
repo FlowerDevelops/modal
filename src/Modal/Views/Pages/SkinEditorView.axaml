@@ -1,0 +1,436 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:conv="using:Modal.Converters"
+             x:Class="Modal.Views.Pages.SkinEditorView"
+             x:DataType="pages:SkinEditorViewModel"
+             Focusable="True">
+
+  <!--
+    The editor is just the 3D skin and one floating toolbar (drag it by its grip; it starts at the top).
+    Right-click a tool to configure it; ⋯ configures all tools or the skin, and saves, exports or closes.
+  -->
+
+  <UserControl.Styles>
+    <!-- Floating over the figure: a shadow gives the depth, so no border on top of it -->
+    <Style Selector="ui|SquircleBorder.floating">
+      <Setter Property="Background" Value="{DynamicResource ModalRaisedBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ModalDialogShadow}" />
+    </Style>
+    <!-- One control in the "?" list: the key or gesture, then what it does -->
+    <Style Selector="ui|SquircleBorder.key">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.key > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="Button.bar">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.bar:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="Button.bar.active, Button.bar.active:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.bar:disabled">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="ui|SquircleBorder.separator">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource ModalBorderBrush}" />
+    </Style>
+    <!-- Body part switches: lit when shown, dim and struck through when hidden -->
+    <Style Selector="ToggleButton.part">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="ToggleButton.part:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.part:unchecked">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- Settings shared by a tool's right-click menu and the "Tool settings" panel -->
+    <DataTemplate x:Key="PencilSettings" x:DataType="pages:SkinEditorViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Pencil size" Classes="label" />
+        <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding Sizes}" SelectedItem="{Binding BrushSize}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="EraserSettings" x:DataType="pages:SkinEditorViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Eraser size" Classes="label" />
+        <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding Sizes}" SelectedItem="{Binding EraserSize}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="FillSettings" x:DataType="pages:SkinEditorViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Fill" Classes="label" />
+        <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding FillScopes}"
+                 SelectedItem="{Binding FillScopeChoice}" />
+        <TextBlock Text="{Binding FillScopeHint}" Classes="muted caption wrap" MaxWidth="300" HorizontalAlignment="Left" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="PickerSettings" x:DataType="pages:SkinEditorViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock controls:Spell.Text="Colour picker" Classes="label" />
+        <CheckBox IsChecked="{Binding PickerReturns}" Content="Go back to the previous tool after picking" />
+        <TextBlock controls:Spell.Text="Alt + click picks a colour with any tool." Classes="muted caption" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="LayerSettings" x:DataType="pages:SkinEditorViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Paint on" Classes="label" />
+        <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding Layers}"
+                 SelectedItem="{Binding LayerChoice}" />
+        <TextBlock Text="{Binding LayerHint}" Classes="muted caption wrap" MaxWidth="300" HorizontalAlignment="Left" />
+      </StackPanel>
+    </DataTemplate>
+    <!-- Right-click on the figure: hide a part or show only it; beside it: bring hidden parts back -->
+    <Flyout x:Key="PartMenu" FlyoutPresenterClasses="menu">
+      <StackPanel Width="220" Spacing="4" x:DataType="pages:SkinEditorViewModel">
+        <TextBlock Text="{Binding PartMenuTitle}" Classes="muted caption" FontWeight="Medium" Margin="8,8,8,4" />
+        <ItemsControl ItemsSource="{Binding PartMenu}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="pages:PartMenuItem">
+              <Button Classes="menu-row" Command="{Binding Command}">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <ui:LucideIcon Kind="{Binding Icon}" Size="16" />
+                  <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Every part is showing. Right-click a part to hide it." Classes="muted caption wrap" Margin="8,4,8,8"
+                   IsVisible="{Binding PartMenuEmpty}" />
+      </StackPanel>
+    </Flyout>
+  </UserControl.Resources>
+
+  <Panel x:Name="Stage">
+    <!-- A soft spotlight behind the figure -->
+    <Panel IsHitTestVisible="False">
+      <Panel.Background>
+        <RadialGradientBrush Center="50%,46%" GradientOrigin="50%,46%" RadiusX="55%" RadiusY="60%">
+          <GradientStop Offset="0" Color="#1E5CC8FF" />
+          <GradientStop Offset="1" Color="#005CC8FF" />
+        </RadialGradientBrush>
+      </Panel.Background>
+    </Panel>
+
+    <controls:SkinPainter3D x:Name="Painter" Margin="24,96,24,96" Document="{Binding Document}" Model="{Binding Model}"
+                            ShowOverlay="{Binding ShowOverlayInView}" Tool="{Binding Tool}" Color="{Binding Color}"
+                            BrushSize="{Binding BrushSize}" EraserSize="{Binding EraserSize}" FillScope="{Binding FillScope}"
+                            PaintLayer="{Binding PaintLayer}" PickerReturns="{Binding PickerReturns}" HiddenParts="{Binding HiddenParts}"
+                            HoverText="{Binding HoverText, Mode=OneWayToSource}" />
+
+    <!-- What's under the pointer -->
+    <TextBlock Text="{Binding HoverText}" Classes="secondary caption" VerticalAlignment="Bottom" Margin="32,0,32,16"
+               IsHitTestVisible="False" />
+
+    <!-- First visit only: how to get around, once -->
+    <ui:SquircleBorder Classes="floating" Padding="16,16,8,16" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                       Margin="0,0,0,96" IsVisible="{Binding ShowHint}">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <ui:LucideIcon Kind="Rotate3d" Classes="accent" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="Right-drag to turn the figure" FontWeight="SemiBold" />
+          <TextBlock Text="Right-click a body part to hide it; right-click beside it to bring it back." Classes="secondary caption" />
+        </StackPanel>
+        <Button Grid.Column="2" Content="Got it" Command="{Binding DismissHintCommand}" VerticalAlignment="Center" />
+      </Grid>
+    </ui:SquircleBorder>
+
+    <!-- ============================================================ The toolbar (draggable) -->
+    <Canvas x:Name="ToolLayer">
+      <StackPanel x:Name="Toolbar" Spacing="8">
+        <ui:SquircleBorder x:Name="Pill" Classes="floating" Padding="8" CornerRadius="16" HorizontalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <!-- Drag handle -->
+            <ui:SquircleBorder x:Name="Grip" Width="24" Height="40" CornerRadius="10" Background="{DynamicResource ModalClearBrush}"
+                               Cursor="SizeAll" ToolTip.Tip="Drag to move the toolbar">
+              <ui:LucideIcon Kind="Grip" Size="16" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ui:SquircleBorder>
+
+            <Button Classes="bar" Classes.active="{Binding IsPencil}" Command="{Binding SetToolCommand}" CommandParameter="Pencil"
+                    ToolTip.Tip="Pencil (B) · right-click for options">
+              <ui:LucideIcon Kind="Pencil" />
+              <Button.ContextFlyout>
+                <Flyout Placement="Bottom" FlyoutPresenterClasses="menu">
+                  <StackPanel Spacing="16" Margin="8">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PencilSettings}" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LayerSettings}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.ContextFlyout>
+            </Button>
+            <Button Classes="bar" Classes.active="{Binding IsEraser}" Command="{Binding SetToolCommand}" CommandParameter="Eraser"
+                    ToolTip.Tip="Eraser (E) · right-click for options">
+              <ui:LucideIcon Kind="Eraser" />
+              <Button.ContextFlyout>
+                <Flyout Placement="Bottom" FlyoutPresenterClasses="menu">
+                  <StackPanel Spacing="16" Margin="8">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource EraserSettings}" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LayerSettings}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.ContextFlyout>
+            </Button>
+            <Button Classes="bar" Classes.active="{Binding IsFill}" Command="{Binding SetToolCommand}" CommandParameter="Fill"
+                    ToolTip.Tip="Fill (G) · right-click for options">
+              <ui:LucideIcon Kind="PaintBucket" />
+              <Button.ContextFlyout>
+                <Flyout Placement="Bottom" FlyoutPresenterClasses="menu">
+                  <StackPanel Spacing="16" Margin="8">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FillSettings}" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LayerSettings}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.ContextFlyout>
+            </Button>
+            <Button Classes="bar" Classes.active="{Binding IsPicker}" Command="{Binding SetToolCommand}" CommandParameter="Picker"
+                    controls:Spell.Tip="Colour picker (I) · right-click for options">
+              <ui:LucideIcon Kind="Pipette" />
+              <Button.ContextFlyout>
+                <Flyout Placement="Bottom" FlyoutPresenterClasses="menu">
+                  <ContentControl Margin="8" Content="{Binding}" ContentTemplate="{StaticResource PickerSettings}" />
+                </Flyout>
+              </Button.ContextFlyout>
+            </Button>
+
+            <ui:SquircleBorder Classes="separator" />
+
+            <!-- Colour: the current one, with a picker and recent colours -->
+            <Button Classes="bar" controls:Spell.Tip="Colour">
+              <ui:SquircleBorder Width="24" Height="24" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource ModalBorderStrongBrush}"
+                                 Background="{Binding Color, Converter={x:Static conv:Converters.ColorToBrush}}" />
+              <Button.Flyout>
+                <Flyout Placement="Bottom" FlyoutPresenterClasses="menu">
+                  <StackPanel Spacing="16" Width="300" Margin="8">
+                    <ColorView Color="{Binding Color}" IsAlphaEnabled="True" />
+                    <TextBlock Text="Recent" Classes="label" />
+                    <ItemsControl ItemsSource="{Binding Swatches}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="Color">
+                          <Button Classes="swatch" Background="{Binding Converter={x:Static conv:Converters.ColorToBrush}}"
+                                  Command="{Binding $parent[ItemsControl].((pages:SkinEditorViewModel)DataContext).PickSwatchCommand}"
+                                  CommandParameter="{Binding}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+
+            <ui:SquircleBorder Classes="separator" />
+
+            <Button Classes="bar" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Undo (Ctrl+Z)">
+              <ui:LucideIcon Kind="Undo2" />
+            </Button>
+            <Button Classes="bar" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Redo (Ctrl+Y)">
+              <ui:LucideIcon Kind="Redo2" />
+            </Button>
+
+            <ui:SquircleBorder Classes="separator" />
+
+            <!-- ⋯ : all tool settings, the skin's settings, saving -->
+            <Button x:Name="MoreButton" Classes="bar" ToolTip.Tip="More">
+              <Panel>
+                <ui:LucideIcon Kind="Ellipsis" />
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource ModalAccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-8,-8,0" IsVisible="{Binding IsDirty}" ToolTip.Tip="Unsaved changes" />
+              </Panel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu">
+                  <StackPanel x:Name="MoreMenu" Width="240" Spacing="4">
+                    <Button Classes="menu-row" Command="{Binding ShowToolSettingsCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="SlidersHorizontal" Size="16" />
+                        <TextBlock Text="Tool settings" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="menu-row" Command="{Binding ShowSkinSettingsCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="Shirt" Size="16" />
+                        <TextBlock Text="Skin settings" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Border Classes="divider" Margin="8,4" />
+                    <Button Classes="menu-row" Command="{Binding SaveCommand}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <ui:LucideIcon Kind="Save" Size="16" />
+                        <TextBlock Grid.Column="1" Text="Save" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="Ctrl+S" Classes="muted caption" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                    <Button Classes="menu-row" Command="{Binding SaveAndWearCommand}" IsVisible="{Binding HasAccount}" IsEnabled="{Binding !IsBusy}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Panel>
+                          <ui:LucideIcon Kind="Shirt" Size="16" IsVisible="{Binding !IsBusy}" />
+                          <ui:LucideIcon Kind="LoaderCircle" Size="16" Classes="spin" IsVisible="{Binding IsBusy}" />
+                        </Panel>
+                        <TextBlock Text="Save &amp; wear" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="menu-row" Command="{Binding ExportCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="Download" Size="16" />
+                        <TextBlock Text="Export as PNG" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Border Classes="divider" Margin="8,4" />
+                    <Button Classes="menu-row" Command="{Binding ShowControlsCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="CircleHelp" Size="16" />
+                        <TextBlock Text="Controls" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="menu-row" Click="OnResetView">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="RotateCcw" Size="16" />
+                        <TextBlock Text="Reset view" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="menu-row" Command="{Binding BackCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="X" Size="16" />
+                        <TextBlock Text="Close editor" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </ui:SquircleBorder>
+
+        <!-- Settings panels, opened from ⋯; they travel with the toolbar -->
+        <ui:SquircleBorder Classes="floating" Padding="24" CornerRadius="16" Width="360" HorizontalAlignment="Center"
+                           IsVisible="{Binding IsPanelOpen}">
+          <StackPanel Spacing="24">
+            <Grid ColumnDefinitions="*,Auto">
+              <Panel VerticalAlignment="Center">
+                <TextBlock Text="Tool settings" Classes="h3" IsVisible="{Binding IsToolsPanel}" />
+                <TextBlock Text="Skin settings" Classes="h3" IsVisible="{Binding IsSkinPanel}" />
+                <TextBlock Text="Controls" Classes="h3" IsVisible="{Binding IsControlsPanel}" />
+              </Panel>
+              <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" Command="{Binding ClosePanelCommand}" ToolTip.Tip="Close (Esc)">
+                <ui:LucideIcon Kind="X" Size="16" />
+              </Button>
+            </Grid>
+
+            <StackPanel Spacing="24" IsVisible="{Binding IsToolsPanel}">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PencilSettings}" />
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource EraserSettings}" />
+              <!-- Hide parts to reach the sides they cover (the inside of an arm, the top of a leg) -->
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Body parts" Classes="label" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="ghost" Padding="8,4" MinHeight="0" FontSize="12" Content="Show all"
+                          Command="{Binding ShowAllPartsCommand}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding BodyPartToggles}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:SkinEditorViewModel+BodyPartToggle">
+                      <ToggleButton Classes="part" IsChecked="{Binding IsShown}" Content="{Binding Name}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Turn a part off to paint what it covers." Classes="muted caption" />
+              </StackPanel>
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PickerSettings}" />
+            </StackPanel>
+
+            <!-- Every way to move around and paint -->
+            <Grid IsVisible="{Binding IsControlsPanel}" ColumnDefinitions="Auto,*" ColumnSpacing="16" RowSpacing="8"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+              <ui:SquircleBorder Classes="key"><TextBlock Text="Right-drag" /></ui:SquircleBorder>
+              <TextBlock Grid.Column="1" Text="Turn the figure (or drag beside it)" Classes="secondary wrap" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="1" Classes="key"><TextBlock Text="Right-click a part" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="Hide it, or show only it" Classes="secondary wrap" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="2" Classes="key"><TextBlock Text="Right-click beside" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="Bring hidden parts back" Classes="secondary wrap" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="3" Classes="key"><TextBlock Text="Scroll" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="Zoom" Classes="secondary" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="4" Classes="key"><TextBlock Text="Space + drag" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="Move (or middle-drag)" Classes="secondary" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="5" Classes="key"><TextBlock Text="← → ↑ ↓" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="Turn and tilt a step" Classes="secondary" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="6" Classes="key"><TextBlock Text="1 2 3 4" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="Front, right, back, left" Classes="secondary" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="7" Classes="key"><TextBlock Text="B E G I R" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="7" Grid.Column="1" Text="Pencil, eraser, fill, picker, turn" Classes="secondary wrap" VerticalAlignment="Center" />
+              <ui:SquircleBorder Grid.Row="8" Classes="key"><TextBlock Text="Alt + click" /></ui:SquircleBorder>
+              <TextBlock Grid.Row="8" Grid.Column="1" controls:Spell.Text="Pick a colour with any tool" Classes="secondary wrap" VerticalAlignment="Center" />
+            </Grid>
+
+            <StackPanel Spacing="24" IsVisible="{Binding IsSkinPanel}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Name" Classes="label" />
+                <TextBox Text="{Binding Name}" MaxLength="40" PlaceholderText="Skin name" />
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <TextBlock Text="Arms" Classes="label" />
+                <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding Models}"
+                         SelectedItem="{Binding SelectedModel}" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Outer layer" FontWeight="SemiBold" />
+                  <TextBlock Text="Hats, jackets, sleeves and trousers." Classes="secondary caption" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowOverlay}" />
+              </Grid>
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LayerSettings}" />
+            </StackPanel>
+          </StackPanel>
+        </ui:SquircleBorder>
+      </StackPanel>
+    </Canvas>
+  </Panel>
+</UserControl>

@@ -1,0 +1,380 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="using:Modal.UI.Controls">
+
+  <!-- Sidebar navigation item: soft accent pill + small indicator bar when selected -->
+  <ControlTheme x:Key="ModalNavItem" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="Margin" Value="0,0" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!--
+          PART_Lift: picked up to be moved (NavDrag), it rises a little off the list, with a shadow under it.
+          The row keeps an 8px gutter on its left for the accent bar, so the bar stands beside the row, never on it.
+        -->
+        <Panel x:Name="PART_Lift" RenderTransformOrigin="50%,50%">
+          <Panel.Transitions>
+            <Transitions>
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="QuinticEaseOut" />
+            </Transitions>
+          </Panel.Transitions>
+          <Border x:Name="PART_Shadow" CornerRadius="{TemplateBinding CornerRadius}" Margin="8,0,0,0" Background="{DynamicResource ModalRaisedBrush}"
+                  BoxShadow="0 6 18 0 #38000000" Opacity="0">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="QuinticEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+          <ui:SquircleBorder Margin="8,0,0,0" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+          <!-- In the gutter, beside the row: grows from its middle as a page opens (NavIndicator glides it instead between two pages of one list) -->
+          <ui:SquircleBorder x:Name="PART_Indicator" Width="4" Height="16" CornerRadius="2" Margin="0"
+                             HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="50%,50%"
+                             Background="{DynamicResource ModalAccentBrush}" Opacity="0">
+            <ui:SquircleBorder.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="{StaticResource ModalEaseOut}" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="{StaticResource ModalEaseOut}" />
+              </Transitions>
+            </ui:SquircleBorder.Transitions>
+          </ui:SquircleBorder>
+          <ContentPresenter x:Name="PART_ContentPresenter" Margin="8,0,0,0"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Center" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+    <Style Selector="^ /template/ ui|SquircleBorder#PART_Indicator">
+      <Setter Property="RenderTransform" Value="scaleY(0.4)" />
+    </Style>
+    <Style Selector="^:selected /template/ ui|SquircleBorder#PART_Indicator">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <!-- Pressed: the row gives a little under the pointer (picked up to move, it lifts instead) -->
+    <Style Selector="^:pressed:not(.dragging) /template/ Panel#PART_Lift, ^.held:not(.dragging) /template/ Panel#PART_Lift">
+      <Setter Property="RenderTransform" Value="scale(0.98)" />
+    </Style>
+    <!--
+      Held down (the app opens the page on release): already in the look it's about to get, so letting go changes
+      nothing. A grey press first read as a white flash before the blue.
+    -->
+    <Style Selector="^:pressed:not(:selected), ^.held:not(:selected)">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+    <!-- Being dragged to another place: lifted (a touch bigger, a shadow under it) until it's let go -->
+    <Style Selector="^.dragging">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="Cursor" Value="SizeNorthSouth" />
+    </Style>
+    <Style Selector="^.dragging /template/ Panel#PART_Lift">
+      <Setter Property="RenderTransform" Value="scale(1.045)" />
+    </Style>
+    <Style Selector="^.dragging /template/ Border#PART_Shadow">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:focus-visible">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    </Style>
+  </ControlTheme>
+
+  <!--
+    Segmented control (a horizontal ListBox). The Lines layout (the app's LinesMode.axaml) turns it into underlined
+    labels, through the named parts: PART_SegmentFrame and PART_SegmentRule (a frame line under a page's own tabs, hidden
+    otherwise), and each item's PART_SegmentBack and PART_SegmentLine (the underline, sitting on that line).
+  -->
+  <ControlTheme x:Key="ModalSegmented" TargetType="ListBox">
+    <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource ModalSegmentItem}" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="4" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="PART_SegmentRule" Classes="hline" VerticalAlignment="Bottom" IsVisible="False" />
+          <ui:SquircleBorder x:Name="PART_SegmentFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                             Padding="{TemplateBinding Padding}">
+            <!-- Choices that don't fit (a page's own tabs in a narrow window) scroll sideways instead of being cut off -->
+            <ScrollViewer Classes="lines" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+            </ScrollViewer>
+          </ui:SquircleBorder>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="ModalSegmentItem" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ui:SquircleBorder x:Name="PART_SegmentBack" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Padding="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="Center"
+                              VerticalContentAlignment="Center" />
+          </ui:SquircleBorder>
+          <!-- Only shown in the Lines layout -->
+          <Border x:Name="PART_SegmentLine" CornerRadius="1" Margin="8,0" VerticalAlignment="Bottom"
+                  Background="{DynamicResource ModalAccentBrush}" Opacity="0">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <!-- The underline is an indicator, not a line: 2 high, in the accent -->
+    <Style Selector="^ /template/ Border#PART_SegmentLine">
+      <Setter Property="Height" Value="2" />
+    </Style>
+    <Style Selector="^:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^:pressed:not(:selected)">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillBrush}" />
+    </Style>
+    <Style Selector="^:focus-visible">
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Selectable card (loader picker etc.) -->
+  <ControlTheme x:Key="ModalChoiceCard" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:SquircleBorder x:Name="PART_ChoiceBack" Background="{TemplateBinding Background}"
+                           BorderBrush="{TemplateBinding BorderBrush}"
+                           BorderThickness="{TemplateBinding BorderThickness}"
+                           CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+        </ui:SquircleBorder>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfaceHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ModalBorderStrongBrush}" />
+    </Style>
+    <!-- Picked or focused: a 2px ring over the edge (SquircleBorder.RingBrush), even all the way round, moving nothing -->
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    </Style>
+    <Style Selector="^:selected /template/ ui|SquircleBorder#PART_ChoiceBack">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="^:pressed:not(:selected)">
+      <Setter Property="Background" Value="{DynamicResource ModalSurfacePressedBrush}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ ui|SquircleBorder#PART_ChoiceBack">
+      <Setter Property="RingBrush" Value="{DynamicResource ModalAccentBrush}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+  </ControlTheme>
+
+  <!--
+    Page-level tabs (an instance's Content / Logs / Settings): plain labels on a hairline with an underline under the
+    open one. Pills (ModalSegmented) stay for choices inside a tab, so the two levels never look alike.
+  -->
+  <ControlTheme x:Key="ModalTabs" TargetType="ListBox">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource ModalTabItem}" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="24" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <!-- A frame line under the tabs (in Lines it runs edge to edge: the tabs keep their place through Padding) -->
+          <Border Classes="hline" VerticalAlignment="Bottom" />
+          <!-- Tabs that don't fit (a server's, in a narrow window) scroll sideways, the wheel too, instead of being cut off -->
+          <ScrollViewer Classes="lines" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="{TemplateBinding Padding}">
+            <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </ScrollViewer>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="ModalTabItem" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+    <Setter Property="Padding" Value="0,8,0,8" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="{TemplateBinding Background}">
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center" />
+          <Border x:Name="PART_Underline" CornerRadius="1" VerticalAlignment="Bottom"
+                  Background="{DynamicResource ModalAccentBrush}" Opacity="0">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+    </Style>
+    <!-- The open tab's underline: an indicator 2 high, covering the line under the tabs exactly -->
+    <Style Selector="^ /template/ Border#PART_Underline">
+      <Setter Property="Height" Value="2" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#PART_Underline">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:focus-visible">
+      <Setter Property="Foreground" Value="{DynamicResource ModalAccentTextBrush}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Row in a popup menu (pickers, the account switcher) -->
+  <ControlTheme x:Key="ModalMenuItem" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="{DynamicResource ModalClearBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="8,8" />
+    <Setter Property="Margin" Value="0,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:SquircleBorder Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Center" />
+        </ui:SquircleBorder>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource ModalAccentSoftBrush}" />
+    </Style>
+    <Style Selector="^:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource ModalSubtleFillHoverBrush}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Plain list row (no selection chrome; rows provide their own) -->
+  <ControlTheme x:Key="ModalPlainItem" TargetType="ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Padding="{TemplateBinding Padding}"
+                          HorizontalContentAlignment="Stretch" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

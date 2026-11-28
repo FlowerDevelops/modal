@@ -1,0 +1,447 @@
+# Modal's texts in Slovak (Slovakia): English <TAB> Slovak (Services/Translation.cs). So far the sidebar, Home and the
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+Home	Domov
+Instances	Inštancie
+Discover	Objavovať
+Skins	Skiny
+Screenshots	Snímky obrazovky
+My servers	Moje servery
+Settings	Nastavenia
+Sign in	Prihlásiť sa
+Not signed in	Neprihlásený
+Welcome to Modal	Vitaj v Modale
+Good morning	Dobré ráno
+Good afternoon	Dobrý deň
+Good evening	Dobrý večer
+Good morning, {0}	Dobré ráno, {0}
+Good afternoon, {0}	Dobrý deň, {0}
+Good evening, {0}	Dobrý večer, {0}
+Pick up where you left off, or start something new.	Pokračuj, kde si skončil, alebo začni niečo nové.
+Happy Halloween	Veselý Halloween
+Happy Halloween, {0}	Veselý Halloween, {0}
+Sync	Synchronizácia
+Worlds and settings shared between instances	Svety a nastavenia zdieľané medzi inštanciami
+Sync with	Synchronizovať s
+The instance that holds what's shared. The others use its worlds, settings and packs.	Inštancia, ktorá drží zdieľané veci. Ostatné používajú jej svety, nastavenia a balíky.
+Don't sync	Nesynchronizovať
+Each instance keeps its own	Každá inštancia má svoje
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Nič sa nezdieľa: každá inštancia má vlastné svety, nastavenia a balíky.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Všetky ostatné inštancie používajú kópiu z {0} pri všetkom zapnutom nižšie. Zmeny z hrania ktorejkoľvek z nich sa do nej vracajú.
+Make an instance first: there's nothing to sync with yet.	Najprv vytvor inštanciu: zatiaľ nie je s čím synchronizovať.
+What's shared	Čo sa zdieľa
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Všetky inštancie hrajú rovnaké svety. Svet otvorený v novšom Minecrafte sa aktualizuje a staršie verzie ho potom už neotvoria.
+Game settings	Nastavenia hry
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Obraz, zvuk, ovládanie a zapnuté balíky zdrojov (options.txt v Minecrafte).
+Servers	Servery
+Your list of multiplayer servers.	Tvoj zoznam serverov pre hru viacerých hráčov.
+Command history	História príkazov
+Commands you've typed in chat, to bring back with the up arrow.	Príkazy napísané do chatu, ktoré vrátiš šípkou nahor.
+Creative hotbars	Kreatívne lišty
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Lišty uložené v kreatívnom režime (C a číslo), načítané znova cez X a číslo.
+Resource packs	Balíky zdrojov
+Every resource pack you've added, in every instance.	Každý pridaný balík zdrojov, v každej inštancii.
+Shader packs	Balíky shaderov
+Every shader pack you've added, for instances with a shader mod.	Každý pridaný balík shaderov, pre inštancie s modom na shadery.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	Synchronizácia prebehne pri spustení inštancie a čo hra zmenila, sa vráti po jej zatvorení. Svety a balíky, ktoré inštancia už mala, sa presunú medzi zdieľané, takže sa nič nestratí.
+Sync now uses {0}, which keeps the shared worlds and settings.	Synchronizácia teraz používa {0}, ktorá uchová zdieľané svety a nastavenia.
+Syncing	Synchronizácia
+Modules	Moduly
+Add-ons that run safely inside Modal	Doplnky, ktoré v Modale bežia bezpečne
+It will be able to	Bude môcť
+It asks for nothing: it can only use its own options and log.	Nežiada o nič: môže používať len vlastné možnosti a záznam.
+Nothing else: no files, no internet, nothing outside Modal.	Nič ďalšie: žiadne súbory, žiadny internet, nič mimo Modalu.
+Add a module	Pridať modul
+Drop a .modalmodule file anywhere here, or choose one.	Pretiahni sem kamkoľvek súbor .modalmodule, alebo nejaký vyber.
+Choose file…	Vybrať súbor…
+Added	Pridané
+Developer	Vývojár
+Details	Podrobnosti
+Start again	Spustiť znova
+Allowed to	Smie
+Nothing beyond its own options and log.	Nič okrem vlastných možností a záznamu.
+Options	Možnosti
+It has none.	Žiadne nemá.
+Recent activity	Nedávna činnosť
+A game stopping after 42 minutes, for this module only	Hra, ktorá skončí po 42 minútach, len pre tento modul
+Test event	Testovacia udalosť
+Reload	Načítať znova
+Remove	Odobrať
+Remove it and its data?	Odobrať aj s jeho údajmi?
+Keep	Ponechať
+Developer mode	Vývojársky režim
+Load a module straight from its folder while you write it. It starts again each time you save.	Načítaj modul priamo z jeho priečinka, kým ho píšeš. Pri každom uložení sa spustí znova.
+Load a folder…	Načítať priečinok…
+A small working module, with a README on how modules work	Malý fungujúci modul s README o tom, ako moduly fungujú
+Make an example…	Vytvoriť príklad…
+From your modules	Z tvojich modulov
+{0} of {1} on	{0} z {1} zapnuté
+Replaces {0}	Nahrádza {0}
+Allow and add	Povoliť a pridať
+Add, turned off	Pridať vypnutý
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Vytvorené pre novší Modal (API modulov {0}). Dá sa pridať, ale zostane vypnutý, kým ho Modal nedokáže spustiť.
+It asks for something modules can't do yet, so it would stay off.	Žiada o niečo, čo moduly zatiaľ nevedia, takže by zostal vypnutý.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Vytvorené pre novší Modal (API modulov {0}). Zostane vypnutý, kým ho Modal nedokáže spustiť.
+It asks for something modules can't do yet, so it stays off.	Žiada o niečo, čo moduly zatiaľ nevedia, takže zostáva vypnutý.
+Needs a newer Modal	Potrebuje novší Modal
+Stopped after an error	Zastavené po chybe
+{0} · by {1}	{0} · od {1}
+Unknown author	Neznámy autor
+Know when a game starts and stops	Vedieť, kedy sa hra začne a skončí
+Which instance, its Minecraft version, how long you played and whether it crashed.	Ktorá inštancia, jej verzia Minecraftu, ako dlho si hral a či spadla.
+Show notifications	Zobrazovať oznámenia
+Small notes in the corner, with its name on them.	Krátke správy v rohu, s jeho menom.
+Keep a little data of its own	Uchovávať trochu vlastných údajov
+Up to 64 KB, only its own. Deleted with the module.	Až 64 KB, len vlastné. Zmažú sa s modulom.
+Add a card to Home	Pridať kartu na Domov
+One card with its own text. No buttons or links.	Jedna karta s vlastným textom. Bez tlačidiel a odkazov.
+Use the internet	Používať internet
+Read and write files	Čítať a zapisovať súbory
+Not something modules can do yet.	Moduly to zatiaľ nevedia.
+Couldn't add that module	Modul sa nepodarilo pridať
+{0} updated to {1}	{0} aktualizovaný na {1}
+{0} added	{0} pridaný
+It's on. Turn it off here any time.	Je zapnutý. Tu ho môžeš kedykoľvek vypnúť.
+It stays off until Modal can run it.	Zostane vypnutý, kým ho Modal nedokáže spustiť.
+{0} removed	{0} odobraný
+{0} unloaded	{0} už nie je načítaný
+Its folder is still there.	Jeho priečinok tam stále je.
+The data it kept went with it.	Údaje, ktoré uchovával, zmizli s ním.
+Couldn't load that folder	Priečinok sa nepodarilo načítať
+Example module made	Ukážkový modul vytvorený
+It's in {0}, with a README on how modules work.	Je v {0}, s README o tom, ako moduly fungujú.
+Couldn't make the example	Príklad sa nepodarilo vytvoriť
+Modal couldn't read the file: {0}	Modal nedokázal súbor prečítať: {0}
+That's a {0} file. Modal only adds .modalmodule files.	To je súbor {0}. Modal pridáva len súbory .modalmodule.
+{0} is damaged, or isn't really a module.	{0} je poškodený, alebo to vlastne nie je modul.
+That file is far bigger than a module could be.	Ten súbor je oveľa väčší, než by modul mohol byť.
+There's no module.json inside, so it isn't a module.	Vo vnútri nie je module.json, takže to nie je modul.
+That file isn't there any more.	Ten súbor už tam nie je.
+It ran for longer than {0} seconds at once, so it was stopped.	Bežal dlhšie než {0} sekundy v kuse, takže bol zastavený.
+It kept running without a pause, so it was stopped.	Bežal ďalej bez prestávky, takže bol zastavený.
+It used more than {0} MB of memory, so it was stopped.	Použil viac než {0} MB pamäte, takže bol zastavený.
+It called itself too many times over, so it was stopped.	Volal sám seba príliš veľakrát, takže bol zastavený.
+Modules only do what you allow	Moduly robia len to, čo povolíš
+Search modules	Hľadať moduly
+1 module	1 modul
+{0} modules	Moduly: {0}
+by {0} · {1}	od {0} · {1}
+Asks for nothing	Nežiada o nič
+1 permission	1 povolenie
+{0} permissions	Povolenia: {0}
+Add	Pridať
+Update	Aktualizovať
+See what it may do, then allow it	Pozri sa, čo smie, a potom ho povoľ
+Settings › Modules: turn it on or off, and its options	Nastavenia › Moduly: zapnutie, vypnutie a jeho možnosti
+Make your own	Vytvor si vlastný
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	Modul je module.json a trocha JavaScriptu. Vývojársky režim vytvorí fungujúci príklad, od ktorého začneš, a pri každom uložení ho načíta znova.
+Shared as a .modalmodule file	Zdieľa sa ako súbor .modalmodule
+Start	Začať
+Achievements	Úspechy
+Playtime	Herný čas
+Show pop-ups	Zobrazovať vyskakovacie okná
+Add a page to the sidebar	Pridať stránku do bočného panela
+"{0}", with its own text and buttons.	„{0}“, s vlastným textom a tlačidlami.
+A page with its own text and buttons.	Stránka s vlastným textom a tlačidlami.
+Add a tab to Discover	Pridať kartu do Objavovať
+"{0}", with results it finds itself.	„{0}“, s výsledkami, ktoré si nájde sám.
+A tab with results it finds itself.	Karta s výsledkami, ktoré si nájde sám.
+Connect to the internet	Pripojiť sa na internet
+Only {0}. Those sites see your IP address and what it sends them.	Len {0}. Tieto stránky vidia tvoju IP adresu a čo im posiela.
+The sites it reaches see your IP address and what it sends them.	Stránky, ktoré osloví, vidia tvoju IP adresu a čo im posiela.
+See your instances	Vidieť tvoje inštancie
+Their names, versions, loaders, mods and memory.	Ich názvy, verzie, loadery, mody a pamäť.
+Read and edit instance files	Čítať a upravovať súbory inštancií
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Textové súbory ako konfigurácie a možnosti. Nikdy mody ani programy, ale zlá zmena môže inštanciu pokaziť.
+Start games and change memory	Spúšťať hry a meniť pamäť
+It can start an instance and set how much memory it gets. Never Java arguments.	Môže spustiť inštanciu a nastaviť, koľko pamäte dostane. Nikdy argumenty Javy.
+Not something modules can do.	To moduly nevedia.
+by {0} · v{1}	od {0} · v{1}
+Updates {0}	Aktualizuje {0}
+This module is asking for the following permissions.	Tento modul žiada o nasledujúce povolenia.
+Deny	Odmietnuť
+Allow all	Povoliť všetko
+Allow selected	Povoliť vybrané
+Add without them	Pridať bez nich
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	Žlté siahajú ďalej: na tvoje inštancie alebo internet. Vypni ich, ak autorovi neveríš.
+Nothing else: no programs, nothing on your PC outside Modal.	Nič ďalšie: žiadne programy, nič na tvojom PC mimo Modalu.
+From {0}	Od {0}
+A page from {0}, not part of Modal	Stránka od {0}, nie je súčasťou Modalu
+Before it goes online	Kým sa pripojí na internet
+I understand, continue	Rozumiem, pokračovať
+Not now	Teraz nie
+Waiting for the module	Čaká sa na modul
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	{0} pochádza od {1}, nie od Modalu. Pripája sa k {2} priamo z tohto PC, takže vidia tvoju IP adresu a čo tam hľadáš. Modal nekontroluje, čo posielajú späť.
+Results come from {0}, not Modal	Výsledky sú od {0}, nie od Modalu
+Before you use this tab	Kým použiješ túto kartu
+Manage modules	Spravovať moduly
+Nothing found	Nič sa nenašlo
+It couldn't search	Nepodarilo sa vyhľadať
+1 result	1 výsledok
+{0} results	Výsledky: {0}
+It's on. Turn it off in Settings › Modules any time.	Je zapnutý. Vypni ho kedykoľvek v Nastavenia › Moduly.
+{0} is starting {1}	{0} spúšťa {1}
+{0} gave {1} {2} GB of memory	{0} dal inštancii {1} {2} GB pamäte
+Play here	Prehrať tu
+Watch again	Pozrieť znova
+Pause	Pozastaviť
+Mute	Stlmiť
+Unmute	Zapnúť zvuk
+Captions	Titulky
+Playback speed	Rýchlosť prehrávania
+Watch on YouTube	Pozrieť na YouTube
+Full screen	Celá obrazovka
+Exit full screen	Ukončiť celú obrazovku
+Normal	Normálna
+This video can't play in Modal	Toto video sa v Modale nedá prehrať
+It didn't load. YouTube may be unreachable.	Nenačítalo sa. YouTube možno nie je dostupný.
+This video is unavailable	Toto video nie je k dispozícii
+Export instance	Exportovať inštanciu
+Copy image	Kopírovať obrázok
+Save as…	Uložiť ako…
+Set as the instance's banner	Nastaviť ako banner inštancie
+Set as a world's banner	Nastaviť ako banner sveta
+Copied the screenshot	Snímka skopírovaná
+Saved the screenshot	Snímka uložená
+Couldn't copy the screenshot	Snímku sa nepodarilo skopírovať
+The file couldn't be read.	Súbor sa nepodarilo prečítať.
+Save screenshot	Uložiť snímku
+Couldn't save the screenshot	Snímku sa nepodarilo uložiť
+Modal couldn't write the file there.	Modal tam súbor nemohol uložiť.
+Exported {0}	{0} exportované
+Couldn't export {0}	{0} sa nepodarilo exportovať
+Export {0}	Exportovať {0}
+{0:n} files link to Modrinth; the rest is in the pack.	Súborov odkazujúcich na Modrinth: {0}; zvyšok je v balíku.
+1 file links to Modrinth; the rest is in the pack.	1 súbor odkazuje na Modrinth; zvyšok je v balíku.
+No versions yet	Zatiaľ žiadne verzie
+This project hasn't published any versions.	Tento projekt zatiaľ nevydal žiadne verzie.
+The instance Play joins with, and Add to instance adds to.	Inštancia, s ktorou sa Hrať pripojí a do ktorej „Pridať do inštancie“ pridá.
+Play asks which instance	Hrať sa opýta, ktorú inštanciu
+Join with an instance	Pripojiť sa s inštanciou
+Verified plays in the last two weeks, counted by Modrinth	Overené hrania za posledné dva týždne, počíta Modrinth
+{0} plays	{0} hraní
+{0} servers on Modrinth	{0} serverov na Modrinthe
+1 server on Modrinth	1 server na Modrinthe
+Open on Modrinth	Otvoriť na Modrinthe
+{0} needs a modpack	{0} potrebuje modpack
+It's played with {0}. Modal installs that as a new instance, then joins.	Hrá sa s {0}. Modal ho nainštaluje ako novú inštanciu a potom sa pripojí.
+Install and play	Nainštalovať a hrať
+Couldn't install {0}	{0} sa nepodarilo nainštalovať
+Modrinth no longer has that modpack.	Modrinth už tento modpack nemá.
+Modrinth's last check got no answer.	Posledná kontrola Modrinthu nedostala odpoveď.
+Needs	Potrebuje
+Nothing extra	Nič navyše
+A modpack	Modpack
+Players online now	Hráči práve online
+Most played	Najhranejšie
+Most players	Najviac hráčov
+Newest	Najnovšie
+Recently updated	Nedávno aktualizované
+Features	Funkcie
+Community	Komunita
+Rules	Pravidlá
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	Súbory balíka sa používajú, najskôr ich používa Minecraft. Zavri hru a skús to znova. Nič sa nezmenilo.
+This file is in use, most likely by Minecraft. Close the game and try again.	Tento súbor sa používa, najskôr ho používa Minecraft. Zavri hru a skús to znova.
+Update to {0}	Aktualizovať na {0}
+No update available	Žiadna aktualizácia nie je k dispozícii
+Checking for updates	Hľadanie aktualizácií
+Updated {0} to {1}	{0} aktualizované na {1}
+Couldn't update {0}	{0} sa nepodarilo aktualizovať
+Updating the pack's files	Aktualizácia súborov balíka
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	Uprostred Modalu. Najviac 3 za minútu, bez obmedzenia, keď klikneš na niektoré z jeho tlačidiel. Vždy ich môžeš zavrieť.
+Default instance icons	Predvolené ikony inštancií
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	Pre inštancie bez vlastného obrázka alebo ikony. Každá inštancia si nechá rovnakú, aj keď ju premenuješ.
+Block	Blok
+One block, in each loader's own material	Jeden blok, z vlastného materiálu každého zavádzača
+Items	Predmety
+Pixel-art tools and treasures, placed by hand	Pixelartové nástroje a poklady, umiestnené ručne
+Landscapes	Krajiny
+Little scenes in flat colour, like travel posters	Malé výjavy v plochých farbách, ako cestovné plagáty
+Patterns	Vzory
+Bold shapes, like an old paperback cover	Výrazné tvary, ako obálka starej brožovanej knihy
+Use default icon	Použiť predvolenú ikonu
+This module is verified by Modal.	Tento modul overil Modal.
+This module comes with Modal.	Tento modul je súčasťou Modalu.
+A page from {0}, a module made by Modal	Stránka od {0}, modulu od Modalu
+Everything here comes from this module, not from Modal.	Všetko tu pochádza z tohto modulu, nie z Modalu.
+Manage instances	Spravovať inštancie
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Pridávať módy z Modrinthu a CurseForge, aktualizovať módy a modpacky, premenovávať inštancie, meniť ich ikony a veľkosť okna hry.
+Add instances	Pridávať inštancie
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Pridávať modpacky z Modrinthu a CurseForge na stránku Inštancie. Modal sa zakaždým opýta a ukáže veľkosť.
+Delete instances	Mazať inštancie
+Modal asks you each time. A deleted instance can't be brought back.	Modal sa zakaždým opýta. Zmazanú inštanciu nemožno obnoviť.
+Access logs	Prístup k záznamom
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	Záznamy a hlásenia o pádoch tvojich inštancií, aj staršie. Môžu obsahovať tvoje používateľské meno a názvy priečinkov.
+Access console	Prístup ku konzole
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Čo hovoria konzoly tvojich serverov, vrátane mien a adries hráčov. Nemôže do nich písať.
+Add and manage instances from files	Pridávať a spravovať inštancie zo súborov
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	Pridávať súbory JAR a inštancie odkiaľkoľvek a meniť argumenty Javy a Javu. To môže spúšťať programy v tvojom počítači. Modal sa zakaždým opýta.
+Edit the sidebar	Upraviť bočný panel
+Change what the sidebar says: names of its pages, and a line of its own.	Meniť, čo bočný panel hovorí: názvy stránok a vlastný riadok.
+Add a tab to Settings	Pridať kartu do Nastavení
+"{0}", with its own settings.	„{0}“ s vlastnými nastaveniami.
+A tab with its own settings.	Karta s vlastnými nastaveniami.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	Červené povolenie môže spúšťať programy v tvojom počítači, mimo ochrany Modalu. Modal sa pri každom použití opýta, ale nechaj ho zapnuté len vtedy, keď autorovi úplne dôveruješ.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	To môže spúšťať programy v tvojom počítači, mimo ochrany Modalu. Povoľ to len vtedy, keď autorovi tohto modulu úplne dôveruješ.
+Asked by {0}	Žiada {0}
+Add {0}?	Pridať {0}?
+It would be added to your Instances page as a new instance, from Modrinth.	Pridá sa na stránku Inštancie ako nová inštancia, z Modrinthu.
+It would be added to your Instances page as a new instance, from CurseForge.	Pridá sa na stránku Inštancie ako nová inštancia, z CurseForge.
+Runs on	Beží na
+Mods and files	Módy a súbory
+Download size	Veľkosť sťahovania
+Free on this PC	Voľné v tomto počítači
+Add it	Pridať
+Instance	Inštancia
+Add this file to {0}?	Pridať tento súbor do {0}?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	Súbor mimo Modrinthu a CurseForge. Modal ho neskontroloval.
+Into	Do
+File	Súbor
+From	Odkiaľ
+Size	Veľkosť
+Replaces	Nahradí
+The file already there.	Súbor, ktorý tam už je.
+Add file	Pridať súbor
+Remove this file from {0}?	Odobrať tento súbor z {0}?
+It's deleted from the instance. This can't be undone.	Zmaže sa z inštancie. Nedá sa to vrátiť.
+Remove file	Odobrať súbor
+Add the instance {0}?	Pridať inštanciu {0}?
+A new instance on your Instances page.	Nová inštancia na stránke Inštancie.
+Name	Názov
+Add instance	Pridať inštanciu
+Add this modpack?	Pridať tento modpack?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	Modpack mimo Modrinthu a CurseForge. Modal ho neskontroloval, ani to, čo by stiahol.
+Add modpack	Pridať modpack
+Change {0}'s Java arguments?	Zmeniť argumenty Javy pre {0}?
+These are passed to Java every time this instance starts.	Odovzdajú sa Jave pri každom spustení tejto inštancie.
+Now	Teraz
+The default	Predvolené
+Change to	Zmeniť na
+Change them	Zmeniť
+Change {0}'s Java?	Zmeniť Javu pre {0}?
+This program runs the game every time this instance starts.	Tento program spúšťa hru pri každom spustení tejto inštancie.
+Chosen by Modal	Vyberá Modal
+Change it	Zmeniť
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Tento modul sa môže pripojiť k {0}. Tieto stránky uvidia tvoju IP adresu a Modal nekontroluje, čo posielajú.
+I understand	Rozumiem
+{0} added {1} to {2}	{0} pridal {1} do {2}
+{0} updated {1}	{0} aktualizoval {1}
+{0} renamed {1}	{0} premenoval {1}
+It's now {0}.	Teraz sa volá {0}.
+{0} deleted {1}	{0} zmazal {1}
+{0} added a file to {1}	{0} pridal súbor do {1}
+{0} added an instance	{0} pridal inštanciu
+{0} asked to add {1}	{0} chcel pridať {1}
+Turned down: {0}	Odmietnuté: {0}
+News	Novinky
+Minecraft versions	Verzie Minecraftu
+Limits	Limity
+Crashes	Pády
+Stability	Stabilita
+Backups	Zálohy
+Seasonal events	Sezónne udalosti
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	Modal sa v istých obdobiach roka prezlečie, napríklad na Halloween. Otvor zoznam a vyber ktoré.
+Choose which events	Vybrať udalosti
+Halloween	Halloween
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	31. októbra: tekvicové farby, mesiac a netopiere a iná hra, keď si offline.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Preveď ducha cintorínom, kým sa vráti pripojenie. Cukríky za sebou dávajú viac bodov a zlaté tekvice majú päť.
+Click or press Space to float	Klikni alebo stlač medzerník a vznášaj sa
+Boo! Click or press Space to haunt again	Bú! Klikni alebo stlač medzerník a straš znova
+There's no place like home.	Všade dobre, doma najlepšie.
+Boo! There's no place like home.	Bú! Všade dobre, doma najlepšie.
+Something spooky tonight?	Niečo strašidelné na dnešnú noc?
+Pick up where you left off, if you dare.	Pokračuj, kde si skončil, ak si trúfaš.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	Ideálna noc na niečo strašidelné: hororové mody, strašidelné mapy a temné shadery.
+Find spooky mods	Nájsť strašidelné mody
+Recent instances	Nedávne inštancie
+Recommended for you	Odporúčané pre teba
+New picks	Nové tipy
+Show different picks	Zobraziť iné tipy
+Not interested	Nezaujíma ma
+That's everything for now. New picks shows a different set.	To je zatiaľ všetko. Nové tipy ukážu iný výber.
+View all	Zobraziť všetko
+Worlds	Svety
+Sign in to play	Prihlás sa a hraj
+Manage	Spravovať
+Play	Hrať
+Open	Otvoriť
+Install	Nainštalovať
+Installed	Nainštalované
+Installing…	Inštaluje sa…
+Mod	Mod
+Modpack	Modpack
+Resource pack	Balík zdrojov
+Shader	Shader
+Data pack	Dátový balík
+World	Svet
+just now	práve teraz
+today	dnes
+yesterday	včera
+Today	Dnes
+Yesterday	Včera
+1 minute ago	pred 1 minútou
+{0:n} minutes ago	pred {0} min
+1 hour ago	pred 1 hodinou
+{0:n} hours ago	pred {0} h
+{0:n} days ago	pred {0} dňami
+a week ago	pred týždňom
+{0:n} weeks ago	pred {0} týždňami
+a month ago	pred mesiacom
+{0:n} months ago	pred {0} mesiacmi
+a year ago	pred rokom
+{0:n} years ago	pred {0} rokmi
+on {0}	{0}
+Played {0:t}	Hrané {0}
+Never played	Ešte nehrané
+No playtime yet	Zatiaľ bez herného času
+{0:n} min played	{0} min hrania
+{0:n} h played	{0} h hrania
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Hľadať inštancie
+Import	Importovať
+New instance	Nová inštancia
+No instances yet	Zatiaľ žiadne inštancie
+No instances match your search	Hľadaniu nezodpovedá žiadna inštancia
+Create your first instance	Vytvor si prvú inštanciu
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	Inštancia je samostatná inštalácia Minecraftu s vlastnou verziou, zavádzačom modov, modmi a svetmi.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Vytvor si ju a vyber verziu Minecraftu a zavádzač modov. O Javu a sťahovanie sa postará Modal.
+Import a modpack	Importovať modpack
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Nainštaluj modpack z Modrinthu (.mrpack) z tohto počítača. Môžeš ho aj pretiahnuť na túto stránku.
+Or drop a .mrpack file here.	Alebo sem pretiahni súbor .mrpack.
+Drop to import	Pusti na import
+Each modpack becomes a new instance.	Z každého modpacku bude nová inštancia.
+Only Modrinth modpacks (.mrpack) can be imported here	Sem sa dajú importovať len modpacky z Modrinthu (.mrpack)
+Instance duplicated	Inštancia zduplikovaná
+Delete instance	Odstrániť inštanciu
+Delete {0}?	Odstrániť {0}?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	Týmto sa inštancia natrvalo odstráni aj so svetmi, modmi a nastaveniami. Nedá sa to vrátiť späť.
+Duplicate	Duplikovať
+Open folder	Otvoriť priečinok
+Running	Beží
+Starting	Spúšťa sa
+Stop	Zastaviť
+Cancel	Zrušiť
+Delete	Odstrániť
+Add content	Pridať obsah
+Credits	Poďakovanie
+Show license texts	Zobraziť texty licencií
+Hide license texts	Skryť texty licencií
+From a file	Zo súboru
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	Vlastné písmo Modalu, jedno z dvanástich upravených pre Modal, alebo súbor s písmom z vášho počítača.
+Offset	Posun
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	Modal veľkosť písma prispôsobí. Ak písmená vedľa ikon stále sedia príliš vysoko alebo nízko, posuňte ich tu.
+Higher	Vyššie
+Lower	Nižšie
+Skip tour	Preskočiť prehliadku
+Straight to signing in (Esc)	Rovno na prihlásenie (Esc)
+What would you like to do first?	Čím chcete začať?
+Create an instance	Vytvoriť inštanciu
+Browse modpacks	Prehliadať modpacky
+Go to Modal	Prejsť do Modalu
+Lines or cards	Čiary alebo karty
+All instances (combined)	Všetky inštancie (spojené)
+Every instance adds to the same ones	Každá inštancia pridáva do rovnakých
+Couldn't sync the instances	Inštancie sa nepodarilo synchronizovať
+Servers are in beta	Servery sú v bete
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Hostovanie servera z Modalu je novinka a asi bude mať nejaké problémy. Zálohuj si svety, na ktorých ti záleží.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Svety a balíčky sa zdieľajú hneď, ako vyberieš. Nastavenia, servery a zvyšok sa kopírujú pri spustení inštancie a to, čo hra zmenila, sa vráti pri jej zatvorení. Čo inštancia už mala, sa presunie do zdieľaného priečinka, takže sa nič nestratí.

@@ -1,0 +1,883 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:conv="using:Modal.Converters"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:files="using:Modal.Views.Files"
+             x:Class="Modal.Views.Pages.ServerDetailView"
+             x:DataType="pages:ServerDetailViewModel">
+
+  <DockPanel Classes="page">
+
+    <!-- ============================================================ Header -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto">
+      <Button Classes="ghost icon" VerticalAlignment="Center" Margin="-8,0,8,0" ToolTip.Tip="Back to servers" Command="{Binding BackCommand}">
+        <ui:LucideIcon Kind="ArrowLeft" />
+      </Button>
+      <ui:SquircleBorder Grid.Column="1" Classes="tile" Width="64" Height="64" CornerRadius="16" Background="{Binding Server.SoftBrush}">
+        <ui:LucideIcon Kind="{Binding Server.Icon}" Size="28" StrokeThickness="1.75" Foreground="{Binding Server.AccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <StackPanel Grid.Column="2" Margin="16,0,16,0" VerticalAlignment="Center" Spacing="8">
+        <TextBlock Text="{Binding Server.Name}" Classes="h1" TextTrimming="CharacterEllipsis" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:SquircleBorder Classes="state" Classes.running="{Binding Server.IsRunning}" Classes.busy="{Binding Server.IsBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Classes="dot" />
+              <TextBlock Text="{Binding Server.StateText}" />
+            </StackPanel>
+          </ui:SquircleBorder>
+          <ui:SquircleBorder Classes="badge">
+            <TextBlock Text="{Binding Server.VersionText}" />
+          </ui:SquircleBorder>
+          <Button Classes="chip" Padding="8,4" ToolTip.Tip="Copy the address" Command="{Binding Server.CopyAddressCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Server.Address}" FontSize="11.5" VerticalAlignment="Center" />
+              <ui:LucideIcon Kind="Copy" Size="12" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="icon" Width="44" Height="44" CornerRadius="12" Command="{Binding Server.OpenFolderCommand}" ToolTip.Tip="Open server folder">
+          <ui:LucideIcon Kind="FolderOpen" />
+        </Button>
+        <Button Classes="icon" Width="44" Height="44" CornerRadius="12" Command="{Binding Server.RestartCommand}" ToolTip.Tip="Restart"
+                IsVisible="{Binding Server.IsRunning}">
+          <ui:LucideIcon Kind="RotateCw" />
+        </Button>
+        <Panel>
+          <Button Classes="accent large" MinWidth="140" Command="{Binding Server.StartCommand}" IsVisible="{Binding Server.CanStart}"
+                  IsEnabled="{Binding Server.EulaAccepted}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Play" />
+              <TextBlock Text="Start" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="large" MinWidth="140" Command="{Binding Server.CancelInstallCommand}" IsVisible="{Binding Server.IsInstalling}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" />
+              <TextBlock Text="Cancel" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="large" MinWidth="140" IsVisible="{Binding Server.IsStarting}" Command="{Binding Server.StopCommand}"
+                  ToolTip.Tip="Stop it while it starts">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" />
+              <TextBlock Text="Starting…" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="danger large" MinWidth="140" Command="{Binding Server.StopCommand}" IsVisible="{Binding Server.IsRunning}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Square" />
+              <TextBlock Text="Stop" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="large" MinWidth="140" Command="{Binding Server.KillCommand}" IsVisible="{Binding Server.IsStopping}"
+                  ToolTip.Tip="Saving and stopping. Click to end it now instead.">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="LoaderCircle" Classes="spin" />
+              <TextBlock Text="Stopping…" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Panel>
+      </StackPanel>
+    </Grid>
+
+    <!-- Installing -->
+    <ui:SquircleBorder DockPanel.Dock="Top" Classes="card" Padding="16,16" Margin="0,16,0,0" IsVisible="{Binding Server.IsInstalling}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Server.InstallStatus}" FontWeight="Medium" FontSize="13" />
+        <ProgressBar IsIndeterminate="True" />
+      </StackPanel>
+    </ui:SquircleBorder>
+
+    <!-- EULA -->
+    <ui:SquircleBorder DockPanel.Dock="Top" Classes="notice warning" Padding="16,16" Margin="0,16,0,0" CornerRadius="14"
+                       IsVisible="{Binding Server.ShowEulaBanner}">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <ui:LucideIcon Kind="ShieldCheck" Size="22" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="Accept the Minecraft EULA to start this server" FontWeight="SemiBold" />
+          <!-- Wraps in a narrow window (the link goes under the sentence) instead of running under the button -->
+          <WrapPanel ItemSpacing="4">
+            <TextBlock Classes="secondary caption wrap" Text="Every Minecraft server needs Mojang's End User License Agreement accepted." VerticalAlignment="Center" />
+            <Button Theme="{StaticResource ModalLinkButton}" Command="{Binding OpenEulaCommand}" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Read the EULA" FontSize="12.5" VerticalAlignment="Center" />
+                <ui:LucideIcon Kind="ExternalLink" Size="12" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+        <Button Grid.Column="2" Classes="accent" Command="{Binding Server.AcceptEulaAndStartCommand}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:LucideIcon Kind="Check" />
+            <TextBlock Text="I accept, start server" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </ui:SquircleBorder>
+
+    <!-- Tabs -->
+    <ListBox DockPanel.Dock="Top" Theme="{StaticResource ModalTabs}" Classes="tab-bar" HorizontalAlignment="Stretch"
+             ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="pages:ServerTab">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:LucideIcon Kind="{Binding Icon}" Size="15" />
+            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <Panel>
+      <!-- ============================================================ Overview -->
+      <!-- Lines: the stats are a strip under the tab bar's line, divided by frame lines that join it and the line under the strip -->
+      <ScrollViewer Classes="lines overview" IsVisible="{Binding IsOverview}">
+        <StackPanel Classes="overview-body" Spacing="16">
+          <Grid Classes="stat-strip" ColumnDefinitions="*,Auto,*,Auto,*,Auto,*" ColumnSpacing="{DynamicResource Layout.ServerStatGap}">
+            <Border Grid.ColumnSpan="7" Classes="hline lines-only" VerticalAlignment="Bottom" />
+            <Border Grid.Column="1" Classes="vline lines-only" />
+            <Border Grid.Column="3" Classes="vline lines-only" />
+            <Border Grid.Column="5" Classes="vline lines-only" />
+            <!-- Status -->
+            <ui:SquircleBorder Classes="card stat-tile">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Text="Status" Classes="overline" />
+                <ui:LucideIcon Grid.Column="1" Kind="Activity" Size="16" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Server.StateText}" Classes="stat" Margin="0,8,0,4" />
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="muted caption" TextTrimming="CharacterEllipsis"
+                           Text="{Binding Server.StatusDetail}" />
+              </Grid>
+            </ui:SquircleBorder>
+            <!-- Players -->
+            <ui:SquircleBorder Grid.Column="2" Classes="card stat-tile">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Text="Players" Classes="overline" />
+                <ui:LucideIcon Grid.Column="1" Kind="Users" Size="16" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Server.PlayerCountText}" Classes="stat" Margin="0,8,0,4" />
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="online now" Classes="muted caption" />
+              </Grid>
+            </ui:SquircleBorder>
+            <!-- Address -->
+            <ui:SquircleBorder Grid.Column="4" Classes="card stat-tile">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Text="Address" Classes="overline" />
+                <ui:LucideIcon Grid.Column="1" Kind="Network" Size="16" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Server.Address}" Classes="stat" Margin="0,8,0,4" />
+                <Button Grid.Row="2" Grid.ColumnSpan="2" Theme="{StaticResource ModalLinkButton}" HorizontalAlignment="Left"
+                        Command="{Binding Server.CopyAddressCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ui:LucideIcon Kind="Copy" Size="12" />
+                    <TextBlock Text="Copy" FontSize="12.5" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </ui:SquircleBorder>
+            <!-- Memory -->
+            <ui:SquircleBorder Grid.Column="6" Classes="card stat-tile">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Text="Memory" Classes="overline" />
+                <ui:LucideIcon Grid.Column="1" Kind="MemoryStick" Size="16" Classes="muted" />
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Server.MemoryText}" Classes="stat" Margin="0,8,0,4" />
+                <Button Grid.Row="2" Grid.ColumnSpan="2" Theme="{StaticResource ModalLinkButton}" HorizontalAlignment="Left"
+                        Command="{Binding ShowTabCommand}" CommandParameter="Settings">
+                  <TextBlock Text="Change" FontSize="12.5" />
+                </Button>
+              </Grid>
+            </ui:SquircleBorder>
+          </Grid>
+
+          <Grid Classes="overview-columns" ColumnDefinitions="*,340" ColumnSpacing="{DynamicResource Layout.ServerColumnGap}">
+            <!-- Recent console -->
+            <ui:SquircleBorder Classes="section snug">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="SquareTerminal" Size="16" Classes="muted" />
+                    <TextBlock Text="Console" Classes="h3" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost" Padding="8,4" MinHeight="28" Command="{Binding ShowTabCommand}" CommandParameter="Console">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="Open console" FontSize="12.5" VerticalAlignment="Center" />
+                      <ui:LucideIcon Kind="ArrowRight" Size="14" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <ui:SquircleBorder Classes="console" Padding="16,8" MinHeight="200">
+                  <Panel>
+                    <ItemsControl ItemsSource="{Binding RecentLog}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogLineViewModel">
+                          <SelectableTextBlock Classes="log" Classes.error="{Binding IsError}" Classes.warn="{Binding IsWarn}"
+                                               Classes.debug="{Binding IsDebug}" Text="{Binding Text}" TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Server output appears here once it starts." Foreground="#7B8896" FontSize="12.5"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding Server.Log.Count, Converter={x:Static conv:Converters.IsZero}}" />
+                  </Panel>
+                </ui:SquircleBorder>
+              </DockPanel>
+            </ui:SquircleBorder>
+
+            <StackPanel Grid.Column="1" Spacing="16">
+              <!-- How to join -->
+              <ui:SquircleBorder Classes="section snug">
+                <StackPanel Spacing="16">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Wifi" Size="16" Classes="muted" />
+                    <TextBlock Text="How to join" Classes="h3" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="0">
+                      <TextBlock Text="On this PC" Classes="muted caption" />
+                      <TextBlock Text="{Binding Server.Address}" Classes="mono" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost icon" Width="30" Height="30" Command="{Binding Server.CopyAddressCommand}" ToolTip.Tip="Copy">
+                      <ui:LucideIcon Kind="Copy" Size="15" />
+                    </Button>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasLanAddress}">
+                    <StackPanel Spacing="0">
+                      <TextBlock Text="Friends on the same network" Classes="muted caption" />
+                      <TextBlock Text="{Binding LanAddress}" Classes="mono" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost icon" Width="30" Height="30" Command="{Binding CopyLanAddressCommand}" ToolTip.Tip="Copy">
+                      <ui:LucideIcon Kind="Copy" Size="15" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="muted caption wrap" Text="In Minecraft: Multiplayer → Direct connection. Friends elsewhere need the port forwarded on your router, or a tunnel service." />
+                </StackPanel>
+              </ui:SquircleBorder>
+              <Border Classes="divider section-rule lines-only" />
+
+              <!-- Details -->
+              <ui:SquircleBorder Classes="section snug">
+                <StackPanel Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Info" Size="16" Classes="muted" />
+                    <TextBlock Text="Details" Classes="h3" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                    <TextBlock Text="Software" Classes="muted caption" />
+                    <TextBlock Grid.Column="1" Text="{Binding Server.VersionText}" FontSize="13" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="1" Text="World" Classes="muted caption" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WorldText}" FontSize="13" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="2" Text="Message" Classes="muted caption" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Motd}" FontSize="13" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="3" Text="Started" Classes="muted caption" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Server.LastStartedText}" FontSize="13" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </StackPanel>
+              </ui:SquircleBorder>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============================================================ Console -->
+      <DockPanel IsVisible="{Binding IsConsole}" Classes="console-tab">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+          <ItemsControl ItemsSource="{Binding QuickCommands}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="pages:QuickCommand">
+                <Button Classes="chip command" Content="{Binding Text}"
+                        Command="{Binding $parent[UserControl].((pages:ServerDetailViewModel)DataContext).QuickCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+            <Button Classes="ghost icon" Command="{Binding CopyLogCommand}" ToolTip.Tip="Copy the console">
+              <ui:LucideIcon Kind="ClipboardCopy" />
+            </Button>
+            <Button Classes="ghost icon" Command="{Binding OpenLogsFolderCommand}" ToolTip.Tip="Log files">
+              <ui:LucideIcon Kind="ScrollText" />
+            </Button>
+            <Button Classes="ghost icon" Command="{Binding ClearLogCommand}" ToolTip.Tip="Clear">
+              <ui:LucideIcon Kind="Eraser" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ui:SquircleBorder Classes="console page-console">
+          <DockPanel>
+            <!-- Command line: a bar a shade lighter than the output (its own colour is its edge, no line) -->
+            <Border DockPanel.Dock="Bottom" Classes="console-input">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ui:LucideIcon Kind="ChevronRight" Size="16" Foreground="#5CC8FF" VerticalAlignment="Center" />
+                <TextBox x:Name="CommandInput" Grid.Column="1" Classes="command" Text="{Binding Command}"
+                         PlaceholderText="Type a command (without /) and press Enter" />
+                <Button Grid.Column="2" Padding="16,4" MinHeight="30" Command="{Binding SendCommandCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="SendHorizontal" Size="15" />
+                    <TextBlock Text="Send" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+            <Panel>
+              <!-- Drag across lines to select them together. Scrolled to the bottom (as it opens), it keeps to the newest lines. -->
+              <ListBox x:Name="LogList" ItemsSource="{Binding Server.Log}" ItemContainerTheme="{StaticResource ModalPlainItem}"
+                       Background="Transparent" BorderThickness="0" Padding="16,8" controls:LineSelection.IsEnabled="True"
+                       controls:LogFollow.IsEnabled="True">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LogLineViewModel">
+                    <SelectableTextBlock Classes="log" Classes.error="{Binding IsError}" Classes.warn="{Binding IsWarn}"
+                                         Classes.debug="{Binding IsDebug}" Text="{Binding Text}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                          IsVisible="{Binding Server.Log.Count, Converter={x:Static conv:Converters.IsZero}}">
+                <ui:LucideIcon Kind="SquareTerminal" Size="30" StrokeThickness="1.5" Foreground="#5B6878" HorizontalAlignment="Center" />
+                <TextBlock Text="Server output appears here when you press Start." Foreground="#7B8896" />
+              </StackPanel>
+            </Panel>
+          </DockPanel>
+        </ui:SquircleBorder>
+      </DockPanel>
+
+      <!-- ============================================================ Properties -->
+      <ScrollViewer Classes="lines" IsVisible="{Binding IsProperties}">
+        <StackPanel Spacing="16" MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,16,32">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,0,0,0" VerticalAlignment="Center">
+              <ui:LucideIcon Kind="CircleCheck" Size="14" Classes="muted" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding PropertiesNote}" Classes="muted caption" VerticalAlignment="Center" />
+              <TextBlock Text="Saved" Classes="accent caption" FontWeight="SemiBold" VerticalAlignment="Center"
+                         Opacity="{Binding PropertiesSaved, Converter={x:Static conv:Converters.BoolToOpacity}}">
+                <TextBlock.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                  </Transitions>
+                </TextBlock.Transitions>
+              </TextBlock>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost" Command="{Binding OpenPropertiesFileCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="FileCode" />
+                <TextBlock Text="Open server.properties" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <!-- The groups: boxes in Cards; in Lines, open on the page with a separator between each -->
+          <ListBox Classes="lines static property-groups" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding PropertyGroups}"
+                   IsVisible="{Binding !IsWarmingUp}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:PropertyRowViewModel+Group">
+                <ui:SquircleBorder Classes="section">
+                  <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                      <ui:LucideIcon Kind="{Binding Icon}" Size="17" Classes="accent" />
+                      <TextBlock Text="{Binding Title}" Classes="h3" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="pages:PropertyRowViewModel">
+                          <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Key}" Classes="muted mono" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding ShowKey}" />
+                              </StackPanel>
+                              <TextBlock Text="{Binding Description}" Classes="secondary caption wrap" IsVisible="{Binding HasDescription}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                              <ToggleSwitch IsChecked="{Binding IsOn}" IsVisible="{Binding IsToggle}" HorizontalAlignment="Right" />
+                              <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" Width="200" IsVisible="{Binding IsChoice}" />
+                              <TextBox Text="{Binding Value}" Width="260" IsVisible="{Binding IsTextLike}" />
+                              <TextBlock Text="{Binding Error}" Classes="danger caption" HorizontalAlignment="Right"
+                                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </ui:SquircleBorder>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ui:Skeleton Height="320" CornerRadius="16" IsVisible="{Binding IsWarmingUp}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============================================================ Players -->
+      <!-- Lines: two columns divided by a frame line from the tab bar's line to the window's bottom -->
+      <Grid IsVisible="{Binding IsPlayers}" Classes="players" ColumnDefinitions="*,Auto,*" ColumnSpacing="{DynamicResource Layout.PlayersGap}">
+        <Border Grid.Column="1" Classes="vline lines-only" />
+        <!-- Online now -->
+        <ui:SquircleBorder Classes="section snug">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Activity" Size="16" Classes="accent" />
+                <TextBlock Text="Online now" Classes="h3" VerticalAlignment="Center" />
+                <ui:SquircleBorder Classes="badge" Margin="4,0,0,0">
+                  <TextBlock Text="{Binding Server.PlayerCountText}" />
+                </ui:SquircleBorder>
+              </StackPanel>
+            </Grid>
+            <Panel>
+              <ListBox Classes="lines dense player-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Online}"
+                       IsVisible="{Binding HasOnline}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="pages:OnlinePlayerViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" MinHeight="40">
+                      <ui:SquircleBorder Classes="face">
+                        <TextBlock Text="{Binding Initial}" />
+                      </ui:SquircleBorder>
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                        <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding OpCommand}" ToolTip.Tip="Make operator">
+                          <ui:LucideIcon Kind="Crown" Size="16" />
+                        </Button>
+                        <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding CreativeCommand}" ToolTip.Tip="Creative mode">
+                          <ui:LucideIcon Kind="Sparkles" Size="16" />
+                        </Button>
+                        <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding SurvivalCommand}" ToolTip.Tip="Survival mode">
+                          <ui:LucideIcon Kind="Sword" Size="16" />
+                        </Button>
+                        <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding KickCommand}" ToolTip.Tip="Kick">
+                          <ui:LucideIcon Kind="UserMinus" Size="16" />
+                        </Button>
+                        <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding BanCommand}" ToolTip.Tip="Ban">
+                          <ui:LucideIcon Kind="Ban" Size="16" Foreground="{DynamicResource ModalDangerBrush}" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="300" IsVisible="{Binding !HasOnline}">
+                <ui:LucideIcon Kind="UsersRound" Size="28" StrokeThickness="1.5" Classes="muted" HorizontalAlignment="Center" />
+                <TextBlock Text="Nobody is online" Classes="h3" HorizontalAlignment="Center" />
+                <TextBlock Classes="muted caption wrap" TextAlignment="Center"
+                           Text="Players show up here when they join. Make them operator, change their game mode, kick or ban them." />
+              </StackPanel>
+            </Panel>
+          </DockPanel>
+        </ui:SquircleBorder>
+
+        <!-- Lists -->
+        <ui:SquircleBorder Grid.Column="2" Classes="section snug">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,16">
+              <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding ListNames}"
+                       SelectedItem="{Binding SelectedList}" />
+              <TextBlock Text="{Binding ListHint}" Classes="muted caption wrap" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding NewPlayer}" PlaceholderText="Player name">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding AddPlayerCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <Button Grid.Column="1" Command="{Binding AddPlayerCommand}" IsEnabled="{Binding !IsAddingPlayer}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Panel>
+                      <ui:LucideIcon Kind="UserPlus" IsVisible="{Binding !IsAddingPlayer}" />
+                      <ui:LucideIcon Kind="LoaderCircle" Classes="spin" IsVisible="{Binding IsAddingPlayer}" />
+                    </Panel>
+                    <TextBlock Text="Add" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+            <Panel>
+              <ListBox Classes="lines dense player-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding ListEntries}"
+                       IsVisible="{Binding !ListIsEmpty}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="pages:ServerListEntryViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" MinHeight="40">
+                      <ui:SquircleBorder Classes="face">
+                        <TextBlock Text="{Binding Initial}" />
+                      </ui:SquircleBorder>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Detail}" Classes="muted caption" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="ghost icon" Width="32" Height="32" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
+                        <ui:LucideIcon Kind="X" Size="16" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="{Binding ListEmptyText}" Classes="muted caption wrap" TextAlignment="Center" MaxWidth="280"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ListIsEmpty}" />
+            </Panel>
+          </DockPanel>
+        </ui:SquircleBorder>
+      </Grid>
+
+      <!-- ============================================================ Worlds -->
+      <DockPanel IsVisible="{Binding IsWorlds}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Classes="list-toolbar">
+          <TextBlock Classes="muted caption" VerticalAlignment="Center"
+                     Text="The main world is the one players join. Paper and Purpur keep the Nether and End in their own folders." />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="icon" Command="{Binding ReloadCommand}" ToolTip.Tip="Refresh">
+              <ui:LucideIcon Kind="RefreshCw" />
+            </Button>
+            <Button Classes="icon" Command="{Binding OpenServerFolderCommand}" ToolTip.Tip="Open server folder">
+              <ui:LucideIcon Kind="FolderOpen" />
+            </Button>
+            <Button Command="{Binding ImportWorldCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="FolderInput" />
+                <TextBlock Text="Import world" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+        <Panel>
+          <ListBox Classes="lines dense server-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Worlds}"
+                   IsVisible="{Binding !HasNoWorlds}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:WorldRowViewModel">
+                <ui:SquircleBorder Classes="card row">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="44" Height="44" Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                      <ui:LucideIcon Kind="{Binding Icon}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <ui:SquircleBorder Classes="badge accent" IsVisible="{Binding IsMain}">
+                          <TextBlock Text="Main world" />
+                        </ui:SquircleBorder>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Details}" Classes="muted caption" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="soft" Padding="16,8" MinHeight="32" Command="{Binding MakeMainCommand}" IsVisible="{Binding CanMakeMain}">
+                      <TextBlock Text="Make main" />
+                    </Button>
+                    <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RevealCommand}" ToolTip.Tip="Open folder">
+                      <ui:LucideIcon Kind="FolderOpen" />
+                    </Button>
+                    <Button Grid.Column="4" Classes="ghost icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete">
+                      <ui:LucideIcon Kind="Trash2" />
+                    </Button>
+                  </Grid>
+                </ui:SquircleBorder>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="380" IsVisible="{Binding HasNoWorlds}">
+            <ui:SquircleBorder Classes="tile" Width="60" Height="60" CornerRadius="16" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+              <ui:LucideIcon Kind="Earth" Size="28" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ui:SquircleBorder>
+            <TextBlock Text="No world yet" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="The server generates one the first time it starts. You can also import a singleplayer world." Classes="secondary wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Panel>
+      </DockPanel>
+
+      <!-- ============================================================ Plugins / mods -->
+      <!-- .jar files dropped here are added (see the code-behind); Transparent so empty space takes them too -->
+      <DockPanel x:Name="AddonsArea" Background="Transparent" IsVisible="{Binding IsAddons}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Classes="list-toolbar">
+          <TextBlock Text="{Binding AddonsSummary}" Classes="muted caption" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="ghost" Command="{Binding BrowseAddonsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Browse Modrinth" VerticalAlignment="Center" />
+                <ui:LucideIcon Kind="ExternalLink" />
+              </StackPanel>
+            </Button>
+            <Button Classes="icon" Command="{Binding ReloadCommand}" ToolTip.Tip="Refresh">
+              <ui:LucideIcon Kind="RefreshCw" />
+            </Button>
+            <Button Classes="icon" Command="{Binding OpenAddonsFolderCommand}" ToolTip.Tip="Open folder">
+              <ui:LucideIcon Kind="FolderOpen" />
+            </Button>
+            <Button Classes="soft" Command="{Binding AddAddonCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Plus" />
+                <TextBlock VerticalAlignment="Center">
+                  <Run Text="Add " /><Run Text="{Binding AddonsNoun}" /><Run Text="s" />
+                </TextBlock>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+        <Panel>
+          <ListBox Classes="lines dense server-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Addons}"
+                   IsVisible="{Binding !HasNoAddons}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:AddonRowViewModel">
+                <ui:SquircleBorder Classes="card row">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="44" Height="44" Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                      <ui:LucideIcon Kind="{Binding $parent[UserControl].((pages:ServerDetailViewModel)DataContext).SelectedTab.Icon}" Classes="muted"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Details}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" ToolTip.Tip="Enable or disable" />
+                    <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RevealCommand}" ToolTip.Tip="Show in folder">
+                      <ui:LucideIcon Kind="FolderOpen" />
+                    </Button>
+                    <Button Grid.Column="4" Classes="ghost icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Remove">
+                      <ui:LucideIcon Kind="Trash2" />
+                    </Button>
+                  </Grid>
+                </ui:SquircleBorder>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="400" IsVisible="{Binding HasNoAddons}">
+            <ui:SquircleBorder Classes="tile" Width="60" Height="60" CornerRadius="16" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+              <ui:LucideIcon Kind="{Binding SelectedTab.Icon}" Size="28" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ui:SquircleBorder>
+            <TextBlock Classes="h2" HorizontalAlignment="Center">
+              <Run Text="No " /><Run Text="{Binding AddonsNoun}" /><Run Text="s yet" />
+            </TextBlock>
+            <TextBlock Text="{Binding AddonsEmptyText}" Classes="secondary wrap" TextAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button Command="{Binding BrowseAddonsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Compass" />
+                  <TextBlock Text="Browse Modrinth" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="soft" Command="{Binding AddAddonCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Plus" />
+                  <TextBlock Text="Add from file" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- While .jar files are dragged over the tab -->
+          <ui:SquircleBorder Classes="drop-zone" CornerRadius="20" IsHitTestVisible="False" IsVisible="{Binding IsAddonsDropTarget}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+              <ui:SquircleBorder Classes="tile" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+                <ui:LucideIcon Kind="Upload" Size="30" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <TextBlock Text="Drop to add" Classes="h2" HorizontalAlignment="Center" />
+              <TextBlock Classes="secondary" HorizontalAlignment="Center">
+                <Run Text="Each .jar goes in the server's " /><Run Text="{Binding AddonsNoun}" /><Run Text="s folder." />
+              </TextBlock>
+            </StackPanel>
+          </ui:SquircleBorder>
+        </Panel>
+      </DockPanel>
+
+      <!-- ============================================================ Backups -->
+      <DockPanel IsVisible="{Binding IsBackups}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Classes="list-toolbar">
+          <StackPanel Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="{Binding BackupsSummary}" Classes="secondary caption" />
+            <TextBlock Text="A backup zips the main world, its Nether and its End. You can make one while the server runs." Classes="muted caption" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="icon" Command="{Binding OpenBackupsFolderCommand}" ToolTip.Tip="Open backups folder">
+              <ui:LucideIcon Kind="FolderOpen" />
+            </Button>
+            <Button Command="{Binding CreateBackupCommand}" IsEnabled="{Binding !IsBackingUp}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Panel>
+                  <ui:LucideIcon Kind="DatabaseBackup" IsVisible="{Binding !IsBackingUp}" />
+                  <ui:LucideIcon Kind="LoaderCircle" Classes="spin" IsVisible="{Binding IsBackingUp}" />
+                </Panel>
+                <TextBlock Text="Back up now" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+        <Panel>
+          <ListBox Classes="lines dense server-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Backups}"
+                   IsVisible="{Binding !HasNoBackups}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:BackupRowViewModel">
+                <ui:SquircleBorder Classes="card row">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="44" Height="44" Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                      <ui:LucideIcon Kind="Archive" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Details}" Classes="muted caption" ToolTip.Tip="{Binding FullDate}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="soft" Padding="16,8" MinHeight="32" Command="{Binding RestoreCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ui:LucideIcon Kind="ArchiveRestore" Size="15" />
+                        <TextBlock Text="Restore" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="ghost icon" Command="{Binding RevealCommand}" ToolTip.Tip="Show in folder">
+                      <ui:LucideIcon Kind="FolderOpen" />
+                    </Button>
+                    <Button Grid.Column="4" Classes="ghost icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete">
+                      <ui:LucideIcon Kind="Trash2" />
+                    </Button>
+                  </Grid>
+                </ui:SquircleBorder>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="380" IsVisible="{Binding HasNoBackups}">
+            <ui:SquircleBorder Classes="tile" Width="60" Height="60" CornerRadius="16" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+              <ui:LucideIcon Kind="Archive" Size="28" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ui:SquircleBorder>
+            <TextBlock Text="No backups yet" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="Back up before big changes (a new version, new mods), so you can always go back." Classes="secondary wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Panel>
+      </DockPanel>
+
+      <!-- ============================================================ Files: the server's folder, edited in the app -->
+      <files:FileBrowserView DataContext="{Binding Files}" IsVisible="{Binding $parent[UserControl].((pages:ServerDetailViewModel)DataContext).IsFiles}" />
+      <!-- ============================================================ Settings -->
+      <ScrollViewer Classes="lines" IsVisible="{Binding IsSettings}">
+        <StackPanel Spacing="16" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,16,32">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
+            <ui:LucideIcon Kind="CircleCheck" Size="14" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Text="Changes are saved automatically." Classes="muted caption" VerticalAlignment="Center" />
+            <TextBlock Text="Saved" Classes="accent caption" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Opacity="{Binding ShowSaved, Converter={x:Static conv:Converters.BoolToOpacity}}">
+              <TextBlock.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+              </TextBlock.Transitions>
+            </TextBlock>
+          </StackPanel>
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Name" Classes="h3" Margin="0,0,0,8" />
+              <TextBox Text="{Binding EditName}" Width="420" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding NameError}" Classes="danger caption" IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Server software" Classes="h3" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Server.VersionText}" FontWeight="SemiBold" />
+                  <TextBlock Text="Download the newest build of this version (bug fixes and security updates)." Classes="secondary caption" />
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding UpdateSoftwareCommand}" IsEnabled="{Binding Server.CanEditFiles}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Download" />
+                    <TextBlock Text="Update" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Border Classes="divider" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Minecraft version" FontWeight="SemiBold" />
+                  <TextBlock Text="Players need the same version to join. Back up first: worlds can't go back to an older version." Classes="secondary caption wrap" />
+                </StackPanel>
+                <Panel Grid.Column="1" Width="160" VerticalAlignment="Center">
+                  <ComboBox ItemsSource="{Binding AvailableVersions}" SelectedItem="{Binding TargetVersion}" HorizontalAlignment="Stretch"
+                            MaxDropDownHeight="320" IsEnabled="{Binding !IsLoadingVersions}" />
+                  <ui:Skeleton Classes="text" Width="90" HorizontalAlignment="Left" Margin="16,0,0,0" IsHitTestVisible="False"
+                               IsVisible="{Binding IsLoadingVersions}" />
+                </Panel>
+                <Button Grid.Column="2" Classes="soft" Command="{Binding ChangeVersionCommand}" IsEnabled="{Binding CanChangeVersion}" VerticalAlignment="Center">
+                  <TextBlock Text="Switch" />
+                </Button>
+              </Grid>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Memory" Classes="h3" />
+                  <TextBlock Text="Plugin servers run well on 2–4 GB; big modpacks want 6–10 GB." Classes="secondary caption" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding MemoryText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </Grid>
+              <Slider Minimum="1024" Maximum="{Binding MaxMemoryMb}" Value="{Binding MemoryMb}"
+                      SmallChange="256" LargeChange="1024" TickFrequency="512" IsSnapToTickEnabled="True" />
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Java" Classes="h3" />
+              <StackPanel Spacing="8">
+                <TextBlock Text="Java executable (leave empty to let Modal pick the right version)" Classes="secondary caption" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding JavaPath}" PlaceholderText="Automatic" />
+                  <Button Grid.Column="1" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseJavaCommand}" />
+                </Grid>
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <TextBlock Text="Extra JVM arguments" Classes="secondary caption" />
+                <TextBox Text="{Binding JvmArguments}" PlaceholderText="e.g. -XX:+UseG1GC -XX:MaxGCPauseMillis=200" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" />
+              </StackPanel>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Restart on crash" Classes="h3" />
+                <TextBlock Text="Start the server again a few seconds after it stops unexpectedly." Classes="secondary caption" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding RestartOnCrash}" />
+            </Grid>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Delete server" FontWeight="SemiBold" Classes="danger" />
+                <TextBlock Text="Permanently removes the server folder, including its worlds and backups." Classes="secondary caption" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="danger" Command="{Binding DeleteServerCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Trash2" />
+                  <TextBlock Text="Delete" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </ui:SquircleBorder>
+
+          <TextBlock Classes="muted caption" Margin="4,0">
+            <Run Text="Folder: " /><Run Text="{Binding Server.Model.Directory}" />
+          </TextBlock>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

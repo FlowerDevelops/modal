@@ -1,0 +1,125 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using Modal.Services;
+using Modal.ViewModels;
+using Modal.Views;
+
+namespace Modal;
+
+public enum AppStartMode
+{
+    Normal,
+    Uninstall,
+}
+
+public partial class App : Application
+{
+    public static AppStartMode StartMode { get; set; } = AppStartMode.Normal;
+
+    /// <summary>The modal:// link Modal was started with (shown once its window is open), if any.</summary>
+    public static string? StartLink { get; set; }
+
+    public override void Initialize()
+    {
+        StartupTrace.Mark("app");
+        AvaloniaXamlLoader.Load(this);
+        StartupTrace.Mark("styles");
+        Modal.UI.Controls.SmoothScroll.Install();
+        Modal.UI.Controls.AutoScroll.Install();
+        Modal.UI.Controls.ToolTipTiming.Install();
+        Modal.UI.Controls.DropdownButtons.Install();
+        Modal.UI.Controls.MenuMotion.Install();
+        Modal.Controls.TextCursors.Register();
+        Modal.UI.Controls.ToolTips.Install();
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            if (StartMode == AppStartMode.Uninstall)
+            {
+                desktop.MainWindow = new UninstallWindow();
+            }
+            else
+            {
+                var services = AppServices.Initialize();
+                StartupTrace.Mark("services");
+                Halloween.Current.Start();
+                ThemeService.ApplySaved(services.Settings.Current, services.Themes);
+
+                // An unexpected error in an event handler shouldn't take the whole launcher down:
+                // log it, tell the player, keep running.
+                Dispatcher.UIThread.UnhandledException += (_, e) =>
+                {
+                    e.Handled = true;
+                    UsageLog.Note("error", $"{e.Exception.GetType().Name}: {e.Exception.Message}");
+                    try
+                    {
+                        File.AppendAllText(Path.Combine(services.Paths.Logs, "modal.log"),
+                            $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {e.Exception}{Environment.NewLine}");
+                    }
+                    catch
+                    {
+                        // logging must never throw
+                    }
+                    services.Toasts.Error("Something went wrong", e.Exception.Message);
+                };
+
+                var window = new MainWindow();
+                StartupTrace.Mark("window");
+                // Needs a window to see the screen; sizes the window before it opens.
+                UiScale.Initialize(services.Settings, window.Screens.Primary);
+                services.MainWindow = window;
+                var mainViewModel = new MainWindowViewModel(services);
+                window.DataContext = mainViewModel;
+                StartupTrace.Mark("view model");
+                UsageLog.Start(services.Paths.Logs, services.Settings.Current.UsageLog, () => mainViewModel.UsageWhere);
+                UsageLog.Watch(window);
+                Modal.UI.Controls.ContextMenus.Install(window);
+                UsageLog.Note("app", "Modal started");
+                if (StartupTrace.IsOn)
+                    window.Opened += (_, _) =>
+                    {
+                        StartupTrace.Mark("shown");
+                        window.RequestAnimationFrame(_ => window.RequestAnimationFrame(_ => StartupTrace.FirstFrame()));
+                    };
+                desktop.MainWindow = window;
+
+                // modal:// links (a website's "Install with Modal"): the one Modal was started with, once the window is
+                // up, and any handed over by later starts while it runs (LinkHandoff), each brought to the front.
+                void ShowLink(string link)
+                {
+                    if (window.WindowState == Avalonia.Controls.WindowState.Minimized) window.WindowState = Avalonia.Controls.WindowState.Normal;
+                    window.Activate();
+                    mainViewModel.OpenLink(link);
+                }
+                LinkHandoff.Received += link => Dispatcher.UIThread.Post(() => ShowLink(link));
+                LinkHandoff.Listen();
+                if (StartLink is { } startLink) window.Opened += (_, _) => Dispatcher.UIThread.Post(() => ShowLink(startLink), DispatcherPriority.Background);
+                // Discord's status, if it's turned on (when Modal closes, Discord clears it by itself).
+                window.Opened += (_, _) => Dispatcher.UIThread.Post(services.Presence.Refresh, DispatcherPriority.Background);
+                // The links open this copy of Modal (installed before links existed, or moved): an installed copy keeps
+                // them pointed at itself. A development build leaves them alone.
+                if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe && Modal.Core.Install.InstallInfo.IsInstalledCopy(AppContext.BaseDirectory))
+                    _ = Task.Run(() =>
+                    {
+                        try { Modal.Core.Install.InstallInfo.RegisterProtocol(exe); }
+                        catch { /* links just won't open Modal */ }
+                    });
+
+                desktop.Exit += (_, _) =>
+                {
+                    UsageLog.Note("app", "Modal closed");
+                    UsageLog.Flush();
+                    services.Taste.Flush();
+                    services.Servers.StopAll();
+                };
+            }
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}

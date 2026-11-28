@@ -1,0 +1,92 @@
+using System.Text;
+
+namespace Modal.Core.Files;
+
+public sealed record FileEntry(string Name, string Path, bool IsFolder, long Size, DateTime Modified);
+
+/// <summary>A folder's contents for the in-app file browser (folders first, then files, each by name).</summary>
+public static class FolderListing
+{
+    public static IReadOnlyList<FileEntry> List(string folder, Func<string, bool>? hide = null)
+    {
+        try
+        {
+            if (!Directory.Exists(folder)) return Array.Empty<FileEntry>();
+            var info = new DirectoryInfo(folder);
+            var dirs = info.GetDirectories()
+                .Where(d => !d.Name.StartsWith('.') && hide?.Invoke(d.Name) != true)
+                .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(d => new FileEntry(d.Name, d.FullName, true, 0, d.LastWriteTime));
+            var files = info.GetFiles()
+                .Where(f => hide?.Invoke(f.Name) != true)
+                .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(f => new FileEntry(f.Name, f.FullName, false, f.Length, f.LastWriteTime));
+            return dirs.Concat(files).ToList();
+        }
+        catch (Exception)
+        {
+            return Array.Empty<FileEntry>(); // gone, or not ours to read
+        }
+    }
+}
+
+/// <summary>A text file opened in the app: its text, and how to write it back the same way (encoding mark, line ends).</summary>
+public sealed class TextFile
+{
+    /// <summary>Larger than this isn't opened in the app (a 20 MB log would only freeze the editor).</summary>
+    public const long MaxSize = 4 * 1024 * 1024;
+
+    private static readonly string[] BinaryExtensions =
+    {
+        ".jar", ".zip", ".gz", ".tar", ".7z", ".rar", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".ogg", ".mp3",
+        ".wav", ".dat", ".dat_old", ".mca", ".mcr", ".nbt", ".schem", ".schematic", ".litematic", ".exe", ".dll", ".so", ".class",
+        ".db", ".sqlite", ".mv.db", ".lock", ".pdf",
+    };
+
+    public required string Path { get; init; }
+    public required string Text { get; init; }
+    public bool HasBom { get; init; }
+    public string Newline { get; init; } = "\n";
+
+    /// <summary>Why it can't be opened as text (too big, or not text), or null when it can.</summary>
+    public static string? WhyNotText(string path)
+    {
+        var name = System.IO.Path.GetFileName(path).ToLowerInvariant();
+        if (BinaryExtensions.Any(name.EndsWith)) return "This isn't a text file.";
+        try
+        {
+            var length = new FileInfo(path).Length;
+            if (length > MaxSize) return $"It's too big to open here ({length / 1048576.0:0.#} MB).";
+            using var stream = File.OpenRead(path);
+            var head = new byte[Math.Min(8192, length)];
+            var read = stream.Read(head, 0, head.Length);
+            // Text has no zero bytes (UTF-16 has, but configs aren't written in it).
+            return head.Take(read).Contains((byte)0) ? "This isn't a text file." : null;
+        }
+        catch (Exception ex)
+        {
+            return "It can't be read: " + ex.Message;
+        }
+    }
+
+    public static TextFile Read(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+        var text = new UTF8Encoding(false).GetString(bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
+        return new TextFile { Path = path, Text = text, HasBom = bom, Newline = text.Contains("\r\n") ? "\r\n" : "\n" };
+    }
+
+    /// <summary>
+    /// Writes <paramref name="text"/> with this file's line ends and encoding mark. Through a temporary file that then
+    /// replaces it, so a crash halfway never leaves a cut-off config.
+    /// </summary>
+    public void Write(string text)
+    {
+        var normalized = text.Replace("\r\n", "\n");
+        if (Newline == "\r\n") normalized = normalized.Replace("\n", "\r\n");
+        var temp = Path + ".modal-saving";
+        File.WriteAllText(temp, normalized, new UTF8Encoding(HasBom));
+        File.Move(temp, Path, overwrite: true);
+    }
+}

@@ -1,0 +1,319 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="using:Modal.ViewModels.Files"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Files.FileBrowserView"
+             x:DataType="files:FileBrowserViewModel"
+             ClipToBounds="False">
+
+  <!--
+    A folder in the app: the path on top (each step clickable), then either the folder's contents or the file that's open.
+    Text files are edited as text; JSON and YAML as settings (switches, number and text fields, lists one item per line), with
+    its comments as their descriptions, and a Settings / Text switch. Ctrl+S saves.
+  -->
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding Editor.SaveCommand, FallbackValue={x:Null}}" />
+  </UserControl.KeyBindings>
+
+  <UserControl.Styles>
+    <Style Selector="Button.crumb">
+      <Setter Property="Theme" Value="{StaticResource ModalLinkButton}" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+      <Setter Property="FontSize" Value="13.5" />
+    </Style>
+    <Style Selector="Button.crumb.last">
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- A setting's name, its key in the file, and what its comment says -->
+    <Style Selector="TextBlock.setting-title">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="13.5" />
+    </Style>
+    <Style Selector="TextBlock.setting-key">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.setting-help">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource ModalTextSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxWidth" Value="680" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBox.code">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+  </UserControl.Styles>
+
+  <!-- Files dropped anywhere here are copied into the open folder; Transparent so empty space takes them too -->
+  <DockPanel x:Name="DropArea" Background="Transparent">
+    <!-- ============================================================ Where we are -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,0,0,16">
+      <Button Classes="icon" Command="{Binding GoUpCommand}" IsEnabled="{Binding CanGoUp}" ToolTip.Tip="Back up a level">
+        <ui:LucideIcon Kind="ArrowLeft" />
+      </Button>
+      <ItemsControl Grid.Column="1" ItemsSource="{Binding Crumbs}" VerticalAlignment="Center">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="files:FolderCrumb">
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,8,0">
+              <Button Classes="crumb" Classes.last="{Binding IsLast}" Content="{Binding Name}"
+                      Command="{Binding $parent[UserControl].((files:FileBrowserViewModel)DataContext).GoToCommand}" CommandParameter="{Binding Path}" />
+              <ui:LucideIcon Kind="ChevronRight" Size="13" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsLast}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button Classes="icon" Command="{Binding RefreshCommand}" IsVisible="{Binding IsBrowsing}" ToolTip.Tip="Refresh">
+          <ui:LucideIcon Kind="RefreshCw" />
+        </Button>
+        <Button Classes="icon" Command="{Binding OpenInExplorerCommand}" ToolTip.Tip="Show in File Explorer">
+          <ui:LucideIcon Kind="FolderOpen" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Why it's read-only (a running server), or what to know (the game is running) -->
+    <ui:SquircleBorder DockPanel.Dock="Top" Classes="notice warning" Margin="0,0,0,16" IsVisible="{Binding HasNotice}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <ui:LucideIcon Kind="TriangleAlert" Size="16" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Notice}" Classes="wrap" FontSize="13" VerticalAlignment="Center" />
+      </Grid>
+    </ui:SquircleBorder>
+
+    <!-- Lines: what's below runs edge to edge under a frame line -->
+    <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+
+    <Panel>
+      <!-- ============================================================ The folder -->
+      <!-- Cards: a box of rows. Lines: the list's rows, edge to edge -->
+      <ui:SquircleBorder Classes="section snug files-box" IsVisible="{Binding IsBrowsing}">
+        <Panel>
+          <ListBox Classes="lines dense files-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Items}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="files:FileItemViewModel">
+                  <Button Classes="menu-row file-row row-host" Command="{Binding OpenCommand}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,90,130,Auto" ColumnSpacing="16">
+                      <ui:LucideIcon Kind="{Binding Icon}" Size="17" Classes.accent="{Binding IsFolder}" Classes.muted="{Binding !IsFolder}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <ui:SquircleBorder Grid.Column="2" Classes="badge accent" IsVisible="{Binding IsSettingsFile}" VerticalAlignment="Center"
+                                         ToolTip.Tip="Opens as settings you can switch and fill in">
+                        <TextBlock Text="Settings" />
+                      </ui:SquircleBorder>
+                      <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="muted caption" TextAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="4" Text="{Binding ModifiedText}" Classes="muted caption" TextAlignment="Right" VerticalAlignment="Center" />
+                      <Button Grid.Column="5" Classes="ghost icon" Width="28" Height="28" Command="{Binding RevealCommand}" ToolTip.Tip="Show in File Explorer">
+                        <ui:LucideIcon Kind="ExternalLink" Size="14" />
+                      </Button>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="This folder is empty." Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40"
+                     IsVisible="{Binding IsEmpty}" />
+        </Panel>
+      </ui:SquircleBorder>
+
+      <!-- While files are dragged over the folder (the code-behind takes them) -->
+      <ui:SquircleBorder Classes="drop-zone" CornerRadius="16" IsHitTestVisible="False" IsVisible="{Binding IsDropTarget}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+          <ui:SquircleBorder Classes="tile" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+            <ui:LucideIcon Kind="Upload" Size="30" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <TextBlock Text="Drop to copy here" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding DropFolderName, StringFormat='Into {0}'}" Classes="secondary" HorizontalAlignment="Center" />
+        </StackPanel>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ The open file -->
+      <DockPanel DataContext="{Binding Editor}" x:DataType="files:FileEditorViewModel" Classes="file-editor"
+                 IsVisible="{Binding $parent[UserControl].((files:FileBrowserViewModel)DataContext).IsEditing}">
+        <!-- Its name and state; how to see it; save -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="16" Classes="file-editor-head" IsVisible="{Binding CanShow}">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="{Binding LinesText}" Classes="muted caption" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDirty}" VerticalAlignment="Center">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource ModalWarningBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="Unsaved changes" Classes="caption" Foreground="{DynamicResource ModalWarningBrush}" FontWeight="SemiBold" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding JustSaved}" VerticalAlignment="Center">
+              <ui:LucideIcon Kind="Check" Size="14" Classes="accent" />
+              <TextBlock Text="Saved" Classes="accent caption" FontWeight="SemiBold" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <ListBox Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Views}" SelectedItem="{Binding SelectedView}"
+                     IsVisible="{Binding HasSettings}" VerticalAlignment="Center" />
+            <Button Classes="ghost" Command="{Binding RevertCommand}" IsEnabled="{Binding IsDirty}" ToolTip.Tip="Go back to what's saved">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="RotateCcw" Size="15" />
+                <TextBlock Text="Revert" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="accent" Command="{Binding SaveCommand}" ToolTip.Tip="Save (Ctrl + S)">
+              <Button.IsEnabled>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsDirty" />
+                  <Binding Path="CanEdit" />
+                </MultiBinding>
+              </Button.IsEnabled>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Save" Size="15" />
+                <TextBlock Text="Save" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <Panel>
+          <!-- Not text (or too big): open it with Windows' app instead -->
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="420" IsVisible="{Binding !CanShow}">
+            <ui:LucideIcon Kind="FileX" Size="30" StrokeThickness="1.5" Classes="muted" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Name}" Classes="h3" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding NotShownReason}" Classes="secondary wrap" TextAlignment="Center" />
+            <Button HorizontalAlignment="Center" Command="{Binding $parent[UserControl].((files:FileBrowserViewModel)DataContext).OpenInExplorerCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="FolderOpen" Size="15" />
+                <TextBlock Text="Show in File Explorer" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- As settings -->
+          <DockPanel IsVisible="{Binding IsSettingsView}">
+            <TextBox DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="Find a setting" Margin="0,0,0,16" MaxWidth="420"
+                     HorizontalAlignment="Left" Width="420">
+              <TextBox.InnerLeftContent>
+                <ui:LucideIcon Kind="Search" Classes="muted" Margin="16,0,0,0" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+            <ui:SquircleBorder Classes="section snug settings-box">
+              <Panel>
+                <!-- The list draws the separators: none under a heading, none between one group and the next heading -->
+                <ListBox Classes="lines keep-rules settings-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Rows}">
+                  <ListBox.DataTemplates>
+                    <!-- A heading for the keys under it -->
+                    <DataTemplate x:DataType="files:SettingSectionRowViewModel">
+                      <StackPanel Margin="{Binding HeadingMargin}" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,4">
+                          <TextBlock Text="{Binding Title}" Classes.h3="{Binding IsTop}" Classes.overline="{Binding !IsTop}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" Margin="0,0,0,4" />
+                      </StackPanel>
+                    </DataTemplate>
+
+                    <!-- true / false -->
+                    <DataTemplate x:DataType="files:SettingToggleRowViewModel">
+                      <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="24" MinHeight="44">
+                        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" Classes="setting-title" />
+                            <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+
+                    <!-- A number -->
+                    <DataTemplate x:DataType="files:SettingNumberRowViewModel">
+                      <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="24" MinHeight="44">
+                        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" Classes="setting-title" />
+                            <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <TextBox Text="{Binding Text}" Width="140" TextAlignment="Right" IsEnabled="{Binding CanEdit}" />
+                          <TextBlock Text="{Binding Error}" Classes="danger caption" HorizontalAlignment="Right"
+                                     IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+
+                    <!-- Text -->
+                    <DataTemplate x:DataType="files:SettingTextRowViewModel">
+                      <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="24" MinHeight="44">
+                        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" Classes="setting-title" />
+                            <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" Width="300" VerticalAlignment="Center"
+                                 IsEnabled="{Binding CanEdit}" />
+                      </Grid>
+                    </DataTemplate>
+
+                    <!-- A list: one item per line -->
+                    <DataTemplate x:DataType="files:SettingListRowViewModel">
+                      <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="24" MinHeight="44">
+                        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" Classes="setting-title" />
+                            <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" />
+                          <TextBlock Text="{Binding CountText}" Classes="muted caption" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="0,8">
+                          <TextBox Text="{Binding Text}" Width="300" MinHeight="64" AcceptsReturn="True" TextWrapping="NoWrap"
+                                   PlaceholderText="One per line" IsEnabled="{Binding CanEdit}" />
+                          <TextBlock Text="One per line" Classes="muted caption" HorizontalAlignment="Right" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+
+                    <!-- Only the text view can change this one -->
+                    <DataTemplate x:DataType="files:SettingRawRowViewModel">
+                      <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="24" MinHeight="44">
+                        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" Classes="setting-title" />
+                            <TextBlock Text="{Binding Key}" Classes="setting-key" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Description}" Classes="setting-help" IsVisible="{Binding HasDescription}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Preview}" Classes="setting-key" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <Button Theme="{StaticResource ModalLinkButton}" FontSize="12.5" Content="Edit as text" Command="{Binding EditAsTextCommand}" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.DataTemplates>
+                </ListBox>
+                <TextBlock Text="No settings match." Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40"
+                           IsVisible="{Binding HasNoMatches}" />
+              </Panel>
+            </ui:SquircleBorder>
+          </DockPanel>
+
+          <!-- As text -->
+          <DockPanel IsVisible="{Binding IsTextView}">
+            <ui:SquircleBorder DockPanel.Dock="Top" Classes="notice" Margin="0,0,0,16"
+                               IsVisible="{Binding SettingsNote, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Text="{Binding SettingsNote}" Classes="wrap" FontSize="13" />
+            </ui:SquircleBorder>
+            <TextBox Classes="code" Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                     VerticalContentAlignment="Top" IsReadOnly="{Binding IsReadOnly}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+          </DockPanel>
+        </Panel>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

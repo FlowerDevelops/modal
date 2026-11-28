@@ -1,0 +1,697 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:art="using:Modal.Controls.InstanceIcons"
+             xmlns:conv="using:Modal.Converters"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:files="using:Modal.Views.Files"
+             x:Class="Modal.Views.Pages.InstanceDetailView"
+             x:DataType="pages:InstanceDetailViewModel">
+
+  <DockPanel Classes="page">
+
+    <!-- ============================================================ Banner, header and tabs: one block, the picture behind it melting into the page -->
+    <Panel DockPanel.Dock="Top">
+      <Panel VerticalAlignment="Top" Height="148" Margin="-32,-4,-32,0" ClipToBounds="True" IsHitTestVisible="False" IsVisible="{Binding Instance.HasBanner}">
+        <Panel.OpacityMask>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#FF000000" />
+            <GradientStop Offset="0.42" Color="#FF000000" />
+            <GradientStop Offset="0.52" Color="#EB000000" />
+            <GradientStop Offset="0.62" Color="#BF000000" />
+            <GradientStop Offset="0.72" Color="#85000000" />
+            <GradientStop Offset="0.82" Color="#4D000000" />
+            <GradientStop Offset="0.91" Color="#1F000000" />
+            <GradientStop Offset="1" Color="#00000000" />
+          </LinearGradientBrush>
+        </Panel.OpacityMask>
+        <Image controls:RemoteImage.Url="{Binding Instance.Banner}" controls:RemoteImage.DecodeWidth="1800" Stretch="UniformToFill" />
+        <!-- Keeps the name readable on any picture, in either theme -->
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+              <GradientStop Offset="0" Color="#D90B0E13" />
+              <GradientStop Offset="0.36" Color="#8C0B0E13" />
+              <GradientStop Offset="0.66" Color="#1F0B0E13" />
+              <GradientStop Offset="1" Color="#330B0E13" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+      </Panel>
+      <StackPanel>
+
+        <!-- ============================================================ Header -->
+        <Grid x:Name="HeroHead" Classes="hero-head" Classes.on-banner="{Binding HasBanner}" ColumnDefinitions="Auto,Auto,*,Auto" DataContext="{Binding Instance}" x:DataType="vm:InstanceViewModel">
+          <Button Classes="ghost icon back" Classes.on-banner="{Binding HasBanner}" VerticalAlignment="Center" Margin="-8,0,8,0" ToolTip.Tip="Back to instances"
+                  Command="{Binding $parent[UserControl].((pages:InstanceDetailViewModel)DataContext).BackCommand}">
+            <ui:LucideIcon Kind="ArrowLeft" />
+          </Button>
+          <ui:SquircleBorder Grid.Column="1" Classes="tile" Width="64" Height="64" CornerRadius="16" ClipToBounds="True"
+                             Background="{Binding Loader, Converter={x:Static conv:LoaderBrushConverter.Instance}, ConverterParameter=soft}">
+            <art:InstanceIconView Instance="{Binding}" GlyphSize="28" GlyphThickness="1.75" />
+          </ui:SquircleBorder>
+          <StackPanel Grid.Column="2" Margin="16,0,16,0" VerticalAlignment="Center" Spacing="8">
+            <TextBlock Text="{Binding Name}" Classes="h1" />
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+              <ui:SquircleBorder Classes="badge accent">
+                <TextBlock Text="{Binding LoaderName}" />
+              </ui:SquircleBorder>
+              <ui:SquircleBorder Grid.Column="1" Classes="badge">
+                <TextBlock Text="{Binding GameVersion}" />
+              </ui:SquircleBorder>
+              <TextBlock Grid.Column="2" Text="{Binding StatusText}" Classes="muted caption status" VerticalAlignment="Center" Margin="4,0,0,0"
+                         TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </StackPanel>
+
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+
+
+            <!--
+              The version picker: the instance's versions in one place, each with its own files. Those it has switch over;
+              a modpack's others download (blue button), a Minecraft version migrates (the wand: projects come along).
+            -->
+            <Button x:Name="VersionButton" Classes="version-picker" Classes.on-banner="{Binding Instance.HasBanner}" Height="44" MaxWidth="260" Padding="16,0,16,0"
+                    DataContext="{Binding $parent[UserControl].DataContext}" x:DataType="pages:InstanceDetailViewModel"
+                    Command="{Binding LoadVersionsCommand}" IsEnabled="{Binding Instance.IsIdle}" ToolTip.Tip="This instance's versions">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="History" Size="16" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CurrentVersionLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="180" VerticalAlignment="Center" />
+                <ui:LucideIcon Kind="ChevronDown" Size="15" Classes="muted" VerticalAlignment="Center" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" VerticalOffset="6">
+                  <StackPanel Width="380" Spacing="8" Margin="4">
+                    <StackPanel Spacing="4" Margin="8,4,8,0">
+                      <TextBlock Text="Versions" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding VersionsHint}" Classes="muted caption wrap" />
+                    </StackPanel>
+                    <TextBox Text="{Binding VersionFilter}" PlaceholderText="Find a version" Padding="8,8,16,8">
+                      <TextBox.InnerLeftContent>
+                        <ui:LucideIcon Kind="Search" Size="15" Classes="muted" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </TextBox.InnerLeftContent>
+                    </TextBox>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,16" IsVisible="{Binding IsLoadingVersions}">
+                      <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="16" />
+                      <TextBlock Text="Getting the versions" Classes="muted caption" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding VersionsError}" Classes="danger caption wrap" Margin="8,0"
+                               IsVisible="{Binding VersionsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ScrollViewer MaxHeight="380" HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding ShownVersions}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="pages:VersionChoiceViewModel">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0">
+                              <Button Classes="menu-row" Command="{Binding PickCommand}" Classes.current="{Binding IsActive}"
+                                      IsHitTestVisible="{Binding IsInstalled}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Classes="version-choice" Classes.missing="{Binding !IsInstalled}">
+                                  <StackPanel Spacing="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Detail}" Classes="muted caption" TextTrimming="CharacterEllipsis" />
+                                  </StackPanel>
+                                  <ui:LucideIcon Grid.Column="1" Kind="Check" Size="15" Classes="accent" VerticalAlignment="Center" IsVisible="{Binding IsActive}" />
+                                </Grid>
+                              </Button>
+                              <Button Grid.Column="1" Classes="accent icon" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Center"
+                                      Command="{Binding GetCommand}" IsVisible="{Binding CanDownload}" ToolTip.Tip="Download this version">
+                                <ui:LucideIcon Kind="Download" Size="15" />
+                              </Button>
+                              <Button Grid.Column="1" Classes="soft icon" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Center"
+                                      Command="{Binding GetCommand}" IsVisible="{Binding CanMigrate}" ToolTip.Tip="{Binding MigrateTip}">
+                                <ui:LucideIcon Kind="WandSparkles" Size="15" />
+                              </Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <!-- More: what's done to an instance less often (its folder, exporting it) -->
+            <Button Classes="icon" Classes.on-banner="{Binding HasBanner}" Width="44" Height="44" CornerRadius="12" ToolTip.Tip="More">
+              <ui:LucideIcon Kind="Ellipsis" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" VerticalOffset="6">
+                  <StackPanel Width="210" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+                    <Button Classes="menu-row" Command="{Binding OpenFolderCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="FolderOpen" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+                        <TextBlock Text="Open folder" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="menu-row" Command="{Binding ExportCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ui:LucideIcon Kind="PackageCheck" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+                        <TextBlock Text="Export instance" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+
+            <Panel>
+              <Button Classes="accent large" Classes.on-banner="{Binding HasBanner}" MinWidth="140" Command="{Binding PlayCommand}" IsVisible="{Binding IsIdle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Play" />
+                  <TextBlock Text="Play" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="large" Classes.on-banner="{Binding HasBanner}" MinWidth="140" Command="{Binding CancelLaunchCommand}" IsVisible="{Binding IsPreparing}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" />
+                  <TextBlock Text="Cancel" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="danger large" Classes.on-banner="{Binding HasBanner}" MinWidth="140" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Square" />
+                  <TextBlock Text="Stop" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Panel>
+          </StackPanel>
+        </Grid>
+
+        <!-- Tabs -->
+        <ListBox Theme="{StaticResource ModalTabs}" Classes="tab-bar" Classes.on-banner="{Binding Instance.HasBanner}" HorizontalAlignment="Stretch"
+                 ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" />
+      </StackPanel>
+    </Panel>
+
+    <!-- Launch progress -->
+    <ui:SquircleBorder DockPanel.Dock="Top" Classes="card launch-progress" IsVisible="{Binding Instance.IsPreparing}">
+      <StackPanel Spacing="8" DataContext="{Binding Instance}" x:DataType="vm:InstanceViewModel">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding Stage}" FontWeight="Medium" FontSize="13" />
+          <TextBlock Grid.Column="1" Text="{Binding StageDetail}" Classes="muted caption" />
+        </Grid>
+        <ProgressBar IsIndeterminate="{Binding IsProgressIndeterminate}" Value="{Binding Progress}" />
+      </StackPanel>
+    </ui:SquircleBorder>
+
+    <Panel>
+      <!-- ============================================================ Content -->
+      <!-- Files dropped here go where their kind belongs (see the code-behind); Transparent so empty space takes them too -->
+      <DockPanel x:Name="ContentArea" Background="Transparent" IsVisible="{Binding IsContentTab}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,16">
+          <ListBox Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding ContentKinds}" SelectedItem="{Binding SelectedKind}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="pages:ContentKind">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="{Binding Icon}" Size="15" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8" Classes="list-toolbar">
+          <TextBox PlaceholderText="{Binding SearchPlaceholder}" Text="{Binding Search}">
+            <TextBox.InnerLeftContent>
+              <ui:LucideIcon Kind="Search" Classes="muted" Margin="16,0,0,0" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Classes="icon" Command="{Binding OpenContentFolderCommand}" ToolTip.Tip="Open folder">
+              <ui:LucideIcon Kind="FolderOpen" />
+            </Button>
+            <Button Classes="icon" Command="{Binding LoadContentCommand}" ToolTip.Tip="Refresh" IsVisible="{Binding !IsIsolated}">
+              <ui:LucideIcon Kind="RefreshCw" />
+            </Button>
+            <!-- An Isolated modpack: this spot updates the pack instead (its versions, what each changes) -->
+            <Button Command="{Binding UpdatePackCommand}" IsVisible="{Binding IsIsolated}" IsEnabled="{Binding Instance.IsIdle}"
+                    ToolTip.Tip="Pick a version of the pack, and see what it changes">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="RefreshCw" />
+                <TextBlock Text="Update" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <!-- Add content, split: the button goes where its menu last picked (Modrinth, CurseForge, or files on this PC) -->
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="AddContentButton" Command="{Binding AddContentCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Plus" />
+                  <TextBlock Text="{Binding AddText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="AddFromButton" Classes="icon split-menu" ToolTip.Tip="Where to add from">
+                <ui:LucideIcon Kind="ChevronDown" />
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu">
+                    <StackPanel Width="200" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+                      <Button Classes="menu-row" Classes.current="{Binding AddsFromModrinth}" Command="{Binding AddFromCommand}" CommandParameter="Modrinth">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                          <Panel Classes="radio" Classes.on="{Binding AddsFromModrinth}"><Ellipse Classes="ring" /><Ellipse Classes="dot" /></Panel>
+                          <TextBlock Text="Modrinth" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="menu-row" Classes.current="{Binding AddsFromCurseForge}" Command="{Binding AddFromCommand}" CommandParameter="CurseForge">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                          <Panel Classes="radio" Classes.on="{Binding AddsFromCurseForge}"><Ellipse Classes="ring" /><Ellipse Classes="dot" /></Panel>
+                          <TextBlock Text="CurseForge" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="menu-row" Classes.current="{Binding AddsFromFile}" Command="{Binding AddFromCommand}" CommandParameter="File">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                          <Panel Classes="radio" Classes.on="{Binding AddsFromFile}"><Ellipse Classes="ring" /><Ellipse Classes="dot" /></Panel>
+                          <TextBlock Text="Upload file" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- Lines: the list's region starts under a frame line, edge to edge -->
+        <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+
+        <Panel>
+          <!-- Every row opens its project page; the switches and buttons inside handle their own clicks -->
+          <ListBox Classes="lines dense content-list bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Items}"
+                   controls:Reveal.Stagger="True" IsVisible="{Binding ShowList}">
+            <ListBox.DataTemplates>
+              <DataTemplate x:DataType="pages:InstalledModViewModel">
+                <Button Theme="{StaticResource ModalCardButton}" Classes="row-host tight" Command="{Binding OpenCommand}">
+                  <ui:SquircleBorder Classes="card lift row">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16">
+                      <ui:SquircleBorder Classes="tile" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource ModalSubtleFillHoverBrush}"
+                                         ClipToBounds="True">
+                        <Panel>
+                          <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" />
+                          <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" />
+                          <ui:LucideIcon Kind="Puzzle" Classes="muted" IsVisible="{Binding HasNoIcon}"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <ui:SquircleBorder Background="{DynamicResource ModalScrimBrush}" IsVisible="{Binding IsOpening}">
+                            <ui:LucideIcon Kind="LoaderCircle" Classes="spin" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </ui:SquircleBorder>
+                        </Panel>
+                      </ui:SquircleBorder>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <!-- On All, its kind leads the line, as one more detail: "Mod  ·  1.3.1  ·  3 KB" -->
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding KindText}" Classes="muted caption" IsVisible="{Binding ShowKind}" />
+                          <TextBlock Text="  ·  " Classes="muted caption" IsVisible="{Binding ShowKind}" />
+                          <TextBlock Text="{Binding Details}" Classes="muted caption" />
+                        </StackPanel>
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                                    ToolTip.Tip="Enable or disable" />
+                      <!-- Always there: grey until a newer version turns up, then blue -->
+                      <Button Grid.Column="3" Classes="ghost icon row-update" Classes.has-update="{Binding HasUpdate}" IsEnabled="{Binding HasUpdate}"
+                              Command="{Binding UpdateCommand}" ToolTip.Tip="{Binding UpdateTip}" ToolTip.ShowOnDisabled="True">
+                        <Panel>
+                          <ui:LucideIcon Kind="RefreshCw" IsVisible="{Binding !IsUpdating}" />
+                          <ui:LucideIcon Kind="LoaderCircle" Classes="spin" IsVisible="{Binding IsUpdating}" />
+                        </Panel>
+                      </Button>
+                      <Button Grid.Column="4" Classes="ghost icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Remove">
+                        <ui:LucideIcon Kind="Trash2" />
+                      </Button>
+                    </Grid>
+                  </ui:SquircleBorder>
+                </Button>
+              </DataTemplate>
+
+              <DataTemplate x:DataType="pages:ContentItemViewModel">
+                <Button Theme="{StaticResource ModalCardButton}" Classes="row-host tight" Command="{Binding OpenCommand}">
+                  <ui:SquircleBorder Classes="card lift row">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="16">
+                      <ui:SquircleBorder Classes="tile" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource ModalSubtleFillHoverBrush}"
+                                         ClipToBounds="True">
+                        <Panel>
+                          <!-- The pack's own picture (pack.png), until the project's icon takes over -->
+                          <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" IsVisible="{Binding ShowPixelIcon}"
+                                 RenderOptions.BitmapInterpolationMode="None" />
+                          <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" IsVisible="{Binding ShowSmoothIcon}" />
+                          <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" />
+                          <ui:LucideIcon Kind="{Binding Icon}" Classes="muted" IsVisible="{Binding HasNoIcon}"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <ui:SquircleBorder Background="{DynamicResource ModalScrimBrush}" IsVisible="{Binding IsOpening}">
+                            <ui:LucideIcon Kind="LoaderCircle" Classes="spin" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </ui:SquircleBorder>
+                        </Panel>
+                      </ui:SquircleBorder>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <!-- On All, its kind leads the line, as one more detail: "Mod  ·  1.3.1  ·  3 KB" -->
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding KindText}" Classes="muted caption" IsVisible="{Binding ShowKind}" />
+                          <TextBlock Text="  ·  " Classes="muted caption" IsVisible="{Binding ShowKind}" />
+                          <TextBlock Text="{Binding Details}" Classes="muted caption" />
+                        </StackPanel>
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="ghost icon" Command="{Binding RevealCommand}" ToolTip.Tip="Show in folder">
+                        <ui:LucideIcon Kind="FolderOpen" />
+                      </Button>
+                      <!-- Always there: grey until a newer version turns up, then blue -->
+                      <Button Grid.Column="3" Classes="ghost icon row-update" Classes.has-update="{Binding HasUpdate}" IsEnabled="{Binding HasUpdate}"
+                              Command="{Binding UpdateCommand}" ToolTip.Tip="{Binding UpdateTip}" ToolTip.ShowOnDisabled="True">
+                        <Panel>
+                          <ui:LucideIcon Kind="RefreshCw" IsVisible="{Binding !IsUpdating}" />
+                          <ui:LucideIcon Kind="LoaderCircle" Classes="spin" IsVisible="{Binding IsUpdating}" />
+                        </Panel>
+                      </Button>
+                      <Button Grid.Column="4" Classes="ghost icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Remove">
+                        <ui:LucideIcon Kind="Trash2" />
+                      </Button>
+                    </Grid>
+                  </ui:SquircleBorder>
+                </Button>
+              </DataTemplate>
+            </ListBox.DataTemplates>
+          </ListBox>
+
+          <!-- Loading (and briefly after every tab switch) -->
+          <ListBox Classes="lines dense content-skeleton bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding SkeletonRows}"
+                   IsVisible="{Binding ShowSkeleton}" IsHitTestVisible="False" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:Int32">
+                <ui:SquircleBorder Classes="card row">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <ui:Skeleton Width="44" Height="44" CornerRadius="12" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                      <ui:Skeleton Classes="title" Width="180" HorizontalAlignment="Left" Height="14" />
+                      <ui:Skeleton Classes="text" Width="260" HorizontalAlignment="Left" Height="10" />
+                    </StackPanel>
+                    <ui:Skeleton Grid.Column="2" Width="40" Height="22" CornerRadius="11" VerticalAlignment="Center" />
+                  </Grid>
+                </ui:SquircleBorder>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Empty -->
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="380" IsVisible="{Binding ShowEmpty}">
+            <ui:SquircleBorder Classes="tile" Width="60" Height="60" CornerRadius="16" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+              <ui:LucideIcon Kind="{Binding SelectedKind.Icon}" Size="28" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ui:SquircleBorder>
+            <TextBlock Text="{Binding EmptyTitle}" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding EmptyText}" Classes="secondary wrap" TextAlignment="Center" />
+            <Button Classes="soft" HorizontalAlignment="Center" Command="{Binding AddContentCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:LucideIcon Kind="Compass" />
+                <TextBlock Text="{Binding AddText}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Panel>
+      </DockPanel>
+
+      <!-- ============================================================ Logs -->
+      <DockPanel IsVisible="{Binding IsLogsTab}">
+        <!-- Find: search and level; then what to do with the log -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="16" Margin="0,0,0,8">
+          <TextBox Width="240" PlaceholderText="Search the log" Text="{Binding LogSearch}">
+            <TextBox.InnerLeftContent>
+              <ui:LucideIcon Kind="Search" Size="16" Classes="muted" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <ListBox Grid.Column="1" Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding LogLevel}"
+                   VerticalAlignment="Center" />
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="ghost icon" Command="{Binding CopyLogCommand}" ToolTip.Tip="Copy the lines shown">
+              <ui:LucideIcon Kind="ClipboardCopy" />
+            </Button>
+            <Button Classes="ghost icon" Command="{Binding ClearLogCommand}" ToolTip.Tip="Clear">
+              <ui:LucideIcon Kind="Trash2" />
+            </Button>
+            <Button Classes="ghost icon" Command="{Binding OpenLogsFolderCommand}" ToolTip.Tip="Log files">
+              <ui:LucideIcon Kind="ScrollText" />
+            </Button>
+            <Button Classes="ghost icon" Command="{Binding OpenCrashReportsCommand}" ToolTip.Tip="Crash reports">
+              <ui:LucideIcon Kind="Bug" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding LogSummary}" Classes="muted caption" Margin="4,0,0,8" MinHeight="16" />
+        <ui:SquircleBorder Classes="console page-console logs-console">
+          <Panel>
+            <!-- Drag across lines to select them together. Scrolled to the bottom (as it opens), it keeps to the newest lines. -->
+            <ListBox x:Name="LogList" ItemsSource="{Binding VisibleLog}" ItemContainerTheme="{StaticResource ModalPlainItem}"
+                     Background="Transparent" BorderThickness="0" Padding="16,8" controls:LineSelection.IsEnabled="True"
+                     controls:LogFollow.IsEnabled="True">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LogLineViewModel">
+                  <SelectableTextBlock Classes="log" Classes.error="{Binding IsError}" Classes.warn="{Binding IsWarn}"
+                                       Classes.debug="{Binding IsDebug}" Text="{Binding Text}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                        IsVisible="{Binding Instance.Log.Count, Converter={x:Static conv:Converters.IsZero}}">
+              <ui:LucideIcon Kind="SquareTerminal" Size="30" StrokeThickness="1.5" Foreground="#5B6878" HorizontalAlignment="Center" />
+              <TextBlock Text="Game output appears here when you press Play." Foreground="#8C98A6" />
+            </StackPanel>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" IsVisible="{Binding !HasLogMatches}">
+              <ui:LucideIcon Kind="SearchX" Size="30" StrokeThickness="1.5" Foreground="#5B6878" HorizontalAlignment="Center" />
+              <TextBlock Text="No lines match." Foreground="#8C98A6" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Panel>
+        </ui:SquircleBorder>
+      </DockPanel>
+
+      <!-- While files are dragged over the Content tab -->
+      <ui:SquircleBorder Classes="drop-zone" CornerRadius="20" IsHitTestVisible="False" IsVisible="{Binding IsContentDropTarget}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+          <ui:SquircleBorder Classes="tile" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+            <ui:LucideIcon Kind="Upload" Size="30" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </ui:SquircleBorder>
+          <TextBlock Text="Drop to add" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="Mods, resource packs, shader packs and worlds each go in their own folder." Classes="secondary" HorizontalAlignment="Center" />
+        </StackPanel>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Settings -->
+      <!-- ============================================================ Files: the game folder, edited in the app -->
+      <files:FileBrowserView DataContext="{Binding Files}" IsVisible="{Binding $parent[UserControl].((pages:InstanceDetailViewModel)DataContext).IsFilesTab}" />
+
+      <ScrollViewer Classes="lines" IsVisible="{Binding IsSettingsTab}">
+        <StackPanel Spacing="16" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,16,32">
+
+          <!-- Changes apply as you make them -->
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,0,0,0">
+            <ui:LucideIcon Kind="CircleCheck" Size="14" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Text="Changes are saved automatically." Classes="muted caption" VerticalAlignment="Center" />
+            <TextBlock Text="Saved" Classes="accent caption" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Opacity="{Binding ShowSaved, Converter={x:Static conv:Converters.BoolToOpacity}}">
+              <TextBlock.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+              </TextBlock.Transitions>
+            </TextBlock>
+          </StackPanel>
+
+          <!-- An Isolated modpack: what that means for updating it -->
+          <ui:SquircleBorder Classes="section" IsVisible="{Binding IsIsolated}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <ui:SquircleBorder Width="44" Height="44" CornerRadius="12" VerticalAlignment="Top" Background="{DynamicResource ModalAccentSoftBrush}">
+                <ui:LucideIcon Kind="Package" Size="22" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </ui:SquircleBorder>
+              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="Isolated" Classes="h3" />
+                <TextBlock Text="{Binding IsolatedTip}" Classes="secondary wrap" />
+              </StackPanel>
+            </Grid>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" IsVisible="{Binding IsIsolated}" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <TextBlock Text="General" Classes="h3" />
+              <StackPanel Spacing="8">
+                <TextBlock Text="Name" Classes="secondary caption" />
+                <TextBox Text="{Binding EditName}" MaxWidth="420" HorizontalAlignment="Left" Width="420" />
+                <TextBlock Text="{Binding NameError}" Classes="danger caption"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+              <!--
+                The icon and the banner as they are: clicking one changes it (a picture for the icon, the banner editor for
+                the banner), and a picture dropped on one does the same. The banner is shown whole, at the shape it's saved in.
+              -->
+              <Grid Classes="look" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                <!--
+                  The banner takes the width there is, up to 576 (6:1 at 96 high, the shape it's saved in), with or without a
+                  picture; in a narrow window it ends where the page's other settings do. (No column spacing: the empty
+                  third column would push it in from that edge.)
+                -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="112" />
+                  <ColumnDefinition Width="*" MaxWidth="576" />
+                  <ColumnDefinition Width="0.001*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Icon" Classes="secondary caption" />
+                <TextBlock Grid.Column="1" Text="Banner" Classes="secondary caption" />
+
+                <Button x:Name="IconTarget" Grid.Row="1" HorizontalAlignment="Left" Theme="{StaticResource ModalCardButton}" Classes="look"
+                        Classes.drop="{Binding IsIconDropTarget}" Width="96" Height="96"
+                        Command="{Binding ChooseIconCommand}" ToolTip.Tip="Choose a picture for the icon"
+                        AutomationProperties.Name="Icon">
+                  <Panel>
+                    <ui:SquircleBorder Classes="tile" CornerRadius="24" ClipToBounds="True"
+                                       Background="{Binding Instance.Loader, Converter={x:Static conv:LoaderBrushConverter.Instance}, ConverterParameter=soft}">
+                      <art:InstanceIconView Instance="{Binding Instance}" GlyphSize="40" GlyphThickness="1.75" />
+                    </ui:SquircleBorder>
+                    <ui:SquircleBorder Classes="look-scrim" CornerRadius="24">
+                      <ui:LucideIcon Kind="ImagePlus" Size="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                    <ui:SquircleBorder Classes="look-ring" CornerRadius="24" />
+                  </Panel>
+                </Button>
+
+                <Button x:Name="BannerTarget" Grid.Row="1" Grid.Column="1" Theme="{StaticResource ModalCardButton}" Classes="look"
+                        Classes.empty="{Binding !Instance.HasBanner}" Classes.drop="{Binding IsBannerDropTarget}"
+                        Height="96" HorizontalAlignment="Stretch"
+                        Command="{Binding Instance.ChooseBannerCommand}" ToolTip.Tip="{Binding Instance.BannerTip}"
+                        AutomationProperties.Name="Banner">
+                  <Panel>
+                    <ui:SquircleBorder Classes="look-banner" CornerRadius="16" ClipToBounds="True">
+                      <Panel>
+                        <Image controls:RemoteImage.Url="{Binding Instance.Banner}" controls:RemoteImage.DecodeWidth="1200" Stretch="UniformToFill"
+                               IsVisible="{Binding Instance.HasBanner}" />
+                        <StackPanel Classes="look-empty" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    IsVisible="{Binding !Instance.HasBanner}">
+                          <ui:LucideIcon Kind="ImagePlus" Size="18" VerticalAlignment="Center" />
+                          <TextBlock Text="Add a banner" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Panel>
+                    </ui:SquircleBorder>
+                    <ui:SquircleBorder Classes="look-scrim" CornerRadius="16">
+                      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ui:LucideIcon Kind="ImagePlus" Size="18" Foreground="White" VerticalAlignment="Center" />
+                        <TextBlock Classes="hover-label" Text="Change banner" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Classes="drop-label" Text="Drop to frame it" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </ui:SquircleBorder>
+                    <ui:SquircleBorder Classes="look-ring" CornerRadius="16" />
+                  </Panel>
+                </Button>
+
+                <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,4,0,0">
+                  <TextBlock Text="Click the icon or the banner to change it, or drop a picture on it." Classes="muted caption wrap" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="0,0,-8,0">
+                    <Button Classes="ghost small" Content="Use default icon" Command="{Binding UseDefaultIconCommand}" IsVisible="{Binding Instance.HasCustomIcon}" />
+                    <Button Classes="ghost small" Content="Remove banner" Command="{Binding RemoveBannerCommand}" IsVisible="{Binding Instance.HasOwnBanner}" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Custom memory" Classes="h3" />
+                  <TextBlock Text="{Binding DefaultMemoryText}" Classes="secondary caption" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseCustomMemory}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding UseCustomMemory}">
+                <Slider Minimum="1024" Maximum="{Binding MaxMemoryMb}" Value="{Binding MemoryMb}"
+                        SmallChange="256" LargeChange="1024" TickFrequency="512" IsSnapToTickEnabled="True" />
+                <TextBlock Grid.Column="1" Text="{Binding MemoryText}" FontWeight="SemiBold" Width="70" TextAlignment="Right" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Java" Classes="h3" />
+              <StackPanel Spacing="8">
+                <TextBlock Text="Java executable (leave empty to let Modal pick the right version)" Classes="secondary caption" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding JavaPath}" PlaceholderText="Automatic" />
+                  <Button Grid.Column="1" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseJavaCommand}" />
+                </Grid>
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <TextBlock Text="Extra JVM arguments" Classes="secondary caption" />
+                <TextBox Text="{Binding JvmArguments}" PlaceholderText="e.g. -XX:+UseZGC" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" />
+              </StackPanel>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Custom window size" Classes="h3" />
+                  <TextBlock Text="The size of the game window when it opens." Classes="secondary caption" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseCustomResolution}" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding UseCustomResolution}">
+                <NumericUpDown Value="{Binding WindowWidth}" Minimum="640" Maximum="7680" Increment="10" Width="140" FormatString="0" />
+                <ui:LucideIcon Kind="X" Size="14" Classes="muted" VerticalAlignment="Center" />
+                <NumericUpDown Value="{Binding WindowHeight}" Minimum="480" Maximum="4320" Increment="10" Width="140" FormatString="0" />
+              </StackPanel>
+            </StackPanel>
+          </ui:SquircleBorder>
+          <Border Classes="divider section-rule lines-only" />
+
+          <ui:SquircleBorder Classes="section">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Maintenance" Classes="h3" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Repair" FontWeight="SemiBold" />
+                  <TextBlock Text="Re-check game files and reinstall the mod loader on the next launch." Classes="secondary caption" />
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding RepairCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Wrench" />
+                    <TextBlock Text="Repair" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Duplicate" FontWeight="SemiBold" />
+                  <TextBlock Text="Make a copy with the same mods, worlds and settings." Classes="secondary caption" />
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding DuplicateCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Copy" />
+                    <TextBlock Text="Duplicate" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Border Classes="divider" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="Delete instance" FontWeight="SemiBold" Classes="danger" />
+                  <TextBlock Text="Permanently removes the instance, including its worlds." Classes="secondary caption" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="danger" Command="{Binding DeleteInstanceCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ui:LucideIcon Kind="Trash2" />
+                    <TextBlock Text="Delete" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+          </ui:SquircleBorder>
+
+          <TextBlock Classes="muted caption" Margin="4,0">
+            <Run Text="Loader: " /><Run Text="{Binding LoaderVersionText}" />
+            <Run Text="  ·  Folder: " /><Run Text="{Binding Instance.Model.Directory}" />
+          </TextBlock>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

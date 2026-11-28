@@ -1,0 +1,447 @@
+# Modal's texts in Bulgarian (Bulgaria): English <TAB> Bulgarian (Services/Translation.cs). So far the sidebar, Home and the
+# Instances page (not an instance's own page). {0}: a part that changes; {0:n} a number; {0:t} a text that is in this file.
+Home	Начало
+Instances	Инстанции
+Discover	Открий
+Skins	Скинове
+Screenshots	Екранни снимки
+My servers	Моите сървъри
+Settings	Настройки
+Sign in	Вход
+Not signed in	Не сте влезли
+Welcome to Modal	Добре дошли в Modal
+Good morning	Добро утро
+Good afternoon	Добър ден
+Good evening	Добър вечер
+Good morning, {0}	Добро утро, {0}
+Good afternoon, {0}	Добър ден, {0}
+Good evening, {0}	Добър вечер, {0}
+Pick up where you left off, or start something new.	Продължете оттам, откъдето спряхте, или започнете нещо ново.
+Happy Halloween	Честит Хелоуин
+Happy Halloween, {0}	Честит Хелоуин, {0}
+Sync	Синхронизиране
+Worlds and settings shared between instances	Светове и настройки, споделени между инстанции
+Sync with	Синхронизиране с
+The instance that holds what's shared. The others use its worlds, settings and packs.	Инстанцията, която държи споделеното. Останалите използват нейните светове, настройки и пакети.
+Don't sync	Без синхронизиране
+Each instance keeps its own	Всяка инстанция пази своите
+Nothing is shared: each instance keeps its own worlds, settings and packs.	Нищо не се споделя: всяка инстанция пази своите светове, настройки и пакети.
+Every other instance uses {0}'s copy of what's on below. Changes made while playing any of them come back to it.	Всички други инстанции използват копието на {0} от включеното по-долу. Промените, направени по време на игра в която и да е от тях, се връщат в него.
+Make an instance first: there's nothing to sync with yet.	Първо създайте инстанция: все още няма с какво да се синхронизира.
+What's shared	Какво се споделя
+Every instance plays the same worlds. A world opened in a newer Minecraft is upgraded, and older versions can't open it after that.	Всяка инстанция играе едни и същи светове. Свят, отворен в по-нова версия на Minecraft, се надгражда и след това по-старите версии не могат да го отворят.
+Game settings	Настройки на играта
+Video, sound, controls, and which resource packs are on (Minecraft's options.txt).	Видео, звук, управление и кои пакети с ресурси са включени (options.txt на Minecraft).
+Servers	Сървъри
+Your list of multiplayer servers.	Вашият списък с мултиплейър сървъри.
+Command history	История на командите
+Commands you've typed in chat, to bring back with the up arrow.	Командите, които сте въвели в чата, за да ги върнете със стрелка нагоре.
+Creative hotbars	Творчески ленти
+Hotbars saved in Creative (C and a number key), loaded again with X and the number.	Ленти, запазени в творчески режим (C и цифра), заредени отново с X и цифрата.
+Resource packs	Пакети с ресурси
+Every resource pack you've added, in every instance.	Всеки добавен пакет с ресурси, във всяка инстанция.
+Shader packs	Пакети с шейдъри
+Every shader pack you've added, for instances with a shader mod.	Всеки добавен пакет с шейдъри, за инстанции с мод за шейдъри.
+Syncing happens as an instance starts, and what the game changed goes back when it closes. Worlds and packs an instance already had move into the shared ones, so nothing is lost.	Синхронизирането става при стартиране на инстанция, а промененото от играта се връща при затварянето ѝ. Световете и пакетите, които инстанцията вече е имала, се преместват в споделените, така че нищо не се губи.
+Sync now uses {0}, which keeps the shared worlds and settings.	Синхронизирането вече използва {0}, която пази споделените светове и настройки.
+Syncing	Синхронизиране
+Modules	Модули
+Add-ons that run safely inside Modal	Добавки, които работят безопасно в Modal
+It will be able to	Ще може да
+It asks for nothing: it can only use its own options and log.	Не иска нищо: може да използва само своите настройки и дневник.
+Nothing else: no files, no internet, nothing outside Modal.	Нищо друго: без файлове, без интернет, нищо извън Modal.
+Add a module	Добавяне на модул
+Drop a .modalmodule file anywhere here, or choose one.	Пуснете тук .modalmodule файл или изберете един.
+Choose file…	Избор на файл…
+Added	Добавени
+Developer	Разработчик
+Details	Подробности
+Start again	Стартиране отново
+Allowed to	Може да
+Nothing beyond its own options and log.	Нищо освен своите настройки и дневник.
+Options	Настройки
+It has none.	Няма.
+Recent activity	Скорошна активност
+A game stopping after 42 minutes, for this module only	Игра, която спира след 42 минути, само за този модул
+Test event	Тестово събитие
+Reload	Презареждане
+Remove	Премахване
+Remove it and its data?	Да се премахне ли заедно с данните му?
+Keep	Запазване
+Developer mode	Режим за разработчици
+Load a module straight from its folder while you write it. It starts again each time you save.	Заредете модул направо от папката му, докато го пишете. Рестартира се при всяко запазване.
+Load a folder…	Зареждане на папка…
+A small working module, with a README on how modules work	Малък работещ модул с README за това как работят модулите
+Make an example…	Създаване на пример…
+From your modules	От вашите модули
+{0} of {1} on	{0} от {1} включени
+Replaces {0}	Заменя {0}
+Allow and add	Разрешаване и добавяне
+Add, turned off	Добавяне изключен
+Made for a newer Modal (module API {0}). It can be added, but stays off until Modal can run it.	Създаден за по-нов Modal (API за модули {0}). Може да се добави, но остава изключен, докато Modal не може да го изпълни.
+It asks for something modules can't do yet, so it would stay off.	Иска нещо, което модулите още не могат, затова би останал изключен.
+Made for a newer Modal (module API {0}). It stays off until Modal can run it.	Създаден за по-нов Modal (API за модули {0}). Остава изключен, докато Modal не може да го изпълни.
+It asks for something modules can't do yet, so it stays off.	Иска нещо, което модулите още не могат, затова остава изключен.
+Needs a newer Modal	Нужен е по-нов Modal
+Stopped after an error	Спрян след грешка
+{0} · by {1}	{0} · от {1}
+Unknown author	Неизвестен автор
+Know when a game starts and stops	Да знае кога играта започва и спира
+Which instance, its Minecraft version, how long you played and whether it crashed.	Коя инстанция, версията ѝ на Minecraft, колко сте играли и дали е сринала.
+Show notifications	Показване на известия
+Small notes in the corner, with its name on them.	Кратки бележки в ъгъла, с името му.
+Keep a little data of its own	Пазене на малко собствени данни
+Up to 64 KB, only its own. Deleted with the module.	До 64 KB, само неговите. Изтриват се с модула.
+Add a card to Home	Добавяне на карта в Начало
+One card with its own text. No buttons or links.	Една карта със собствен текст. Без бутони и връзки.
+Use the internet	Използване на интернет
+Read and write files	Четене и писане на файлове
+Not something modules can do yet.	Модулите още не могат това.
+Couldn't add that module	Модулът не можа да бъде добавен
+{0} updated to {1}	{0} е обновен до {1}
+{0} added	{0} е добавен
+It's on. Turn it off here any time.	Включен е. Можете да го изключите тук по всяко време.
+It stays off until Modal can run it.	Остава изключен, докато Modal не може да го изпълни.
+{0} removed	{0} е премахнат
+{0} unloaded	{0} вече не е зареден
+Its folder is still there.	Папката му още е там.
+The data it kept went with it.	Данните, които пазеше, изчезнаха с него.
+Couldn't load that folder	Папката не можа да бъде заредена
+Example module made	Примерният модул е създаден
+It's in {0}, with a README on how modules work.	Намира се в {0}, с README за това как работят модулите.
+Couldn't make the example	Примерът не можа да бъде създаден
+Modal couldn't read the file: {0}	Modal не можа да прочете файла: {0}
+That's a {0} file. Modal only adds .modalmodule files.	Това е файл {0}. Modal добавя само .modalmodule файлове.
+{0} is damaged, or isn't really a module.	{0} е повреден или всъщност не е модул.
+That file is far bigger than a module could be.	Този файл е много по-голям, отколкото може да бъде модул.
+There's no module.json inside, so it isn't a module.	Вътре няма module.json, така че не е модул.
+That file isn't there any more.	Този файл вече го няма.
+It ran for longer than {0} seconds at once, so it was stopped.	Работи повече от {0} секунди наведнъж, затова беше спрян.
+It kept running without a pause, so it was stopped.	Продължи да работи без пауза, затова беше спрян.
+It used more than {0} MB of memory, so it was stopped.	Използва повече от {0} MB памет, затова беше спрян.
+It called itself too many times over, so it was stopped.	Извика себе си твърде много пъти, затова беше спрян.
+Modules only do what you allow	Модулите правят само това, което разрешите
+Search modules	Търсене на модули
+1 module	1 модул
+{0} modules	Модули: {0}
+by {0} · {1}	от {0} · {1}
+Asks for nothing	Не иска нищо
+1 permission	1 разрешение
+{0} permissions	Разрешения: {0}
+Add	Добавяне
+Update	Обновяване
+See what it may do, then allow it	Вижте какво може да прави, после го разрешете
+Settings › Modules: turn it on or off, and its options	Настройки › Модули: включване, изключване и настройките му
+Make your own	Създайте свой
+A module is a module.json and a little JavaScript. Developer mode makes a working example to start from, and reloads it as you save.	Модулът е module.json и малко JavaScript. Режимът за разработчици създава работещ пример, от който да започнете, и го презарежда при всяко запазване.
+Shared as a .modalmodule file	Споделя се като файл .modalmodule
+Start	Начало
+Achievements	Постижения
+Playtime	Време за игра
+Show pop-ups	Показване на изскачащи прозорци
+Add a page to the sidebar	Добавяне на страница в страничната лента
+"{0}", with its own text and buttons.	„{0}“, със собствен текст и бутони.
+A page with its own text and buttons.	Страница със собствен текст и бутони.
+Add a tab to Discover	Добавяне на раздел в Откриване
+"{0}", with results it finds itself.	„{0}“, с резултати, които намира сам.
+A tab with results it finds itself.	Раздел с резултати, които намира сам.
+Connect to the internet	Свързване с интернет
+Only {0}. Those sites see your IP address and what it sends them.	Само {0}. Тези сайтове виждат вашия IP адрес и какво им изпраща.
+The sites it reaches see your IP address and what it sends them.	Сайтовете, до които стига, виждат вашия IP адрес и какво им изпраща.
+See your instances	Виждане на инстанциите ви
+Their names, versions, loaders, mods and memory.	Имената, версиите, зареждачите, модовете и паметта им.
+Read and edit instance files	Четене и редактиране на файлове на инстанции
+Text files like configs and options. Never mods or programs, but a bad change can break an instance.	Текстови файлове като конфигурации и настройки. Никога модове или програми, но лоша промяна може да повреди инстанция.
+Start games and change memory	Стартиране на игри и промяна на паметта
+It can start an instance and set how much memory it gets. Never Java arguments.	Може да стартира инстанция и да зададе колко памет получава. Никога аргументи на Java.
+Not something modules can do.	Модулите не могат това.
+by {0} · v{1}	от {0} · v{1}
+Updates {0}	Обновява {0}
+This module is asking for the following permissions.	Този модул иска следните разрешения.
+Deny	Отказ
+Allow all	Разрешаване на всички
+Allow selected	Разрешаване на избраните
+Add without them	Добавяне без тях
+The ones in yellow reach further: your instances or the internet. Turn them off unless you trust who made it.	Жълтите стигат по-далеч: до инстанциите ви или интернет. Изключете ги, ако не се доверявате на създателя.
+Nothing else: no programs, nothing on your PC outside Modal.	Нищо друго: без програми, нищо на компютъра ви извън Modal.
+From {0}	От {0}
+A page from {0}, not part of Modal	Страница от {0}, не е част от Modal
+Before it goes online	Преди да излезе в интернет
+I understand, continue	Разбирам, продължи
+Not now	Не сега
+Waiting for the module	Изчакване на модула
+{0} comes from {1}, not from Modal. It connects to {2} straight from this PC, so they see your IP address and what you look for there. Modal doesn't check what they send back.	{0} идва от {1}, не от Modal. Свързва се с {2} направо от този компютър, така че те виждат вашия IP адрес и какво търсите там. Modal не проверява какво връщат.
+Results come from {0}, not Modal	Резултатите идват от {0}, не от Modal
+Before you use this tab	Преди да използвате този раздел
+Manage modules	Управление на модули
+Nothing found	Нищо не е намерено
+It couldn't search	Не можа да търси
+1 result	1 резултат
+{0} results	Резултати: {0}
+It's on. Turn it off in Settings › Modules any time.	Включен е. Изключете го в Настройки › Модули по всяко време.
+{0} is starting {1}	{0} стартира {1}
+{0} gave {1} {2} GB of memory	{0} даде на {1} {2} GB памет
+Play here	Пусни тук
+Watch again	Гледай отново
+Pause	Пауза
+Mute	Без звук
+Unmute	Включи звука
+Captions	Субтитри
+Playback speed	Скорост на възпроизвеждане
+Watch on YouTube	Гледай в YouTube
+Full screen	Цял екран
+Exit full screen	Изход от цял екран
+Normal	Нормална
+This video can't play in Modal	Това видео не може да се пусне в Modal
+It didn't load. YouTube may be unreachable.	Не се зареди. YouTube може да е недостъпен.
+This video is unavailable	Това видео не е налично
+Export instance	Експортиране на инстанцията
+Copy image	Копиране на изображението
+Save as…	Запазване като…
+Set as the instance's banner	Задаване като банер на инстанцията
+Set as a world's banner	Задаване като банер на свят
+Copied the screenshot	Екранната снимка е копирана
+Saved the screenshot	Екранната снимка е запазена
+Couldn't copy the screenshot	Екранната снимка не можа да се копира
+The file couldn't be read.	Файлът не можа да се прочете.
+Save screenshot	Запазване на екранната снимка
+Couldn't save the screenshot	Екранната снимка не можа да се запази
+Modal couldn't write the file there.	Modal не успя да запише файла там.
+Exported {0}	{0} е експортирана
+Couldn't export {0}	{0} не можа да се експортира
+Export {0}	Експортиране на {0}
+{0:n} files link to Modrinth; the rest is in the pack.	Файлове с връзка към Modrinth: {0}; останалото е в пакета.
+1 file links to Modrinth; the rest is in the pack.	1 файл е с връзка към Modrinth; останалото е в пакета.
+No versions yet	Все още няма версии
+This project hasn't published any versions.	Този проект още не е публикувал версии.
+The instance Play joins with, and Add to instance adds to.	Инстанцията, с която Играй се присъединява и към която „Добави към инстанция“ добавя.
+Play asks which instance	Играй пита коя инстанция
+Join with an instance	Присъединяване с инстанция
+Verified plays in the last two weeks, counted by Modrinth	Потвърдени игри през последните две седмици, отчетени от Modrinth
+{0} plays	{0} игри
+{0} servers on Modrinth	{0} сървъра в Modrinth
+1 server on Modrinth	1 сървър в Modrinth
+Open on Modrinth	Отваряне в Modrinth
+{0} needs a modpack	{0} изисква модпак
+It's played with {0}. Modal installs that as a new instance, then joins.	Играе се с {0}. Modal го инсталира като нова инстанция и след това се присъединява.
+Install and play	Инсталиране и игра
+Couldn't install {0}	{0} не можа да се инсталира
+Modrinth no longer has that modpack.	Modrinth вече няма този модпак.
+Modrinth's last check got no answer.	Последната проверка на Modrinth не получи отговор.
+Needs	Изисква
+Nothing extra	Нищо допълнително
+A modpack	Модпак
+Players online now	Играчи онлайн сега
+Most played	Най-играни
+Most players	Най-много играчи
+Newest	Най-нови
+Recently updated	Наскоро обновени
+Features	Функции
+Community	Общност
+Rules	Правила
+The pack's files are in use, most likely by Minecraft. Close the game and try again. Nothing was changed.	Файловете на пакета се използват, най-вероятно от Minecraft. Затворете играта и опитайте отново. Нищо не беше променено.
+This file is in use, most likely by Minecraft. Close the game and try again.	Този файл се използва, най-вероятно от Minecraft. Затворете играта и опитайте отново.
+Update to {0}	Обновяване до {0}
+No update available	Няма налична актуализация
+Checking for updates	Търсене на актуализации
+Updated {0} to {1}	{0} е обновен до {1}
+Couldn't update {0}	{0} не можа да се обнови
+Updating the pack's files	Обновяване на файловете на пакета
+In the middle of Modal. At most 3 a minute, with no limit when you click one of its buttons. You can always close them.	В средата на Modal. Най-много 3 на минута, без ограничение, когато кликнете върху някой от бутоните му. Винаги можете да ги затворите.
+Default instance icons	Икони по подразбиране за инстанции
+For instances with no picture or icon of their own. Each instance keeps the same one, even if you rename it.	За инстанции без собствена картинка или икона. Всяка инстанция запазва една и съща, дори ако я преименувате.
+Block	Блок
+One block, in each loader's own material	Един блок, от собствения материал на всеки зареждач
+Items	Предмети
+Pixel-art tools and treasures, placed by hand	Пикселни инструменти и съкровища, подредени на ръка
+Landscapes	Пейзажи
+Little scenes in flat colour, like travel posters	Малки сцени в плоски цветове, като пътнически плакати
+Patterns	Шарки
+Bold shapes, like an old paperback cover	Смели форми, като корица на стара джобна книга
+Use default icon	Използване на иконата по подразбиране
+This module is verified by Modal.	Този модул е проверен от Modal.
+This module comes with Modal.	Този модул идва с Modal.
+A page from {0}, a module made by Modal	Страница от {0}, модул от Modal
+Everything here comes from this module, not from Modal.	Всичко тук идва от този модул, не от Modal.
+Manage instances	Управление на инстанции
+Add mods from Modrinth and CurseForge, update mods and modpacks, rename instances, change their icons and game window size.	Добавяне на модове от Modrinth и CurseForge, обновяване на модове и модпакове, преименуване на инстанции, смяна на иконите им и размера на прозореца на играта.
+Add instances	Добавяне на инстанции
+Add modpacks from Modrinth and CurseForge to your Instances page. Modal asks you each time, showing the size.	Добавяне на модпакове от Modrinth и CurseForge в страницата Инстанции. Modal те пита всеки път и показва размера.
+Delete instances	Изтриване на инстанции
+Modal asks you each time. A deleted instance can't be brought back.	Modal те пита всеки път. Изтрита инстанция не може да се върне.
+Access logs	Достъп до дневници
+Your instances' logs and crash reports, past ones too. They can include your username and folder names.	Дневниците и докладите за сривове на инстанциите ти, и старите. Може да съдържат потребителското ти име и имена на папки.
+Access console	Достъп до конзолата
+What your servers' consoles say, including players' names and addresses. It can't type in them.	Какво казват конзолите на сървърите ти, включително имена и адреси на играчи. Не може да пише в тях.
+Add and manage instances from files	Добавяне и управление на инстанции от файлове
+Add JAR files and instances from anywhere, and change Java arguments and Java. These can run programs on your PC. Modal asks you each time.	Добавяне на JAR файлове и инстанции отвсякъде и смяна на аргументите на Java и на Java. Това може да стартира програми на компютъра ти. Modal те пита всеки път.
+Edit the sidebar	Редактиране на страничната лента
+Change what the sidebar says: names of its pages, and a line of its own.	Промяна на текста в страничната лента: имената на страниците и свой ред.
+Add a tab to Settings	Добавяне на раздел в Настройки
+"{0}", with its own settings.	„{0}“, със свои настройки.
+A tab with its own settings.	Раздел със свои настройки.
+The red one can run programs on your PC, outside Modal's protection. Modal asks you each time it's used, but only leave it on if you completely trust who made this.	Червеното може да стартира програми на компютъра ти, извън защитата на Modal. Modal те пита при всяко използване, но го оставяй включено само ако напълно се доверяваш на автора.
+This can run programs on your PC, outside Modal's protection. Only allow it if you completely trust who made this module.	Това може да стартира програми на компютъра ти, извън защитата на Modal. Разреши го само ако напълно се доверяваш на автора на този модул.
+Asked by {0}	Иска го {0}
+Add {0}?	Да добавя ли {0}?
+It would be added to your Instances page as a new instance, from Modrinth.	Ще бъде добавен в страницата Инстанции като нова инстанция, от Modrinth.
+It would be added to your Instances page as a new instance, from CurseForge.	Ще бъде добавен в страницата Инстанции като нова инстанция, от CurseForge.
+Runs on	Работи на
+Mods and files	Модове и файлове
+Download size	Размер за изтегляне
+Free on this PC	Свободно на този компютър
+Add it	Добави го
+Instance	Инстанция
+Add this file to {0}?	Да добавя ли този файл към {0}?
+A file from outside Modrinth and CurseForge. Modal hasn't checked it.	Файл извън Modrinth и CurseForge. Modal не го е проверил.
+Into	В
+File	Файл
+From	От
+Size	Размер
+Replaces	Заменя
+The file already there.	Файла, който вече е там.
+Add file	Добави файл
+Remove this file from {0}?	Да премахна ли този файл от {0}?
+It's deleted from the instance. This can't be undone.	Изтрива се от инстанцията. Не може да се отмени.
+Remove file	Премахни файла
+Add the instance {0}?	Да добавя ли инстанцията {0}?
+A new instance on your Instances page.	Нова инстанция в страницата Инстанции.
+Name	Име
+Add instance	Добави инстанция
+Add this modpack?	Да добавя ли този модпак?
+A modpack from outside Modrinth and CurseForge. Modal hasn't checked it, or what it would download.	Модпак извън Modrinth и CurseForge. Modal не е проверил него, нито какво ще изтегли.
+Add modpack	Добави модпак
+Change {0}'s Java arguments?	Да сменя ли аргументите на Java за {0}?
+These are passed to Java every time this instance starts.	Подават се на Java при всяко стартиране на тази инстанция.
+Now	Сега
+The default	По подразбиране
+Change to	Смени на
+Change them	Смени ги
+Change {0}'s Java?	Да сменя ли Java за {0}?
+This program runs the game every time this instance starts.	Тази програма стартира играта при всяко стартиране на инстанцията.
+Chosen by Modal	Избира Modal
+Change it	Смени го
+This module can reach {0}. Those sites will see your IP address, and Modal doesn't check what they send.	Този модул има достъп до {0}. Тези сайтове ще виждат IP адреса ти, а Modal не проверява какво изпращат.
+I understand	Разбирам
+{0} added {1} to {2}	{0} добави {1} към {2}
+{0} updated {1}	{0} обнови {1}
+{0} renamed {1}	{0} преименува {1}
+It's now {0}.	Вече се казва {0}.
+{0} deleted {1}	{0} изтри {1}
+{0} added a file to {1}	{0} добави файл към {1}
+{0} added an instance	{0} добави инстанция
+{0} asked to add {1}	{0} поиска да добави {1}
+Turned down: {0}	Отказано: {0}
+News	Новини
+Minecraft versions	Версии на Minecraft
+Limits	Ограничения
+Crashes	Сривове
+Stability	Стабилност
+Backups	Резервни копия
+Seasonal events	Сезонни събития
+Modal dresses up for times of the year, like Halloween. Open the list to choose which.	Modal се облича празнично за различни поводи през годината, например за Хелоуин. Отворете списъка, за да изберете кои.
+Choose which events	Изберете кои събития
+Halloween	Хелоуин
+31 October: pumpkin colours, a moon and bats, and a different game while you're offline.	31 октомври: тиквени цветове, луна и прилепи и различна игра, докато сте офлайн.
+Float the ghost through the graveyard while you wait to get back online. Candy in a row scores more, and golden pumpkins are worth five.	Прекарайте призрачето през гробището, докато чакате връзката да се върне. Бонбоните подред носят повече точки, а златните тикви струват пет.
+Click or press Space to float	Щракнете или натиснете интервал, за да полетите
+Boo! Click or press Space to haunt again	Бу! Щракнете или натиснете интервал, за да плашите отново
+There's no place like home.	Няма място като у дома.
+Boo! There's no place like home.	Бу! Няма място като у дома.
+Something spooky tonight?	Нещо страшно тази вечер?
+Pick up where you left off, if you dare.	Продължете оттам, откъдето спряхте, ако смеете.
+A good night for something spooky: horror mods, haunted maps and dark shaders.	Чудесна нощ за нещо страшно: хорър модове, обитавани от духове карти и мрачни шейдъри.
+Find spooky mods	Намерете страшни модове
+Recent instances	Скорошни инстанции
+Recommended for you	Препоръчано за вас
+New picks	Нови предложения
+Show different picks	Други предложения
+Not interested	Не ме интересува
+That's everything for now. New picks shows a different set.	Това е всичко засега. „Нови предложения“ показва друга селекция.
+View all	Виж всички
+Worlds	Светове
+Sign in to play	Влезте, за да играете
+Manage	Управление
+Play	Играй
+Open	Отвори
+Install	Инсталирай
+Installed	Инсталирано
+Installing…	Инсталиране…
+Mod	Мод
+Modpack	Модпак
+Resource pack	Ресурсен пакет
+Shader	Шейдър
+Data pack	Пакет с данни
+World	Свят
+just now	току-що
+today	днес
+yesterday	вчера
+Today	Днес
+Yesterday	Вчера
+1 minute ago	преди 1 минута
+{0:n} minutes ago	преди {0} минути
+1 hour ago	преди 1 час
+{0:n} hours ago	преди {0} часа
+{0:n} days ago	преди {0} дни
+a week ago	преди седмица
+{0:n} weeks ago	преди {0} седмици
+a month ago	преди месец
+{0:n} months ago	преди {0} месеца
+a year ago	преди година
+{0:n} years ago	преди {0} години
+on {0}	на {0}
+Played {0:t}	Играно {0}
+Never played	Не е играно
+No playtime yet	Все още няма игрово време
+{0:n} min played	{0} мин игра
+{0:n} h played	{0} ч игра
+{0:t} · {1:t}	{0} · {1}
+{0:t}  ·  {1:t}	{0}  ·  {1}
+Search instances	Търсене на инстанции
+Import	Импортирай
+New instance	Нова инстанция
+No instances yet	Все още няма инстанции
+No instances match your search	Няма инстанции, отговарящи на търсенето
+Create your first instance	Създайте първата си инстанция
+An instance is a separate Minecraft setup with its own version, mod loader, mods and worlds.	Инстанцията е отделна инсталация на Minecraft със собствена версия, зареждач на модове, модове и светове.
+Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads.	Създайте такава, за да изберете версия на Minecraft и зареждач на модове. Modal се грижи за Java и изтеглянията.
+Import a modpack	Импортиране на модпак
+Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.	Инсталирайте модпак от Modrinth (.mrpack) от този компютър. Можете и да го пуснете на тази страница.
+Or drop a .mrpack file here.	Или пуснете тук файл .mrpack.
+Drop to import	Пуснете за импортиране
+Each modpack becomes a new instance.	Всеки модпак става нова инстанция.
+Only Modrinth modpacks (.mrpack) can be imported here	Тук могат да се импортират само модпакове от Modrinth (.mrpack)
+Instance duplicated	Инстанцията е дублирана
+Delete instance	Изтрий инстанцията
+Delete {0}?	Да се изтрие ли {0}?
+This permanently deletes the instance, including its worlds, mods and settings. This can't be undone.	Това изтрива инстанцията завинаги, заедно със световете, модовете и настройките ѝ. Действието е необратимо.
+Duplicate	Дублирай
+Open folder	Отвори папката
+Running	Работи
+Starting	Стартира
+Stop	Спри
+Cancel	Отказ
+Delete	Изтрий
+Add content	Добави съдържание
+Credits	Благодарности
+Show license texts	Покажи текстовете на лицензите
+Hide license texts	Скрий текстовете на лицензите
+From a file	От файл
+Modal's own, one of twelve made to fit Modal, or a font file from your PC.	Шрифтът на Modal, един от дванайсет, нагодени към Modal, или файл с шрифт от компютъра ви.
+Offset	Отместване
+Modal sizes your font to fit. If its letters still sit too high or low beside icons, move them here.	Modal нагажда размера на шрифта ви. Ако буквите все пак стоят твърде високо или ниско до иконите, преместете ги тук.
+Higher	По-високо
+Lower	По-ниско
+Skip tour	Пропусни обиколката
+Straight to signing in (Esc)	Направо към влизането (Esc)
+What would you like to do first?	С какво искате да започнете?
+Create an instance	Създай инстанция
+Browse modpacks	Разгледай модпакове
+Go to Modal	Към Modal
+Lines or cards	Линии или карти
+All instances (combined)	Всички инстанции (обединени)
+Every instance adds to the same ones	Всяка инстанция добавя към същите
+Couldn't sync the instances	Инстанциите не можаха да се синхронизират
+Servers are in beta	Сървърите са в бета
+Hosting a server from Modal is new and will probably have some issues. Back up any worlds you care about.	Хостването на сървър от Modal е ново и вероятно ще има някои проблеми. Направи резервно копие на световете, които са ти важни.
+Worlds and packs are shared as soon as you pick. Settings, servers and the rest are copied as an instance starts, and what the game changed goes back when it closes. What an instance already had moves into the shared folder, so nothing is lost.	Световете и пакетите се споделят веднага щом избереш. Настройките, сървърите и останалото се копират при стартиране на инстанция, а каквото играта е променила, се връща при затварянето ѝ. Каквото инстанцията вече е имала, отива в споделената папка, така че нищо не се губи.

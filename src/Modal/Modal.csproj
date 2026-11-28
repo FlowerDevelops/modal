@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Modal</RootNamespace>
+    <AssemblyName>Modal</AssemblyName>
+    <ApplicationIcon>Assets\modal.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Memory: a launcher mostly idles, so favour a small footprint over GC throughput. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ask the GC to compact more eagerly and give memory back to the OS (0-9, higher = leaner). -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+    <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- Modal's texts in other languages, one file each (Services/Translation.cs) -->
+    <EmbeddedResource Include="Languages\*.tsv" LogicalName="Modal.Languages.%(Filename).tsv" />
+    <!-- Discover › Modules: modules that come with Modal, one folder each (Services/ModuleCatalog.cs) -->
+    <EmbeddedResource Include="ModuleCatalog\**\*" LogicalName="Modal.ModuleCatalog/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The licences of works Modal credits: shown in Settings › About, and shipped as a file next to Modal.exe -->
+    <EmbeddedResource Include="THIRD-PARTY-NOTICES.txt" LogicalName="Modal.ThirdPartyNotices.txt" />
+    <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)" />
+    <!-- Embedded sign-in window for legacy Microsoft account app ids (WebView2 on Windows). -->
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.0" />
+    <PackageReference Include="Markdig" Version="1.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modal.Core\Modal.Core.csproj" />
+    <ProjectReference Include="..\Modal.UI\Modal.UI.csproj" />
+  </ItemGroup>
+
+</Project>

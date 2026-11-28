@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="using:Modal.ViewModels.Dialogs"
+             xmlns:ui="using:Modal.UI.Controls"
+             x:Class="Modal.Views.Dialogs.ModpackVersionsView"
+             x:DataType="dialogs:ModpackVersionsViewModel"
+             Width="580">
+
+  <!-- An Isolated modpack's versions: click one to see what it changes, or install it straight away -->
+  <DockPanel Margin="32,24,32,24">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,24">
+      <ui:SquircleBorder Classes="tile" Width="44" Height="44" VerticalAlignment="Top" Background="{DynamicResource ModalAccentSoftBrush}">
+        <ui:LucideIcon Kind="Package" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="8">
+        <TextBlock Text="{Binding Title}" Classes="h2" TextWrapping="Wrap" MaxLines="2" />
+        <TextBlock Text="{Binding Message}" Classes="secondary wrap" FontSize="13" />
+      </StackPanel>
+    </Grid>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,24,0,0">
+      <Button Classes="ghost" Content="Close" Command="{Binding CancelCommand}" />
+    </StackPanel>
+
+    <Panel>
+      <StackPanel Spacing="8" IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,32">
+        <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="22" HorizontalAlignment="Center" />
+        <TextBlock Text="Getting the pack's versions" Classes="secondary caption" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <ui:SquircleBorder Classes="notice warning" IsVisible="{Binding HasError}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <ui:LucideIcon Kind="WifiOff" Foreground="{DynamicResource ModalWarningBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding Error}" Classes="wrap" FontSize="13" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="soft" Content="Try again" Command="{Binding RetryCommand}" />
+        </Grid>
+      </ui:SquircleBorder>
+
+      <StackPanel Spacing="16" IsVisible="{Binding ShowList}">
+        <ui:SquircleBorder Classes="notice" IsVisible="{Binding UpToDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <ui:LucideIcon Kind="Check" Classes="accent" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding UpToDate}" Classes="wrap" FontSize="13" VerticalAlignment="Center" />
+          </Grid>
+        </ui:SquircleBorder>
+        <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Versions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="dialogs:ModpackVersionRow">
+                <Button Theme="{StaticResource ModalCardButton}" HorizontalAlignment="Stretch" ToolTip.Tip="See what this version changes"
+                        Command="{Binding $parent[ItemsControl].((dialogs:ModpackVersionsViewModel)DataContext).ShowChangesCommand}" CommandParameter="{Binding}">
+                  <ui:SquircleBorder Classes="version-row" Classes.installed="{Binding IsInstalled}">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
+                      <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="300" VerticalAlignment="Center" />
+                          <ui:SquircleBorder Classes="badge accent" IsVisible="{Binding IsInstalled}">
+                            <TextBlock Text="Installed" />
+                          </ui:SquircleBorder>
+                          <ui:SquircleBorder Classes="badge" IsVisible="{Binding HasChannel}">
+                            <TextBlock Text="{Binding Channel}" />
+                          </ui:SquircleBorder>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Details}" Classes="muted caption" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="soft" VerticalAlignment="Center" IsVisible="{Binding !IsInstalled}"
+                              Command="{Binding $parent[ItemsControl].((dialogs:ModpackVersionsViewModel)DataContext).InstallCommand}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ui:LucideIcon Kind="Download" Size="15" />
+                          <TextBlock Text="Install" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <ui:LucideIcon Grid.Column="2" Kind="ChevronRight" Size="16" Classes="muted" VerticalAlignment="Center" />
+                    </Grid>
+                  </ui:SquircleBorder>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

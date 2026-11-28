@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Components.ScreenshotMenu"
+             x:DataType="pages:ScreenshotItemViewModel">
+  <!--
+    A screenshot's menu (its ⋯ button, or right-click on it): taking it elsewhere first, then making it a banner,
+    then deleting it. Rows close the menu when chosen.
+  -->
+  <StackPanel Width="230" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+    <Button Classes="menu-row" Command="{Binding CopyCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Copy" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Copy image" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding SaveAsCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Download" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Save as…" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding RevealCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="FolderOpen" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Show in folder" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding SetAsInstanceBannerCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Image" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Set as the instance's banner" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Button Classes="menu-row" Command="{Binding SetAsBannerCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="ImagePlus" Size="16" Foreground="{DynamicResource ModalTextBrush}" />
+        <TextBlock Text="Set as a world's banner" Foreground="{DynamicResource ModalTextBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+    <Border Classes="divider" Margin="8,4" />
+    <Button Classes="menu-row" Command="{Binding DeleteCommand}">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <ui:LucideIcon Kind="Trash2" Size="16" Foreground="{DynamicResource ModalDangerBrush}" />
+        <TextBlock Text="Delete" Foreground="{DynamicResource ModalDangerBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </StackPanel>
+</UserControl>

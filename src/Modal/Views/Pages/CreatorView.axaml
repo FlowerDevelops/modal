@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             x:Class="Modal.Views.Pages.CreatorView"
+             x:DataType="pages:CreatorViewModel">
+
+  <!-- A Modrinth creator's profile. Spacing: 24 between sections and inside cards, 16 between items, 8 for small gaps. -->
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProjectSkeleton">
+      <ui:SquircleBorder Classes="card" Padding="16" CornerRadius="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <ui:Skeleton Width="80" Height="80" CornerRadius="18" />
+          <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Center">
+            <ui:Skeleton Height="18" CornerRadius="6" Width="180" HorizontalAlignment="Left" />
+            <ui:Skeleton Classes="text" Height="12" Margin="0,0,40,0" />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <ui:Skeleton Classes="text" Height="12" Width="64" />
+              <ui:Skeleton Classes="text" Height="12" Width="56" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </ui:SquircleBorder>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Classes="page" Spacing="24">
+
+      <!-- ============================================================ Top bar -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,-8">
+        <Button Classes="ghost" Command="{Binding BackCommand}" Margin="-16,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:LucideIcon Kind="ArrowLeft" />
+            <TextBlock Text="Back" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <TextBlock Grid.Column="1" Text="Modrinth  ›  Creator" Classes="muted caption" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenOnModrinthCommand}" Margin="0,0,-16,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Open on Modrinth" VerticalAlignment="Center" />
+            <ui:LucideIcon Kind="ExternalLink" Size="16" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <ui:SquircleBorder Classes="notice danger" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <ui:LucideIcon Kind="WifiOff" Foreground="{DynamicResource ModalDangerBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="16,0" Text="{Binding ErrorText}" Classes="wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Content="Retry" Command="{Binding RetryCommand}" />
+        </Grid>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Profile -->
+      <ui:SquircleBorder Classes="card" Padding="24" CornerRadius="16" IsVisible="{Binding ShowSkeleton}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+          <ui:Skeleton Width="112" Height="112" CornerRadius="28" />
+          <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Center">
+            <ui:Skeleton Height="28" CornerRadius="8" Width="220" HorizontalAlignment="Left" />
+            <ui:Skeleton Classes="text" Height="14" Width="360" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,8,0,0">
+              <ui:Skeleton Classes="text" Height="14" Width="90" />
+              <ui:Skeleton Classes="text" Height="14" Width="110" />
+              <ui:Skeleton Classes="text" Height="14" Width="100" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </ui:SquircleBorder>
+
+      <ui:SquircleBorder Classes="card" Padding="24" CornerRadius="16" ClipToBounds="True" IsVisible="{Binding ShowContent}">
+        <Panel>
+          <!-- A soft accent glow behind the avatar -->
+          <ui:SquircleBorder Margin="-24" IsHitTestVisible="False">
+            <ui:SquircleBorder.Background>
+              <RadialGradientBrush Center="10%,30%" GradientOrigin="10%,30%" RadiusX="60%" RadiusY="160%">
+                <GradientStop Offset="0" Color="#285CC8FF" />
+                <GradientStop Offset="1" Color="#005CC8FF" />
+              </RadialGradientBrush>
+            </ui:SquircleBorder.Background>
+          </ui:SquircleBorder>
+
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+            <ui:SquircleBorder Width="112" Height="112" CornerRadius="28" ClipToBounds="True" VerticalAlignment="Top"
+                               Background="{DynamicResource ModalAccentSoftBrush}">
+              <Panel>
+                <ui:LucideIcon Kind="User" Size="44" StrokeThickness="1.5" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding AvatarUrl, Converter={x:Static ObjectConverters.IsNull}}" />
+                <Image controls:RemoteImage.Url="{Binding AvatarUrl}" controls:RemoteImage.DecodeWidth="256" Stretch="UniformToFill" />
+              </Panel>
+            </ui:SquircleBorder>
+
+            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+              <WrapPanel ItemSpacing="16" LineSpacing="8">
+                <TextBlock Text="{Binding Name}" FontSize="28" FontWeight="Bold" LetterSpacing="-0.5" VerticalAlignment="Center" />
+                <ui:SquircleBorder Classes="badge accent" Padding="8,4" VerticalAlignment="Center" IsVisible="{Binding HasRole}">
+                  <TextBlock Text="{Binding RoleText}" FontSize="12.5" />
+                </ui:SquircleBorder>
+              </WrapPanel>
+              <TextBlock Text="{Binding Username}" Classes="secondary" FontSize="15" IsVisible="{Binding ShowUsername}" />
+              <TextBlock Text="{Binding Bio}" Classes="secondary wrap" FontSize="15" MaxWidth="760" HorizontalAlignment="Left"
+                         IsVisible="{Binding HasBio}" />
+
+              <WrapPanel ItemSpacing="24" LineSpacing="8" Margin="0,8,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Package" Size="17" Classes="muted" />
+                  <TextBlock VerticalAlignment="Center" FontSize="14">
+                    <Run Text="{Binding ProjectCountText}" FontWeight="SemiBold" /><Run Text=" projects" Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Download" Size="17" Classes="muted" />
+                  <TextBlock VerticalAlignment="Center" FontSize="14">
+                    <Run Text="{Binding DownloadsText}" FontWeight="SemiBold" /><Run Text=" downloads" Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Heart" Size="17" Classes="muted" />
+                  <TextBlock VerticalAlignment="Center" FontSize="14">
+                    <Run Text="{Binding FollowersText}" FontWeight="SemiBold" /><Run Text=" followers" Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding JoinedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ui:LucideIcon Kind="Calendar" Size="17" Classes="muted" />
+                  <TextBlock Text="{Binding JoinedText}" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource ModalTextSecondaryBrush}" />
+                </StackPanel>
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+        </Panel>
+      </ui:SquircleBorder>
+
+      <!-- ============================================================ Projects -->
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Projects" Classes="h2" VerticalAlignment="Center" />
+        </Grid>
+        <ListBox Theme="{StaticResource ModalSegmented}" HorizontalAlignment="Left" ItemsSource="{Binding Filters}"
+                 SelectedItem="{Binding SelectedFilter}">
+          <ListBox.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="ShowContent" />
+              <Binding Path="HasSeveralTypes" />
+            </MultiBinding>
+          </ListBox.IsVisible>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="pages:CreatorFilter">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CountText}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ItemsControl controls:ShownItems.Source="{Binding SkeletonCards}" IsVisible="{Binding ShowProjectSkeleton}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:AdaptiveGrid MinItemWidth="420" ColumnSpacing="16" RowSpacing="16" Rows="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:Int32">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProjectSkeleton}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel IsVisible="{Binding HasNoProjects}" HorizontalAlignment="Center" Spacing="8" Margin="0,24">
+          <ui:LucideIcon Kind="Package" Size="30" StrokeThickness="1.5" Classes="muted" HorizontalAlignment="Center" />
+          <TextBlock Text="No public projects yet" Classes="h3" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Projects}" controls:Reveal.Stagger="True" IsVisible="{Binding ShowProjects}" Margin="0,0,0,8">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ui:AdaptiveGrid MinItemWidth="420" ColumnSpacing="16" RowSpacing="16" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="pages:CreatorProjectViewModel">
+              <Button Theme="{StaticResource ModalCardButton}" Command="{Binding OpenCommand}">
+                <ui:SquircleBorder Classes="card lift" Padding="16" CornerRadius="16">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                    <ui:SquircleBorder Classes="tile" Width="80" Height="80" CornerRadius="18" VerticalAlignment="Top"
+                                       Background="{DynamicResource ModalSubtleFillHoverBrush}">
+                      <Panel>
+                        <Image controls:RemoteImage.Url="{Binding IconUrl}" controls:RemoteImage.IsIcon="True" controls:RemoteImage.DecodeWidth="160" />
+                        <ui:LucideIcon Kind="{Binding PlaceholderIcon}" Size="32" StrokeThickness="1.5" Classes="muted" IsVisible="{Binding HasNoIcon}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Panel>
+                    </ui:SquircleBorder>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <WrapPanel ItemSpacing="8" LineSpacing="4">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" />
+                        <ui:SquircleBorder Classes="badge" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding TypeName}" />
+                        </ui:SquircleBorder>
+                      </WrapPanel>
+                      <TextBlock Text="{Binding Description}" Classes="secondary" FontSize="13.5" TextWrapping="Wrap" MaxLines="2"
+                                 TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ui:LucideIcon Kind="Download" Size="15" Classes="muted" />
+                          <TextBlock Text="{Binding DownloadsText}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ui:LucideIcon Kind="Heart" Size="15" Classes="muted" />
+                          <TextBlock Text="{Binding FollowersText}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding UpdatedText}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </ui:SquircleBorder>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

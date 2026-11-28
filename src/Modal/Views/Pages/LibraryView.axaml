@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Modal.ViewModels"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:art="using:Modal.Controls.InstanceIcons"
+             xmlns:comp="using:Modal.Views.Components"
+             x:Class="Modal.Views.Pages.LibraryView"
+             x:DataType="pages:LibraryViewModel">
+
+  <!-- The whole page takes dropped modpacks (see the code-behind); Transparent so its empty parts do too -->
+  <Panel Background="Transparent">
+  <DockPanel Classes="page">
+    <!-- Header -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,24">
+      <StackPanel Spacing="4" VerticalAlignment="Center">
+        <TextBlock Text="Instances" Classes="h1" />
+      </StackPanel>
+      <TextBox Grid.Column="1" Width="260" Margin="0,0,16,0" VerticalAlignment="Center"
+               PlaceholderText="Search instances" Text="{Binding Search}" IsVisible="{Binding !IsEmpty}">
+        <TextBox.InnerLeftContent>
+          <ui:LucideIcon Kind="Search" Classes="muted" Margin="16,0,0,0" />
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <Button Grid.Column="2" Margin="0,0,8,0" VerticalAlignment="Center" Command="{Binding ImportCommand}"
+              ToolTip.Tip="Install a Modrinth modpack (.mrpack) from this PC. You can also drop one on this page.">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="FolderInput" />
+          <TextBlock Text="Import" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="3" Classes="accent" VerticalAlignment="Center" Command="{Binding NewInstanceCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Plus" />
+          <TextBlock Text="New instance" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- Lines: the list's region starts under a frame line, edge to edge -->
+    <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+
+    <Panel>
+      <!-- Lines: one row per instance -->
+      <Panel Classes="lines-only">
+        <ListBox Classes="lines bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding Items}"
+                 controls:Reveal.Stagger="True" IsVisible="{Binding !IsWarmingUp}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:InstanceViewModel">
+              <comp:InstanceRow />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ListBox Classes="lines bleed" ItemContainerTheme="{StaticResource LinesRowTheme}" ItemsSource="{Binding SkeletonCards}"
+                 IsVisible="{Binding IsWarmingUp}" IsHitTestVisible="False" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="x:Int32">
+              <comp:InstanceRowSkeleton />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+
+      <!-- Cards: a grid of cards -->
+      <Panel Classes="cards-only">
+      <ScrollViewer Classes="tiles-scroller lines" IsVisible="{Binding !IsEmpty}">
+        <Panel Classes="tiles-body">
+          <ItemsControl ItemsSource="{Binding Items}" controls:Reveal.Stagger="True" IsVisible="{Binding !IsWarmingUp}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <ui:AdaptiveGrid MinItemWidth="250" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstanceViewModel">
+                <comp:InstanceCard />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <!-- Briefly after the page opens -->
+          <ItemsControl ItemsSource="{Binding SkeletonCards}" IsVisible="{Binding IsWarmingUp}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <ui:AdaptiveGrid MinItemWidth="250" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:Int32">
+                <comp:InstanceCardSkeleton />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Panel>
+      </ScrollViewer>
+      </Panel>
+
+      <!-- No search matches -->
+      <StackPanel IsVisible="{Binding HasNoMatches}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <ui:LucideIcon Kind="Search" Size="32" StrokeThickness="1.5" Classes="muted" HorizontalAlignment="Center" />
+        <TextBlock Text="No instances match your search" Classes="h3" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <!-- Nothing yet -->
+      <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="380">
+        <!--
+          A small stack of instances, as they look in the list: two of Modal's own letter icons fanned out behind, and a
+          modpack in front (Performized's icon, MIT, credited in Settings › About). A ring in the window's colour
+          separates the front one from those behind, as if it were lying on them.
+        -->
+        <Panel Width="168" Height="80" HorizontalAlignment="Center" IsHitTestVisible="False">
+          <ui:SquircleBorder Width="56" Height="56" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center"
+                             RenderTransform="rotate(-10deg)" Opacity="0.9">
+            <art:DefaultIconView IconStyle="Letter" Seed="survival-world" Title="Survival" />
+          </ui:SquircleBorder>
+          <ui:SquircleBorder Width="56" Height="56" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             RenderTransform="rotate(10deg)" Opacity="0.9">
+            <art:DefaultIconView IconStyle="Letter" Seed="creative-builds" Title="Creative" />
+          </ui:SquircleBorder>
+          <ui:SquircleBorder Width="72" Height="72" CornerRadius="22" Padding="4" Background="{DynamicResource ModalWindowBrush}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ui:SquircleBorder CornerRadius="18" ClipToBounds="True">
+              <Image Source="/Assets/performized-icon.png" Stretch="UniformToFill" />
+            </ui:SquircleBorder>
+          </ui:SquircleBorder>
+        </Panel>
+        <TextBlock Text="No instances yet" Classes="h2" HorizontalAlignment="Center" />
+        <TextBlock Classes="secondary wrap" TextAlignment="Center"
+                   Text="Create one to pick a Minecraft version and mod loader. Modal takes care of Java and the downloads." />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+          <Button Classes="accent" Command="{Binding NewInstanceCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="Plus" />
+              <TextBlock Text="New instance" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding ImportCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ui:LucideIcon Kind="FolderInput" />
+              <TextBlock Text="Import modpack" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <TextBlock Text="Or drop a .mrpack file here." Classes="muted caption" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+
+  <!-- While a modpack is dragged over the page -->
+  <ui:SquircleBorder Classes="drop-zone" Margin="16" CornerRadius="20" IsVisible="{Binding IsDropTarget}" IsHitTestVisible="False">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+      <ui:SquircleBorder Classes="tile" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource ModalAccentSoftBrush}" HorizontalAlignment="Center">
+        <ui:LucideIcon Kind="PackagePlus" Size="30" StrokeThickness="1.75" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ui:SquircleBorder>
+      <TextBlock Text="Drop to import" Classes="h2" HorizontalAlignment="Center" />
+      <TextBlock Text="Each modpack becomes a new instance." Classes="secondary" HorizontalAlignment="Center" />
+    </StackPanel>
+  </ui:SquircleBorder>
+  </Panel>
+</UserControl>

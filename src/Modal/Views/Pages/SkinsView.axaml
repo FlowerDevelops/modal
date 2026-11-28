@@ -1,0 +1,275 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="using:Modal.ViewModels.Pages"
+             xmlns:ui="using:Modal.UI.Controls"
+             xmlns:controls="using:Modal.Controls"
+             xmlns:comp="using:Modal.Views.Components"
+             x:Class="Modal.Views.Pages.SkinsView"
+             x:DataType="pages:SkinsViewModel">
+
+  <DockPanel Classes="page">
+
+    <!-- ============================================================ Header -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,24">
+      <StackPanel Spacing="4" VerticalAlignment="Center">
+        <TextBlock Text="Skins" Classes="h1" />
+      </StackPanel>
+      <!-- Every way to get a skin, in one menu -->
+      <Button Grid.Column="1" Classes="accent" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ui:LucideIcon Kind="Plus" VerticalAlignment="Center" />
+          <!-- No descenders in "Add": a pixel down centres its letters on the icons -->
+          <TextBlock Text="Add" VerticalAlignment="Center" Margin="0,0,0,0" />
+          <ui:LucideIcon Kind="ChevronDown" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="menu" VerticalOffset="6">
+            <StackPanel Width="260" Spacing="4" controls:MenuRows.ClosesOnClick="True">
+              <Button Classes="menu-row" Command="{Binding CreateNewCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                  <ui:LucideIcon Kind="Paintbrush" Size="16" VerticalAlignment="Top" Margin="0,0,0,0" />
+                  <StackPanel Grid.Column="1" Spacing="0">
+                    <TextBlock Text="Create a skin" FontWeight="SemiBold" />
+                    <TextBlock Text="Draw your own in the editor" Classes="muted caption" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+              <Button Classes="menu-row" Command="{Binding AddFromFileCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                  <ui:LucideIcon Kind="ImagePlus" Size="16" VerticalAlignment="Top" Margin="0,0,0,0" />
+                  <StackPanel Grid.Column="1" Spacing="0">
+                    <TextBlock Text="From a file" FontWeight="SemiBold" />
+                    <TextBlock Text="A skin image (.png) on this PC" Classes="muted caption" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+              <Button Classes="menu-row" Command="{Binding ImportFromPlayerCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                  <ui:LucideIcon Kind="AtSign" Size="16" VerticalAlignment="Top" Margin="0,0,0,0" />
+                  <StackPanel Grid.Column="1" Spacing="0">
+                    <TextBlock Text="From a player" FontWeight="SemiBold" />
+                    <TextBlock Text="Copy any player's skin by name" Classes="muted caption" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+
+    <!-- Lines: the columns' region starts under a frame line, edge to edge -->
+    <Border DockPanel.Dock="Top" Classes="hline lines-only bleed" />
+
+    <!-- Cards: the preview's box beside the library. Lines: two columns divided by a frame line. -->
+    <Grid Classes="bleed" ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Layout.SkinsColumnGap}">
+
+      <!-- ============================================================ Preview: the figure gets all the height there is -->
+      <ui:SquircleBorder Classes="card panel skins-preview" Width="{DynamicResource Layout.SkinsPreviewWidth}">
+        <Grid RowDefinitions="*,Auto,Auto" RowSpacing="16">
+          <!-- Clipped: zoomed in, the figure stays inside its box -->
+          <Panel MinHeight="300" ClipToBounds="True">
+            <ui:SquircleBorder Classes="stage" />
+            <StackPanel Width="150" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <StackPanel.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="Selected.Texture" Converter="{x:Static ObjectConverters.IsNull}" FallbackValue="False" />
+                  <Binding Path="IsWarmingUp" />
+                </MultiBinding>
+              </StackPanel.IsVisible>
+              <ui:Skeleton Width="74" Height="74" CornerRadius="10" HorizontalAlignment="Center" />
+              <ui:Skeleton Width="140" Height="108" CornerRadius="10" HorizontalAlignment="Center" />
+              <ui:Skeleton Width="74" Height="100" CornerRadius="10" HorizontalAlignment="Center" />
+            </StackPanel>
+            <!-- Drag to turn it around, scroll to zoom, double-click to reset; it stands idly like in the inventory -->
+            <controls:SkinViewer3D Margin="16" Texture="{Binding Selected.Texture, FallbackValue={x:Null}}"
+                                   Model="{Binding Selected.Model, FallbackValue=Classic}" IsVisible="{Binding !IsWarmingUp}"
+                                   ShowBack="{Binding ShowBack}" Cape="{Binding ActiveCapeTexture}"
+                                   IdleMotion="True" CanZoom="True"
+                                   ToolTip.Tip="Drag to turn · scroll to zoom · double-click to reset" />
+            <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"
+                    Command="{Binding TurnAroundCommand}" ToolTip.Tip="Turn around">
+              <ui:LucideIcon Kind="RotateCw" />
+            </Button>
+          </Panel>
+
+          <StackPanel Grid.Row="1" Spacing="8" IsVisible="{Binding HasSelection}">
+            <TextBlock Text="{Binding Selected.Name, FallbackValue=''}" Classes="h2" />
+            <ListBox Theme="{StaticResource ModalSegmented}" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"
+                     HorizontalAlignment="Left" IsEnabled="{Binding CanChangeModel}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Spacing="8">
+            <!-- The page's main action. Signed out, it signs you in instead of sitting there disabled. -->
+            <Panel IsVisible="{Binding CanDelete}">
+              <Button Classes="accent" HorizontalAlignment="Stretch" Command="{Binding WearCommand}" IsEnabled="{Binding CanWear}"
+                      IsVisible="{Binding HasAccount}" ToolTip.Tip="Your account wears it in game from the next world you join">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Shirt" />
+                  <TextBlock Text="Wear this skin" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="accent" HorizontalAlignment="Stretch" Command="{Binding SignInCommand}" IsVisible="{Binding !HasAccount}"
+                      ToolTip.Tip="Skins and capes belong to your Microsoft account. The library and the editor work without one.">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="LogIn" />
+                  <TextBlock Text="Sign in to wear it" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Panel>
+            <Grid ColumnDefinitions="*,8,*">
+              <Button Classes="soft" HorizontalAlignment="Stretch" Command="{Binding EditCommand}" IsEnabled="{Binding HasSelection}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Paintbrush" />
+                  <TextBlock Text="Edit" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="ghost" HorizontalAlignment="Stretch" Command="{Binding DeleteCommand}"
+                      IsVisible="{Binding CanDelete}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="Trash2" />
+                  <TextBlock Text="Delete" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="ghost" HorizontalAlignment="Stretch" Command="{Binding ResetCommand}"
+                      IsVisible="{Binding !CanDelete}" IsEnabled="{Binding HasAccount}" ToolTip.Tip="Sign in to reset the skin your account wears">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ui:LucideIcon Kind="RotateCcw" />
+                  <TextBlock Text="Reset" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding IsBusy}">
+              <ui:LucideIcon Kind="LoaderCircle" Classes="spin accent" Size="16" />
+              <TextBlock Text="{Binding BusyText}" Classes="muted caption" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </ui:SquircleBorder>
+
+      <!-- Lines: the preview column's edge, from the line above down to the window's bottom -->
+      <Border Classes="vline lines-only" HorizontalAlignment="Right" />
+
+      <!-- ============================================================ Capes + library -->
+      <ScrollViewer Grid.Column="1" Classes="skins-scroller lines">
+        <StackPanel Classes="skins-library" Spacing="24">
+
+          <!-- Capes: small tiles, so they stay one row for most accounts and the skins stay in view -->
+          <StackPanel Spacing="8" IsVisible="{Binding HasCapes}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Cape" Classes="h3" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding SelectedCape.Title, FallbackValue=''}" Classes="muted caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <ListBox x:Name="CapeList" Classes="skin-tiles" ItemsSource="{Binding Capes}" SelectedItem="{Binding SelectedCape}"
+                     ItemContainerTheme="{StaticResource ModalChoiceCard}" Background="Transparent" BorderThickness="0" Padding="0"
+                     IsEnabled="{Binding !IsBusy}">
+              <ListBox.Styles>
+                <!-- Snugger than other choice cards: a cape is small -->
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="8,8" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="pages:CapeItemViewModel">
+                  <Panel Background="Transparent" ToolTip.Tip="{Binding Title}">
+                    <!-- Right-click: wear it (in blue), or set when it should be worn by itself -->
+                    <Panel.ContextFlyout>
+                      <Flyout FlyoutPresenterClasses="menu" Placement="Pointer">
+                        <comp:CapeMenu />
+                      </Flyout>
+                    </Panel.ContextFlyout>
+                    <StackPanel Width="84" Spacing="8">
+                      <!-- The cape in 3D, waving a little, with a few particles in its colours -->
+                      <Panel Height="100">
+                        <controls:CapeViewer3D Texture="{Binding Texture}" IsVisible="{Binding !IsNone}" />
+                        <ui:LucideIcon Kind="CircleX" Classes="muted" Size="26" StrokeThickness="1.5" IsVisible="{Binding IsNone}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Panel>
+                      <TextBlock Text="{Binding Title}" FontSize="11.5" HorizontalAlignment="Center" TextAlignment="Center"
+                                 TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <!-- It has "Wear if" rules -->
+                    <ui:SquircleBorder Width="22" Height="22" CornerRadius="11" Background="{DynamicResource ModalAccentSoftBrush}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding HasRules}"
+                                       ToolTip.Tip="Worn by itself when its Wear if rules match">
+                      <ui:LucideIcon Kind="CalendarClock" Size="12" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ui:SquircleBorder>
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+
+          <StackPanel Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Your skins" Classes="h3" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Items.Count}" Classes="muted caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <ListBox Classes="skin-tiles" ItemsSource="{Binding Items}" controls:Reveal.Stagger="True" SelectedItem="{Binding Selected}"
+                     ItemContainerTheme="{StaticResource ModalChoiceCard}" Background="Transparent" BorderThickness="0" Padding="0">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <ui:AdaptiveGrid MinItemWidth="150" ColumnSpacing="16" RowSpacing="16" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="pages:SkinItemViewModel">
+                  <Panel Background="Transparent">
+                  <!-- Right-click: wear it (in blue); edit it, set when it's worn by itself, or delete it (in red) -->
+                  <Panel.ContextFlyout>
+                    <Flyout FlyoutPresenterClasses="menu" Placement="Pointer">
+                      <comp:SkinMenu />
+                    </Flyout>
+                  </Panel.ContextFlyout>
+                  <!-- It has "Wear if" rules -->
+                  <ui:SquircleBorder Width="24" Height="24" CornerRadius="12" Background="{DynamicResource ModalAccentSoftBrush}" ZIndex="1"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding HasRules}"
+                                     ToolTip.Tip="Worn by itself when its Wear if rules match">
+                    <ui:LucideIcon Kind="CalendarClock" Size="13" Classes="accent" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </ui:SquircleBorder>
+                  <StackPanel Spacing="8">
+                    <!-- The figure gets most of the card -->
+                    <Panel Height="176" Margin="0,4,0,0">
+                      <controls:SkinViewer3D Texture="{Binding Texture}" Model="{Binding Model}" IsInteractive="False" IsHitTestVisible="False"
+                                             IsVisible="{Binding !$parent[UserControl].((pages:SkinsViewModel)DataContext).IsWarmingUp}" />
+                      <!-- Figure-shaped placeholder while the texture downloads (and briefly when the page opens) -->
+                      <StackPanel Width="84" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="Texture" Converter="{x:Static ObjectConverters.IsNull}" />
+                            <Binding Path="$parent[UserControl].((pages:SkinsViewModel)DataContext).IsWarmingUp" />
+                          </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <ui:Skeleton Width="40" Height="40" CornerRadius="8" HorizontalAlignment="Center" />
+                        <ui:Skeleton Width="76" Height="58" CornerRadius="8" HorizontalAlignment="Center" />
+                        <ui:Skeleton Width="40" Height="58" CornerRadius="8" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Panel>
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted caption" Text="{Binding ModelText}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+                  <!-- What the account has on now -->
+                  <ui:SquircleBorder Classes="badge accent" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsCurrent}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <ui:LucideIcon Kind="Check" Size="12" VerticalAlignment="Center" />
+                      <TextBlock Text="Wearing" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </ui:SquircleBorder>
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>
