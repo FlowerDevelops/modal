@@ -210,25 +210,29 @@ public sealed class FlagTile : Control
         return g;
     }
 
-    /// <summary>Canada's: red, white twice as wide, red, and the eleven-pointed maple leaf.</summary>
+    /// <summary>
+    /// Canada's: red, white twice as wide, red (1:2:1), and the official eleven-pointed maple leaf. The leaf is the
+    /// flag's own outline (its 9600×4800 drawing, the white pale a 4800 square), set in the white pale at the same size
+    /// and place as on the flag.
+    /// </summary>
     private static void MapleLeaf(DrawingContext context)
     {
         var red = Brush("#D52B1E");
         context.FillRectangle(White, new Rect(0, 0, 1, 1));
         context.FillRectangle(red, new Rect(0, 0, 0.25, 1));
         context.FillRectangle(red, new Rect(0.75, 0, 0.25, 1));
-        // The leaf's right half on a 1×1 square (x from its middle line); the left is its mirror
-        var half = new[]
-        {
-            (0.00, 0.06), (0.07, 0.19), (0.13, 0.16), (0.11, 0.40), (0.22, 0.28), (0.25, 0.34), (0.37, 0.31), (0.33, 0.44),
-            (0.39, 0.47), (0.21, 0.61), (0.24, 0.68), (0.03, 0.645), (0.035, 0.90),
-        };
-        var points = half.Select(p => (X: 0.5 + p.Item1, Y: p.Item2))
-            .Concat(Enumerable.Reverse(half).Skip(1).Select(p => (X: 0.5 - p.Item1, Y: p.Item2)))
-            .Select(p => new Point(0.5 + (p.X - 0.5) * 0.56, 0.2 + p.Y * 0.62))
-            .ToArray();
-        context.DrawGeometry(red, null, Polygon(points));
+        // The pale (x 2400–7200, y 0–4800 on the flag) drawn 0.5 wide, centred on the tile
+        const double k = 0.5 / 4800;
+        using (context.PushTransform(Matrix.CreateTranslation(-4800, -2400) * Matrix.CreateScale(k, k) * Matrix.CreateTranslation(0.5, 0.5)))
+            context.DrawGeometry(red, null, Leaf.Value);
     }
+
+    /// <summary>The flag's maple leaf, from its stem's bottom right corner, in the flag's 9600×4800 units.</summary>
+    private static readonly Lazy<Geometry> Leaf = new(() => Geometry.Parse(
+        "M4890 4430l-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79" +
+        "l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27" +
+        "l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38" +
+        "l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"));
 
     /// <summary>Switzerland's (a square flag already): the white cross on red, its arms a sixth longer than wide.</summary>
     private static void SwissCross(DrawingContext context)
