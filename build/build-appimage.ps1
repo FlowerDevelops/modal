@@ -41,7 +41,16 @@ $runtime = Join-Path $tools "runtime-x86_64"
 if (-not (Test-Path $appimagetool) -or -not (Test-Path $runtime)) { Skip "build\tools\linux has no appimagetool or runtime." }
 if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) { Skip "WSL isn't installed." }
 if (-not $Distro) {
-    $Distro = (wsl -l -q 2>$null | ForEach-Object { ($_ -replace "`0", "").Trim() } | Where-Object { $_ } | Select-Object -First 1)
+    # wsl.exe is there on every Windows, installed or not; without WSL it complains on stderr, which "Stop" would make fatal.
+    try {
+        $ErrorActionPreference = "Continue"
+        $Distro = (wsl -l -q 2>$null | ForEach-Object { ($_ -replace "`0", "").Trim() } | Where-Object { $_ } | Select-Object -First 1)
+        if ($LASTEXITCODE -ne 0) { $Distro = $null }
+    } catch {
+        $Distro = $null
+    } finally {
+        $ErrorActionPreference = "Stop"
+    }
 }
 if (-not $Distro) { Skip "WSL has no Linux distro." }
 

@@ -76,6 +76,7 @@ public sealed partial class SettingsViewModel : DialogViewModel
         _services.Modules.SurfacesUpdated -= SyncModuleSections;
         _services.Presence.Changed -= OnPresenceChanged;
         Spelling.Changed -= OnSpellingChanged;
+        Modules.Detach();
         FlushDiscordText();
         // Closed mid-edit: the theme being tried goes away again.
         ThemesPage.CloseEditor();

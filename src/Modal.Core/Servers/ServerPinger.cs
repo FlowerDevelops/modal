@@ -27,10 +27,26 @@ public static partial class ServerPinger
     public static (string Host, int Port) ParseAddress(string address)
     {
         address = address.Trim();
+        // IPv6: "[2001:db8::1]:25565" or "[2001:db8::1]"; a bare one ("2001:db8::1") has no port (its colons are its own)
+        if (address.StartsWith('[') && address.IndexOf(']') is var close and > 0)
+        {
+            var host = address[1..close];
+            var rest = address[(close + 1)..];
+            return rest.StartsWith(':') && int.TryParse(rest[1..], out var v6Port) ? (host, v6Port) : (host, DefaultPort);
+        }
+        if (address.Count(c => c == ':') > 1) return (address, DefaultPort);
         var colon = address.LastIndexOf(':');
-        if (colon > 0 && !address.Contains(']') && int.TryParse(address[(colon + 1)..], out var port))
+        if (colon > 0 && int.TryParse(address[(colon + 1)..], out var port))
             return (address[..colon], port);
         return (address, DefaultPort);
+    }
+
+    /// <summary>Whether the address as typed names its port (then no SRV record is looked up).</summary>
+    private static bool HasExplicitPort(string address)
+    {
+        address = address.Trim();
+        if (address.StartsWith('[')) return address.IndexOf(']') is var close and > 0 && address.Length > close + 1 && address[close + 1] == ':';
+        return address.Count(c => c == ':') == 1 && address.LastIndexOf(':') > 0;
     }
 
     /// <summary>
@@ -40,7 +56,7 @@ public static partial class ServerPinger
     public static (string Host, int Port) Locate(string address)
     {
         var (host, port) = ParseAddress(address);
-        var explicitPort = address.Trim().LastIndexOf(':') > 0 && !address.Contains(']');
+        var explicitPort = HasExplicitPort(address);
         if (!explicitPort && SrvLookup.Resolve(host) is { } srv) return srv;
         return (host, port);
     }

@@ -241,17 +241,22 @@ public sealed partial class SkinsViewModel : PageViewModel
         if (account is not null) await LoadProfileAsync(account);
     }
 
+    /// <summary>Which load is the latest: one for an account switched away from meanwhile is dropped.</summary>
+    private int _profileLoad;
+
     private async Task LoadProfileAsync(MinecraftAccount account)
     {
+        var load = ++_profileLoad;
         try
         {
             var profile = await _services.SkinService.GetProfileAsync(account, CancellationToken.None);
+            if (load != _profileLoad || _services.Accounts.Active?.Uuid != account.Uuid) return;
             ApplyProfile(profile);
         }
-        catch (Exception ex) when (ex is AuthException or InvalidOperationException or HttpRequestException)
+        catch (Exception ex) when (ex is AuthException or InvalidOperationException or HttpRequestException or OperationCanceledException)
         {
-            // Offline or signed out: the library and editor still work.
-            HasCapes = false;
+            // Offline, timed out or signed out: the library and editor still work.
+            if (load == _profileLoad) HasCapes = false;
         }
     }
 

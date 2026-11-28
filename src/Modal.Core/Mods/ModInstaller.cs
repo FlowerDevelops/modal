@@ -40,8 +40,15 @@ public sealed class ModInstaller
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> IndexLocks =
         new(StringComparer.OrdinalIgnoreCase);
 
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task> Downloads =
-        new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Downloads running now, by target path, with how many installs wait for each.</summary>
+    private static readonly Dictionary<string, SharedDownload> Downloads = new(StringComparer.OrdinalIgnoreCase);
+
+    private sealed class SharedDownload(CancellationTokenSource cancel, Task task)
+    {
+        public CancellationTokenSource Cancel { get; } = cancel;
+        public Task Task { get; } = task;
+        public int Waiting { get; set; }
+    }
 
     private readonly IReadOnlyDictionary<ModSource, IModProvider> _providers;
 
@@ -88,18 +95,38 @@ public sealed class ModInstaller
         }
     }
 
-    /// <summary>Downloads a file, or waits for the download already running for the same path.</summary>
+    /// <summary>
+    /// Downloads a file, or waits for the download already running for the same path. Once every install waiting for it
+    /// has been cancelled, the download stops too (it doesn't land in the folder unrecorded).
+    /// </summary>
     private static async Task DownloadOnceAsync(DownloadItem item, CancellationToken ct)
     {
         var key = Path.GetFullPath(item.Path);
-        var task = Downloads.GetOrAdd(key, _ => Task.Run(() => Downloader.DownloadFileAsync(item, CancellationToken.None)));
+        SharedDownload shared;
+        lock (Downloads)
+        {
+            if (!Downloads.TryGetValue(key, out shared!) || shared.Task.IsCompleted)
+            {
+                var cancel = new CancellationTokenSource();
+                shared = new SharedDownload(cancel, Task.Run(() => Downloader.DownloadFileAsync(item, cancel.Token)));
+                Downloads[key] = shared;
+            }
+            shared.Waiting++;
+        }
         try
         {
-            await task.WaitAsync(ct);
+            await shared.Task.WaitAsync(ct);
         }
         finally
         {
-            if (task.IsCompleted) Downloads.TryRemove(new KeyValuePair<string, Task>(key, task));
+            lock (Downloads)
+            {
+                if (--shared.Waiting == 0)
+                {
+                    if (!shared.Task.IsCompleted) shared.Cancel.Cancel();
+                    if (Downloads.TryGetValue(key, out var current) && current == shared) Downloads.Remove(key);
+                }
+            }
         }
     }
 
@@ -188,6 +215,12 @@ public sealed class ModInstaller
         }
 
         Directory.CreateDirectory(instance.ModsDirectory);
+        // A dependency can already be there under another platform's project id (a CurseForge pack's mod, needed by a
+        // Modrinth one) or added by hand, with no record Modal knows it by: its jar's mod id tells. A second copy would
+        // stop the game at launch.
+        var presentIds = toInstall.Any(f => f.ProjectId != projectId)
+            ? InstalledModsService.ModIds(instance.ModsDirectory)
+            : new Dictionary<string, string>();
         var downloaded = new List<(string FileName, ModRecord Record)>();
         foreach (var file in toInstall)
         {
@@ -195,7 +228,15 @@ public sealed class ModInstaller
             status?.Report($"Downloading {project.Title}");
 
             var target = Path.Combine(instance.ModsDirectory, SafeFileName(file.FileName));
+            var existed = File.Exists(target);
             await DownloadOnceAsync(new DownloadItem(file.DownloadUrl!, target, file.Sha1), ct);
+            if (file.ProjectId != projectId && !existed && InstalledModsService.ModIdOf(target) is { } modId
+                && presentIds.TryGetValue(modId, out var present)
+                && !string.Equals(Path.GetFullPath(present), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+            {
+                TryDelete(target);
+                continue;
+            }
             downloaded.Add((Path.GetFileName(target), new ModRecord
             {
                 Source = file.Source,
@@ -218,8 +259,9 @@ public sealed class ModInstaller
                 {
                     if (oldRecord.Source != record.Source || oldRecord.ProjectId != record.ProjectId) continue;
                     if (string.Equals(oldFile, fileName, StringComparison.OrdinalIgnoreCase)) continue;
-                    TryDelete(Path.Combine(instance.ModsDirectory, oldFile));
-                    TryDelete(Path.Combine(instance.ModsDirectory, oldFile + ".disabled"));
+                    // A running game holds its jars: those go once it has closed, not left behind as a second copy.
+                    foreach (var old in new[] { Path.Combine(instance.ModsDirectory, oldFile), Path.Combine(instance.ModsDirectory, oldFile + ".disabled") })
+                        if (File.Exists(old) && !TryDelete(old)) DeleteLater(instance, old);
                     index.Remove(oldFile);
                 }
                 index[fileName] = record;

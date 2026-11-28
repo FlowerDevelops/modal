@@ -47,6 +47,9 @@ public sealed class GameSessionManager
         vm.Log.Clear();
         vm.AppendLog($"Modal {Core.Net.ModalHttp.LauncherVersion} — launching {vm.Name} ({vm.Subtitle})");
 
+        // Once the game is running, nothing that goes wrong after can make the instance look stopped (Play would start
+        // it a second time).
+        var started = false;
         try
         {
             var launchAccount = await _services.Accounts.GetLaunchAccountAsync(account, cts.Token);
@@ -78,6 +81,7 @@ public sealed class GameSessionManager
 
             // Settings › Sync: worlds, settings and the rest, each from where it was picked to sync from
             vm.Report(new LaunchProgress("Syncing"));
+            cts.Token.ThrowIfCancellationRequested();
             foreach (var line in await _services.Sync.PrepareAsync(vm)) vm.AppendLog("[Modal] " + line);
 
             vm.Report(new LaunchProgress("Starting Minecraft"));
@@ -96,8 +100,11 @@ public sealed class GameSessionManager
                         $"Minecraft {vm.GameVersion} can't open a world straight away (that came in 1.20), so it starts at the title screen.");
                 }
             }
+            // Cancel pressed while syncing or as the look changed: the game doesn't start.
+            cts.Token.ThrowIfCancellationRequested();
             var session = _services.Launcher.Start(prepared, launchAccount, _services.LaunchDefaults, joinServer, joinWorld);
             _sessions[vm.Id] = session;
+            started = true;
             session.LogReceived += line => vm.AppendLog(line.Text, line.Level);
             session.Exited += s => Dispatcher.UIThread.Post(() => OnExited(vm, s));
 
@@ -120,19 +127,27 @@ public sealed class GameSessionManager
                 _minimizedForGame = true;
             }
         }
+        catch (Exception ex) when (started)
+        {
+            // The game is running: this was only the bookkeeping after it started (saving when it was last played).
+            vm.AppendLog("[Modal] " + ex.Message, LogLevel.Warn);
+        }
         catch (OperationCanceledException)
         {
             vm.State = InstanceState.Idle;
+            _ = _services.Wear.RestoreAsync(vm); // a "Wear if" skin or cape put on for this game goes back
             _services.Toasts.Info(Spelling.Apply("Launch cancelled"));
         }
         catch (AuthException ex)
         {
             vm.State = InstanceState.Idle;
+            _ = _services.Wear.RestoreAsync(vm);
             _services.Toasts.Error("Couldn't sign in", ex.Message, "Sign in again", () => _ = LoginViewModel.ShowAsync(_services));
         }
         catch (Exception ex)
         {
             vm.State = InstanceState.Idle;
+            _ = _services.Wear.RestoreAsync(vm);
             vm.AppendLog(ex.ToString(), LogLevel.Error);
             var message = ex is HttpRequestException { StatusCode: null }
                 ? "Couldn't connect. Check your internet connection and try again."

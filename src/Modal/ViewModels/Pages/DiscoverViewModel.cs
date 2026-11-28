@@ -372,8 +372,8 @@ public sealed partial class DiscoverViewModel : PageViewModel
                 card.RefreshCounts();
         };
         // Discover lives as long as Modal does, so it listens for as long too.
-        NetworkChange.NetworkAddressChanged += (_, _) => Dispatcher.UIThread.Post(OnNetworkLost);
-        NetworkChange.NetworkAvailabilityChanged += (_, _) => Dispatcher.UIThread.Post(OnNetworkLost);
+        NetworkChange.NetworkAddressChanged += OnNetworkMaybeLost;
+        NetworkChange.NetworkAvailabilityChanged += OnNetworkMaybeLost;
         Halloween.Current.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsHalloweenGame));
         _selectedCategory = Categories[0];
         _selectedSource = Modrinth;
@@ -914,6 +914,19 @@ public sealed partial class DiscoverViewModel : PageViewModel
 
     private void OnNetworkChanged(object? sender, EventArgs e) =>
         Dispatcher.UIThread.Post(() => _ = CheckConnectionAsync(quietly: true));
+
+    private void OnNetworkMaybeLost(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnNetworkLost);
+
+    /// <summary>
+    /// For a Discover that goes away before Modal closes (the welcome tour's): Windows' network events are static and
+    /// would keep it, and its offline check, going.
+    /// </summary>
+    public void Release()
+    {
+        StopWatchingConnection();
+        NetworkChange.NetworkAddressChanged -= OnNetworkMaybeLost;
+        NetworkChange.NetworkAvailabilityChanged -= OnNetworkMaybeLost;
+    }
 
     private string ConnectionCheckUrl => IsProjects && IsCurseForge ? "https://api.curseforge.com/" : "https://api.modrinth.com/";
 

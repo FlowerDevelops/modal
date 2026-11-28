@@ -40,9 +40,13 @@ public static class ModuleFiles
         var full = Path.GetFullPath(Path.Combine(new[] { gameDirectory }.Concat(parts).ToArray()));
         if (parts.Length > 0 && !SafePaths.IsInside(full, gameDirectory))
             throw new ModuleException($"\"{Short(relative)}\" isn't inside the instance.");
-        // A folder link (Settings › Sync) leads into another instance: that's fine; one leading anywhere else isn't
+        // A folder link (Settings › Sync) leads into another instance or into the pool shared by every instance
+        // (<data>/shared): that's fine; one leading anywhere else isn't.
+        var instances = Path.GetDirectoryName(Path.GetDirectoryName(gameDirectory.TrimEnd('/', '\\')))!;
+        var shared = Path.Combine(Path.GetDirectoryName(instances.TrimEnd('/', '\\'))!, "shared");
         for (var dir = new DirectoryInfo(Path.GetDirectoryName(full)!); dir is not null && dir.FullName.Length > gameDirectory.Length; dir = dir.Parent)
-            if (dir.LinkTarget is { } target && !SafePaths.IsInside(Path.GetFullPath(target, dir.Parent!.FullName), Path.GetDirectoryName(Path.GetDirectoryName(gameDirectory.TrimEnd('/', '\\')))!))
+            if (dir.LinkTarget is { } target && Path.GetFullPath(target, dir.Parent!.FullName) is var leadsTo
+                && !SafePaths.IsInside(leadsTo, instances) && !SafePaths.IsInside(leadsTo, shared))
                 throw new ModuleException($"\"{Short(relative)}\" leads outside Modal's instances.");
         return full;
     }

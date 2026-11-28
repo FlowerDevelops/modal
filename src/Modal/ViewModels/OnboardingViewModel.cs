@@ -124,7 +124,12 @@ public sealed partial class OnboardingViewModel : ObservableObject
             _demoListeners = new ListenerScope()
                 .Watch(_services.Accounts, nameof(_services.Accounts.Changed))
                 .Watch(_services.Settings, nameof(_services.Settings.Changed))
-                .Watch(_services.LiveCounts, nameof(_services.LiveCounts.Changed));
+                .Watch(_services.LiveCounts, nameof(_services.LiveCounts.Changed))
+                // and the modules (the same ones as the player's) and the season's look
+                .Watch(_services.Modules, nameof(_services.Modules.SurfacesUpdated))
+                .Watch(_services.Modules, nameof(_services.Modules.SidebarLabelsChanged))
+                .Watch(_services.Modules.Items, nameof(_services.Modules.Items.CollectionChanged))
+                .Watch(Halloween.Current, nameof(Halloween.Current.PropertyChanged));
             _demoServices = AppServices.CreateDemo(_services);
             Demo = new MainWindowViewModel(_demoServices);
             ShowStepInDemo();
@@ -175,6 +180,14 @@ public sealed partial class OnboardingViewModel : ObservableObject
 
     private void StopDemo()
     {
+        if (Demo is { } demo)
+        {
+            // A dialog left open (Settings) and the page shown let go of what they listen to, as when they close;
+            // Discover stops its network listeners and its offline check.
+            demo.Dialog?.Dismiss();
+            demo.CurrentPage.OnNavigatedFrom();
+            demo.Discover.Release();
+        }
         Demo = null;
         _demoListeners?.Release();
         _demoListeners = null;

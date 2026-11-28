@@ -111,7 +111,6 @@ public sealed class ServerInstaller
                 status?.Report($"Finding the latest Paper build for {mc}");
                 var (build, url) = await LatestPaperAsync(mc, ct);
                 status?.Report($"Downloading Paper {mc} build {build}");
-                File.Delete(jar);
                 await Downloader.DownloadFileAsync(new DownloadItem(url, jar), ct);
                 c.Build = build;
                 c.Launch = "server.jar";
@@ -123,7 +122,6 @@ public sealed class ServerInstaller
                 var node = JsonNode.Parse(await ModalHttp.GetStringAsync($"{Purpur}/{mc}", ct));
                 var build = node?["builds"]?["latest"]?.GetValue<string>() ?? throw new InvalidOperationException($"Purpur has no build for {mc}.");
                 status?.Report($"Downloading Purpur {mc} build {build}");
-                File.Delete(jar);
                 await Downloader.DownloadFileAsync(new DownloadItem($"{Purpur}/{mc}/{build}/download", jar), ct);
                 c.Build = build;
                 c.Launch = "server.jar";
@@ -139,7 +137,6 @@ public sealed class ServerInstaller
                                 ?? installers?.FirstOrDefault()?["version"]?.GetValue<string>()
                                 ?? throw new InvalidOperationException("Couldn't find the Fabric installer.");
                 status?.Report($"Downloading Fabric {loader} server for {mc}");
-                File.Delete(jar);
                 await Downloader.DownloadFileAsync(new DownloadItem(
                     $"{FabricMeta}/versions/loader/{Uri.EscapeDataString(mc)}/{loader}/{installer}/server/jar", jar), ct);
                 c.Build = loader;

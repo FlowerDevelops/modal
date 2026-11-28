@@ -15,8 +15,11 @@ internal sealed class ListenerScope
     /// <summary>Starts watching a field-like event (one declared as <c>public event … Name;</c>).</summary>
     public ListenerScope Watch(object owner, string eventName)
     {
-        var field = owner.GetType().GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic)
-                    ?? throw new ArgumentException($"{owner.GetType().Name}.{eventName} isn't a field-like event");
+        // The event may be declared on a base type (ObservableObject.PropertyChanged, ObservableCollection's CollectionChanged)
+        FieldInfo? field = null;
+        for (var type = owner.GetType(); type is not null && field is null; type = type.BaseType)
+            field = type.GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        if (field is null) throw new ArgumentException($"{owner.GetType().Name}.{eventName} isn't a field-like event");
         var current = field.GetValue(owner) as Delegate;
         _events.Add((owner, field, current?.GetInvocationList() ?? Array.Empty<Delegate>()));
         return this;

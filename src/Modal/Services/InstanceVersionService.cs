@@ -207,7 +207,8 @@ public sealed class InstanceVersionService(AppServices services)
                 if (!Directory.Exists(from)) continue;
                 foreach (var entry in Directory.EnumerateFileSystemEntries(from))
                 {
-                    if (contentIndex.ContainsKey($"{folder}/{Path.GetFileName(entry)}")) continue;
+                // Content records are keyed with the platform's own separator (ModInstaller: Path.Combine)
+                if (contentIndex.ContainsKey(Path.Combine(folder, Path.GetFileName(entry))) || contentIndex.ContainsKey($"{folder}/{Path.GetFileName(entry)}")) continue;
                     var to = Path.Combine(prepared.GameDirectory, folder, Path.GetFileName(entry));
                     Directory.CreateDirectory(Path.GetDirectoryName(to)!);
                     if (Directory.Exists(entry)) CopyFolder(entry, to);

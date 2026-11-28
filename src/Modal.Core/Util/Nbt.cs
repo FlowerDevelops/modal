@@ -178,19 +178,88 @@ public static class Nbt
         w.Write(buffer);
     }
 
-    // NBT strings are "modified UTF-8" with a 2-byte length; plain UTF-8 matches for all practical text.
-    private static string ReadString(BinaryReader r)
+    // NBT strings are Java's "modified UTF-8" (DataOutput.writeUTF) with a 2-byte length. It differs from UTF-8 for NUL
+    // (C0 80) and for anything outside the BMP, such as emoji: each UTF-16 half is written on its own as 3 bytes.
+    // Minecraft refuses a 4-byte UTF-8 sequence, and then throws away the whole file (servers.dat: every saved server).
+    internal static string ReadString(BinaryReader r)
     {
         var length = BinaryPrimitives.ReadUInt16BigEndian(r.ReadBytes(2));
-        return Encoding.UTF8.GetString(r.ReadBytes(length));
+        return DecodeModifiedUtf8(r.ReadBytes(length));
     }
 
-    private static void WriteString(BinaryWriter w, string value)
+    internal static void WriteString(BinaryWriter w, string value)
     {
-        var bytes = Encoding.UTF8.GetBytes(value);
+        var bytes = EncodeModifiedUtf8(value);
         Span<byte> buffer = stackalloc byte[2];
-        BinaryPrimitives.WriteUInt16BigEndian(buffer, (ushort)Math.Min(bytes.Length, ushort.MaxValue));
+        BinaryPrimitives.WriteUInt16BigEndian(buffer, (ushort)bytes.Length);
         w.Write(buffer);
-        w.Write(bytes, 0, Math.Min(bytes.Length, ushort.MaxValue));
+        w.Write(bytes);
+    }
+
+    /// <summary>Java's modified UTF-8, cut at a whole character so it fits the 65,535-byte limit.</summary>
+    internal static byte[] EncodeModifiedUtf8(string value)
+    {
+        var bytes = new List<byte>(value.Length);
+        foreach (var c in value)
+        {
+            var size = c is >= '\u0001' and <= '\u007F' ? 1 : c <= '߿' ? 2 : 3;
+            if (bytes.Count + size > ushort.MaxValue) break;
+            if (size == 1)
+            {
+                bytes.Add((byte)c);
+            }
+            else if (size == 2)
+            {
+                bytes.Add((byte)(0xC0 | (c >> 6)));
+                bytes.Add((byte)(0x80 | (c & 0x3F)));
+            }
+            else
+            {
+                bytes.Add((byte)(0xE0 | (c >> 12)));
+                bytes.Add((byte)(0x80 | ((c >> 6) & 0x3F)));
+                bytes.Add((byte)(0x80 | (c & 0x3F)));
+            }
+        }
+        return bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Reads Java's modified UTF-8. A plain 4-byte UTF-8 character (written by older Modal versions) is read too, so
+    /// it's written back correctly; anything malformed becomes U+FFFD.
+    /// </summary>
+    internal static string DecodeModifiedUtf8(byte[] bytes)
+    {
+        var text = new StringBuilder(bytes.Length);
+        for (var i = 0; i < bytes.Length;)
+        {
+            var b = bytes[i];
+            if (b < 0x80)
+            {
+                text.Append((char)b);
+                i++;
+            }
+            else if ((b & 0xE0) == 0xC0 && i + 1 < bytes.Length && (bytes[i + 1] & 0xC0) == 0x80)
+            {
+                text.Append((char)(((b & 0x1F) << 6) | (bytes[i + 1] & 0x3F)));
+                i += 2;
+            }
+            else if ((b & 0xF0) == 0xE0 && i + 2 < bytes.Length && (bytes[i + 1] & 0xC0) == 0x80 && (bytes[i + 2] & 0xC0) == 0x80)
+            {
+                text.Append((char)(((b & 0x0F) << 12) | ((bytes[i + 1] & 0x3F) << 6) | (bytes[i + 2] & 0x3F)));
+                i += 3;
+            }
+            else if ((b & 0xF8) == 0xF0 && i + 3 < bytes.Length && (bytes[i + 1] & 0xC0) == 0x80 && (bytes[i + 2] & 0xC0) == 0x80 && (bytes[i + 3] & 0xC0) == 0x80)
+            {
+                var cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3F) << 12) | ((bytes[i + 2] & 0x3F) << 6) | (bytes[i + 3] & 0x3F);
+                text.Append(cp <= 0x10FFFF ? char.ConvertFromUtf32(cp) : "�");
+                i += 4;
+            }
+            else
+            {
+                text.Append('�');
+                i++;
+            }
+        }
+        return text.ToString();
     }
 }

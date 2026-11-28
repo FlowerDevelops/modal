@@ -40,11 +40,24 @@ public sealed class WearSwitcher
         var skinChanged = false;
         var capeChanged = false;
 
+        // Noted after each change, not at the end: if the cape fails (or the launch stops) after the skin changed, the
+        // skin is still put back.
+        void Record()
+        {
+            var putSkinBack = skinChanged && skinRule!.SwitchBack;
+            var putCapeBack = capeChanged && capeRule!.SwitchBack;
+            if (putSkinBack || putCapeBack)
+                _restores[instance.Id] = new Restore(account, before.Skin, putSkinBack, activeCape, putCapeBack);
+            if (skinChanged || capeChanged)
+                _applied[instance.Id] = new Applied(account.Uuid, instance.Name, skinChanged ? skinRule : null, capeChanged ? capeRule : null);
+        }
+
         if (skinRule is not null && _services.Skins.Entries.FirstOrDefault(e => e.Id == skinRule.ItemId) is { } entry)
         {
             var png = await File.ReadAllBytesAsync(_services.Skins.PathOf(entry), ct);
             await _services.SkinService.UploadSkinAsync(account, png, entry.Model, ct);
             skinChanged = true;
+            Record();
             done.Add($"Wearing {entry.Name} ({Describe(skinRule)})");
         }
 
@@ -55,16 +68,10 @@ public sealed class WearSwitcher
             {
                 await _services.SkinService.SetCapeAsync(account, wanted, ct);
                 capeChanged = true;
+                Record();
                 done.Add(wanted is null ? $"Cape hidden ({Describe(capeRule)})" : $"Wearing the {capeRule.ItemName} cape ({Describe(capeRule)})");
             }
         }
-
-        var putSkinBack = skinChanged && skinRule!.SwitchBack;
-        var putCapeBack = capeChanged && capeRule!.SwitchBack;
-        if (putSkinBack || putCapeBack)
-            _restores[instance.Id] = new Restore(account, before.Skin, putSkinBack, activeCape, putCapeBack);
-        if (skinChanged || capeChanged)
-            _applied[instance.Id] = new Applied(account.Uuid, instance.Name, skinChanged ? skinRule : null, capeChanged ? capeRule : null);
         return done;
     }
 

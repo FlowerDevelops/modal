@@ -135,6 +135,23 @@ public static class InstalledModsService
 
     private sealed record Metadata(string? Name, string? Version, string? Description, string? Authors, byte[]? Icon, string? Id = null);
 
+    /// <summary>The mod id a jar declares (fabric.mod.json, quilt.mod.json, mods.toml), or null when it has none.</summary>
+    public static string? ModIdOf(string jarPath) => ReadMetadata(jarPath).Id is { Length: > 0 } id ? id : null;
+
+    /// <summary>The mod ids of the jars in <paramref name="modsDirectory"/> (turned off ones too), each with its file path.</summary>
+    public static Dictionary<string, string> ModIds(string modsDirectory)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(modsDirectory)) return result;
+        foreach (var path in Directory.EnumerateFiles(modsDirectory))
+        {
+            var name = Path.GetFileName(path);
+            if (!name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && !name.EndsWith(".jar" + DisabledSuffix, StringComparison.OrdinalIgnoreCase)) continue;
+            if (ModIdOf(path) is { } id) result.TryAdd(id, path);
+        }
+        return result;
+    }
+
     private static Metadata ReadMetadata(string jarPath)
     {
         try

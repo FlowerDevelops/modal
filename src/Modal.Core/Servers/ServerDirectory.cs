@@ -197,15 +197,17 @@ public static class ServerDirectory
     {
         Directory.CreateDirectory(instance.GameDirectory);
         var path = ServersFile(instance);
+        // A new list only when there's none yet. One that can't be read just now (the game is writing it, or it's in a
+        // form Modal doesn't know) is left alone: writing a fresh list over it would lose every server saved in it.
         NbtCompound root;
-        try
+        if (!File.Exists(path))
+        {
+            root = new NbtCompound();
+        }
+        else
         {
             using var stream = File.OpenRead(path);
             root = Nbt.Read(stream);
-        }
-        catch
-        {
-            root = new NbtCompound();
         }
 
         if (root["servers"] is not NbtList servers)

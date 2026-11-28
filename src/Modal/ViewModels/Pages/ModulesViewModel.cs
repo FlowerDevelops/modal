@@ -20,13 +20,23 @@ public sealed partial class ModulesViewModel : ObservableObject
     public ModulesViewModel(AppServices services)
     {
         _services = services;
-        Items.CollectionChanged += (_, _) => Counted();
         foreach (var item in Items) item.PropertyChanged += OnItemChanged;
-        Items.CollectionChanged += (_, e) =>
-        {
-            foreach (ModuleViewModel item in e.NewItems ?? Array.Empty<ModuleViewModel>()) item.PropertyChanged += OnItemChanged;
-            foreach (ModuleViewModel item in e.OldItems ?? Array.Empty<ModuleViewModel>()) item.PropertyChanged -= OnItemChanged;
-        };
+        Items.CollectionChanged += OnItemsChanged;
+    }
+
+    // Items is the app's own list (it outlives Settings): what's attached to it here comes off when Settings closes.
+    private void OnItemsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        Counted();
+        foreach (ModuleViewModel item in e.NewItems ?? Array.Empty<ModuleViewModel>()) item.PropertyChanged += OnItemChanged;
+        foreach (ModuleViewModel item in e.OldItems ?? Array.Empty<ModuleViewModel>()) item.PropertyChanged -= OnItemChanged;
+    }
+
+    /// <summary>Settings has closed: stops following the module list.</summary>
+    public void Detach()
+    {
+        Items.CollectionChanged -= OnItemsChanged;
+        foreach (var item in Items) item.PropertyChanged -= OnItemChanged;
     }
 
     public ObservableCollection<ModuleViewModel> Items => _services.Modules.Items;
