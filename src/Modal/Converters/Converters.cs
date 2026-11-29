@@ -17,4 +17,7 @@ public static class Converters
 
     /// <summary>true → fully visible, false → hidden; pair with an Opacity transition for a fade.</summary>
     public static readonly IValueConverter BoolToOpacity = new FuncValueConverter<bool, double>(on => on ? 1 : 0);
+
+    /// <summary>A Grid.ColumnSpan: one column while true (something sits beside it), both while false.</summary>
+    public static readonly IValueConverter SpanUnless = new FuncValueConverter<bool, int>(beside => beside ? 1 : 2);
 }

@@ -348,6 +348,11 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="RenderTransform" Value="none" />
   </Style>
+  <!-- ...and the open result's card ring (Cards' outline) isn't drawn on that flat content: the row's pill shows it -->
+  <Style Selector="Window.lines ListBox.lines ui|SquircleBorder.row.open, Window.lines ListBox.lines ui|SquircleBorder.row.open:pointerover">
+    <Setter Property="RingBrush" Value="{x:Null}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
 
   <!-- ── The window ── -->
 
